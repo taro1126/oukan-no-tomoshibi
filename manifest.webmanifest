@@ -1,0 +1,31 @@
+{
+  "id": "./",
+  "name": "往還の灯火",
+  "short_name": "往還の灯火",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#171420",
+  "theme_color": "#211a2c",
+  "icons": [
+    {
+      "src": "apple-touch-icon.png?v=122",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/ui/okan-icon-192.png?v=122",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/ui/okan-icon-512.png?v=122",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
