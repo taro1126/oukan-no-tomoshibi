@@ -631,6 +631,19 @@ function showBattlePanel(kind){
 function battleQuit(g){
  return '<button type="button" data-suspend>中断してタイトルへ</button><button type="button" data-abandon>戦いをやめる</button>';
 }
+function leaveChallengeDialog(source){
+ const box=root.querySelector('#battle-panel');if(!box||box.querySelector('[data-confirm-challenge-leave]'))return;
+ const endless=Boolean(g?.endless),trailRun=Boolean(run);
+ const heading=endless?'無限連戦をやめますか？':trailRun?'連戦をやめますか？':'戦いをやめますか？';
+ const note=endless?'今回の無限連戦は記録に残りません。':trailRun?'現在の連戦は最初からになります。獲得済みの報酬は残ります。':'この戦いの中断記録は消えます。';
+ box.innerHTML='<h3 id="battle-panel-title">'+heading+'</h3><p>'+note+'</p><div class="btnrow"><button type="button" data-confirm-challenge-leave disabled>やめて拠点へ</button><form method="dialog"><button autofocus>続ける</button></form></div>';
+ const yes=box.querySelector('[data-confirm-challenge-leave]');
+ box.addEventListener('close',()=>{box.innerHTML='';if(source.isConnected)source.focus({preventScroll:true})},{once:true});
+ if(!box.open)box.showModal();
+ box.querySelector('[autofocus]')?.focus({preventScroll:true});
+ setTimeout(()=>{if(box.open&&yes.isConnected)yes.disabled=false},650);
+}
+function leaveToHome(){const abandoned=encodeCheckpoint();home();if(abandoned)save();root.querySelector('[data-loadout-open]')?.focus()}
 function battleRisk(g){
  return '<p class="battle-risk">ため中の被弾 <strong>＋'+chargeRisk(g)+'</strong>'+(g.c===3&&g.mp===MP_MAX?' ・ 満タンの必殺 <strong>＋8</strong>':'')+'</p>';
 }
@@ -778,7 +791,8 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.di
  if(b.hasAttribute('data-opening-start')){
   showTitle();window.scrollTo(0,0);root.querySelector('[data-save-slot]')?.focus({preventScroll:true});return;
  }
- if(b.hasAttribute('data-abandon')){const box=root.querySelector('#battle-panel');if(box){box.innerHTML='<h3 id="battle-panel-title">戦いをやめますか？</h3><p>この挑戦の中断記録は消えます。</p><div class="btnrow"><button data-home>やめて拠点へ</button><form method="dialog"><button autofocus>続ける</button></form></div>'}return}
+ if(b.hasAttribute('data-confirm-challenge-leave')){if(b.closest('dialog')?.open)leaveToHome();return}
+ if(b.hasAttribute('data-abandon')){leaveChallengeDialog(b);return}
  if(b.hasAttribute('data-loadout-open')){showLoadout();return}
  if(b.hasAttribute('data-loadout-status')){showLoadoutStatus();return}
  if(b.hasAttribute('data-loadout-back')){home();root.querySelector('[data-loadout-open]')?.focus();return}
@@ -835,7 +849,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.di
  else if(b.hasAttribute('data-roam-open'))showRoam();
  else if(b.dataset.hunt!==undefined)beginHunt(Number(b.dataset.hunt));
  else if(b.hasAttribute('data-roam')&&count()>0)begin(roamEncounter(),true);
- else if(b.hasAttribute('data-home')){const abandoned=encodeCheckpoint();home();if(abandoned)save();root.querySelector('[data-loadout-open]')?.focus()}
+ else if(b.hasAttribute('data-home')){if((run||g?.endless)&&encodeCheckpoint())leaveChallengeDialog(b);else leaveToHome()}
  else if(b.hasAttribute('data-retry')&&g?.end)begin(g.e,false,g.rift);
  else if(b.dataset.act&&g){const rand=turnRandom(g.rng??battleSeed());const n=step(g,b.dataset.act,rand);if(n===g)return;g=n;g.lastAction=b.dataset.act;g.rng=rand.seed();
   playGameSound(b.dataset.act);
@@ -1178,7 +1192,7 @@ function bossTicketPanel(){
   return '<button type="button" data-boss-ticket-zone="'+def.id+'" '+(n&&progress.bossTickets?'':'disabled')+'>'+def.name+' <small>'+(n?n+'体から抽選':'遭遇済みなし')+'</small></button>';
  }).join('');
  return '<div class="roam-panel boss-ticket-panel"><div class="boss-ticket-heading"><h3>討伐券</h3><strong class="gold">所持 '+progress.bossTickets+'枚</strong></div>'+
-  '<p>1枚で、選んだ場所の遭遇済みボスからランダムに1戦。HPは満タンから。</p>'+
+  '<p>1枚で、選んだ場所の遭遇済みボスからランダムに1戦。HPは満タンから。</p><p class="muted">洞窟・冥界のボスが持つカード枠の鍵も狙える。</p>'+
   '<div class="boss-ticket-zones">'+zones+'</div><p class="purse">'+goldText()+'</p>'+
   '<button type="button" data-buy-boss-tickets '+(canBuyBossTickets()?'':'disabled')+'>'+BOSS_TICKET_PRICE+' Gで'+BOSS_TICKET_PACK+'枚買う</button></div>';
 }
@@ -1335,7 +1349,7 @@ function pickTrail(notice='',persist=true){
   const f=trailCombatFoe(i,def.id==='forest',run.depthRules?def.id:null),rank=isRare(f)?'レア':isBoss(f)?'ボス':'';
   return '<button type="button" class="trail-portrait" data-trail="'+i+'">'+art('figures',enemySprites[f.name],'trail-portrait-art')+
    '<strong class="trail-figure-name">'+f.name+'</strong><span class="trail-meta">'+(rank?'<span class="trail-rank">'+rank+'</span>':'')+'<span>HP '+f.hp+'</span></span></button>';
- }).join('')+'</div><div class="btnrow"><button data-suspend>中断してタイトルへ</button><button data-home>連戦をやめる</button></div></section>';
+ }).join('')+'</div><div class="btnrow"><button data-suspend>中断してタイトルへ</button><button data-home aria-haspopup="dialog">連戦をやめる</button></div><dialog class="battle-panel" id="battle-panel" aria-labelledby="battle-panel-title"></dialog></section>';
  if(!notice)root.querySelector('[data-trail]')?.focus()
 }
 function beginTrail(i){
@@ -1730,7 +1744,7 @@ function slotsForge(){
  '<ul class="slot-forge-checks slot-key-list" aria-label="鍵の入手状況">'+group.keys.map(key=>{
   const got=state.held[key.id]===true,known=got||progress.trailSeen[key.id]||progress.trailWins[key.id];
   return '<li class="'+(got?'key-owned':'')+'">'+slotKeyIcon(known?key.id:undefined)+'<span>'+(known?key.name:'未遭遇のボスが持つ鍵')+'</span><strong>'+(got?'入手済み':'未入手')+'</strong></li>';
- }).join('')+'</ul><p class="muted">'+(cost.keySlot===2?'洞窟のボスがそれぞれ持つ。冥界クリア後は討伐遠征でも狙える。':'冥界の10連戦の最奥で、3体のボスがそれぞれ持つ。')+
+ }).join('')+'</ul><p class="muted">'+(cost.keySlot===2?'洞窟のボスがそれぞれ持つ。冥界クリア後は討伐遠征でも狙える。':'冥界のボス3体がそれぞれ持つ。冥界クリア後は討伐遠征でも狙える。')+
  '</p><small>鍵だけを使用。お金・カード・素材は減らない。</small>'+end;
 }
 function roomArt(id,cls){

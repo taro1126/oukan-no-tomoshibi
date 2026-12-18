@@ -18,7 +18,7 @@ const kijinSlotKeys=(()=>{
  function roll(progress,trailIndex,route,rand=Math.random){
   const slot=slotFor.get(trailIndex);
   if(!slot||Number(progress?.openedCardSlots||0)>=slot)return null;
-  if(route!=='trail'&&(route!=='bossHunt'||slot!==2||!(progress.dungeonClears?.underworld>0)))return null;
+  if(route!=='trail'&&(route!=='bossHunt'||!(progress.dungeonClears?.underworld>0)))return null;
   const state=progress.slotKeys=normalize(progress.slotKeys,progress.openedCardSlots);
   if(state.held[trailIndex])return null;
   const rule=config[slot],wins=(state.misses[trailIndex]||0)+1;

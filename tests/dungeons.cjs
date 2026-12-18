@@ -389,6 +389,12 @@ check(()=>{
  assert.ok(!canHunt(15));assert.ok(beginBossHunt('cave',()=>.9));assert.equal(foeOf(g).name,'晶洞の大百足');
  assert.equal(g.expedition,'boss');assert.equal(g.hp,g.max);assert.equal(progress.bossTickets,2);finish();
  assert.ok(!rootMock.innerHTML.includes('data-hunt')&&!rootMock.innerHTML.includes('data-roam>もう一度探索'));
+ for(const id of [8,17,18]){
+  progress.trailSeen[id]=true;progress.bossTickets=1;progress.slotKeys.misses[id]=5;
+  assert.ok(beginBossHunt('underworld',()=>.99));assert.equal(foeOf(g),trail[id]);finish();
+  assert.ok(g.drops.some(item=>item.kind==='slotKey'&&item.keyId===id));assert.ok(slotRead(activeSlot).progress.slotKeys.held[id]);
+ }
+ assert.equal(kijinSlotKeys.count(progress,3),3);
  assert.ok(rootMock.innerHTML.includes('遠征メニュー'));assert.equal(normalProgress({xp:0,bossTickets:500}).bossTickets,99);
 });
 check(()=>{
@@ -475,7 +481,7 @@ check(()=>{
  assert.ok(catalogComplete());assert.equal(progress.cards[ODD_CATALOG_ID],undefined);
  progress.best[FINAL_DUEL]=2;assert.ok(!riftOpen());assert.ok(endlessOpen());
  progress.best[FINAL_DUEL]=3;
- delete progress.cards[31];assert.ok(!riftOpen());progress.cards[31]=1;assert.ok(riftOpen());
+ delete progress.cards[31];assert.ok(!riftOpen());progress.cards[31]=1;assert.equal(cardSlots(),0);assert.ok(riftOpen());
  showCatalog('enemy');assert.ok(rootMock.innerHTML.includes('data-rift-enter'));assert.ok(!rootMock.innerHTML.includes('奇人'));
  click({},'data-rift-enter');assert.ok(rootMock.innerHTML.includes('No. 000'));assert.ok(!rootMock.innerHTML.includes('奇人'));assert.ok(!rootMock.innerHTML.includes('data-rift-gear'));
  click({},'data-rift-battle');assert.equal(foeOf(g).name,'奇人');assert.ok(rootMock.innerHTML.includes('kijin-odd.webp'));
@@ -730,7 +736,10 @@ check(()=>{
  resume();assert.equal(g.end,'win');click({act:'attack'});assert.equal(progress.gold,wonGold);assert.equal(progress.xp,wonXp);
  click({},'data-next');run.hp=10;assert.equal(useSupply('heal'),true);
  resume();assert.equal(run.hp,18);assert.equal(progress.supplies.heal,0);assert.equal(useSupply('heal'),false);
- click({},'data-home');resume();assert.equal(run,null);assert.equal(g,null);
+ assert.ok(rootMock.innerHTML.includes('aria-haspopup="dialog">連戦をやめる'));
+ click({},'data-home');resume();assert.ok(run);assert.equal(g,null);
+ const confirm={dataset:{},hasAttribute:k=>k==='data-confirm-challenge-leave',closest:k=>k==='dialog'?{open:true}:null};
+ rootMock.listeners.click({target:{closest:()=>confirm}});resume();assert.equal(run,null);assert.equal(g,null);
 });
 check(()=>{
  startNew();progress.best[FINAL_DUEL]=1;startEndless();finish();click({},'data-endless-next');
