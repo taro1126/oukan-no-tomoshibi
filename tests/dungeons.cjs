@@ -456,12 +456,12 @@ check(()=>{
  showArena();assert.ok(!rootMock.innerHTML.includes('data-enemy="6"')&&!rootMock.innerHTML.includes('奇人'));
  click({enemy:'6'});click({},'data-rift-battle');assert.equal(g,null);
  assert.equal(monsterDropTable(foes[5],1).at(-1).rate,.0075);
- assert.equal(monsterDropTable(foes[5],cardRateMultiplier({b:18,a:0})).at(-1).rate,.03);
- assert.equal(monsterDropTable(foes[5],cardRateMultiplier({b:0,a:18})).at(-1).rate,.03);
- assert.equal(monsterDropTable(foes[5],cardRateMultiplier({b:18,a:18})).at(-1).rate,.12);
+ assert.equal(monsterDropTable(foes[5],cardRateMultiplier({b:18,a:0})).at(-1).rate,.015);
+ assert.equal(monsterDropTable(foes[5],cardRateMultiplier({b:0,a:18})).at(-1).rate,.015);
+ assert.equal(monsterDropTable(foes[5],cardRateMultiplier({b:18,a:18})).at(-1).rate,.03);
  progress.cards[0]=1;
  assert.ok(!collectMonsterDrops(foes[0],()=>.3,{b:0,a:0}).some(x=>x.kind==='card'));
- assert.ok(collectMonsterDrops(foes[0],()=>.3,{b:18,a:18}).some(x=>x.kind==='card'));
+ assert.ok(collectMonsterDrops(foes[0],()=>cardDropRate(foes[0])*2,{b:18,a:18}).some(x=>x.kind==='card'));
  assert.ok(!forgeTabOpen('limit'));assert.ok(!breakWeapon(0));
  for(let i=0;i<foes.length-1;i++)progress.best[i]=3;
  for(let i=0;i<wild.length;i++)progress.seen[i]=true;
@@ -490,7 +490,7 @@ check(()=>{
  assert.equal(step({...base,nextMove:'jab',foe:99},'attack',()=>.5).turnDamage.dealt,weaponAttack(blades[0])+5);
  assert.equal(spellCost(base),3);
  assert.equal(progress.breakSeals,0);assert.equal(progress.oddWins,1);
- assert.ok(!breakWeapon(18));assert.ok(!breakWeapon(100));assert.equal(effectiveWeapon(18).cardRate,4);
+ assert.ok(!breakWeapon(18));assert.ok(!breakWeapon(100));assert.equal(effectiveWeapon(18).cardRate,2);
  const rates=Array.from({length:10},(_,i)=>breakSealRate(i));assert.equal(rates.join(','),'1,0.5,0.25,0.125,0.0625,0.03125,0.015625,0.01,0.01,0.01');
  const second={};rollBreakSeal(second,()=>.5);assert.equal(second.breakRoll,.5);assert.ok(!second.breakAward);assert.equal(progress.oddWins,2);
  assert.equal(breakSealsEarned(progress),1);
@@ -796,17 +796,20 @@ check(()=>{
 
 check(()=>{
  startNew();progress.best[FINAL_DUEL]=3;progress.best[ODD_DUEL]=1;progress.breakSeals=2;progress.materials[31]=6;
- const before=effectiveWeapon(GOD_BLADE),armorBefore={...armors[GOD_ARMOR]};
+ const before=effectiveWeapon(GOD_BLADE),armorBefore={...armors[GOD_ARMOR]},armorOnly={b:0,a:GOD_ARMOR},swordOnly={b:GOD_BLADE,a:0},both={b:GOD_BLADE,a:GOD_ARMOR};
+ assert.equal(cardRateMultiplier(both),4);assert.match(gearStats('a',armorBefore),/カードドロップ率 ×2/);
  const plainBattle={...fresh(0,GOD_BLADE),mp:12,foe:999,nextMove:'jab'};
  const plainAtk=step(plainBattle,'attack',()=>.5).turnDamage.dealt,plainSpell=step(plainBattle,'spell',()=>.5).turnDamage.dealt;
  assert.equal(breakWeapon(GOD_BLADE),false);assert.equal(progress.breakSeals,2);
  assert.ok(engraveGodGear('b18'));assert.equal(progress.materials[31],3);assert.equal(engraveGodGear('b18'),false);
+ assert.equal(cardRateMultiplier(swordOnly),4);assert.equal(cardRateMultiplier(armorOnly),2);assert.equal(cardRateMultiplier(both),8);
  assert.ok(engraveGodGear('a18'));assert.equal(progress.materials[31],0);
+ assert.equal(cardRateMultiplier(armorOnly),4);assert.equal(cardRateMultiplier(both),16);assert.match(gearStats('a',armorBefore),/カードドロップ率 ×4/);
  assert.equal(effectiveWeapon(GOD_BLADE).attack,before.attack+2);assert.equal(effectiveWeapon(GOD_BLADE).spell,before.spell+4);
  assert.deepEqual(armors[GOD_ARMOR],armorBefore);
  assert.equal(step(plainBattle,'attack',()=>.5).turnDamage.dealt,plainAtk+2);assert.equal(step(plainBattle,'spell',()=>.5).turnDamage.dealt,plainSpell+4);
  assert.ok(gearStats('b',effectiveWeapon(GOD_BLADE)).includes('鬼神の刻印で強化済み'));
- progress=normalProgress(progress);assert.equal(effectiveWeapon(GOD_BLADE).attack,before.attack+2);
+ progress=normalProgress(progress);assert.equal(effectiveWeapon(GOD_BLADE).attack,before.attack+2);assert.equal(cardRateMultiplier(both),16);
  assert.ok(gearArt('b',18).includes('god-engraved'));
  const godAttack=faceoff(step({...fresh(0,GOD_BLADE),nextMove:'jab'},'attack',()=>.5),foes[0]);
  const godSpecial=faceoff(step({...fresh(0,GOD_BLADE),nextMove:'jab',mp:12},'spell',()=>.5),foes[0]);

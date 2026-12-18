@@ -139,21 +139,24 @@ function homeNavigation(){
 function showTitle(notice='',deletion=null){
  activeSlot=null;activeRaw=null;g=null;run=null;importSlot=null;pendingDeletion=deletion;
  const raceSlots=slotStorageKeys.map((_,i)=>slotRead(i)?.progress);
- root.innerHTML='<section class="card title-screen"><p class="kicker">冒険の記録</p><h2>セーブデータを選ぶ</h2><p>3つの枠はそれぞれ独立。遊んでいる枠に自動保存される。</p><button type="button" data-settings>設定</button>'+
+ root.innerHTML='<section class="card title-screen" aria-labelledby="save-title"><header class="save-screen-header"><img src="assets/ui/okan-emblem.svg?v=122" alt="" width="80" height="80"><div><p class="kicker">旅の記録</p><h2 id="save-title">セーブデータを選ぶ</h2></div><button type="button" data-settings>設定</button></header>'+
  (notice?'<p role="status" class="gold">'+notice+'</p>':'')+(!saved?'<p role="status" class="gold">ブラウザに保存できなかった。ページを閉じる前にセーブを書き出してね。</p>':'')+
  '<div class="save-grid">'+slotStorageKeys.map((_,i)=>{
   const data=slotState(i),d=data.progress,date=prettySaveDate(data.at);
-  const summary=d?'Lv.'+level(d.xp)+' ・ 連戦クリア '+d.clears+'回'+(data.checkpoint?' ・ 中断あり':''):data.kind==='damaged'?'読み込めない枠。上書きできません。':data.kind==='unavailable'?'保存先にアクセスできません。':'まだデータがない';
-  return '<article class="save-tile"><div class="save-heading"><h3>セーブ '+(i+1)+'</h3>'+(date?'<small>'+date+'</small>':'')+'</div>'+
-   '<p>'+summary+'</p>'+
+  const iLabel=String(i+1).padStart(2,'0'),hero=d?Math.min(Math.max(d.hero,0),heroes.length-1):0;
+  const state=data.checkpoint?'paused':data.kind,label={paused:'中断中',ready:'記録あり',empty:'空き枠',damaged:'復旧用',unavailable:'保存先に接続できない'}[state];
+  const summary=d?(data.checkpoint?'<span class="save-slot-place">'+(data.checkpoint.run?.def.name||'戦闘')+'を中断</span>':'<span class="save-slot-place">'+(d.best[FINAL_DUEL]?'本編クリア':'連戦クリア '+d.clears+'回')+'</span>')+(date?'<span class="save-slot-date">最終保存 '+date+'</span>':''):data.kind==='damaged'?'読み込めない枠。上書きできません。':data.kind==='unavailable'?'保存先にアクセスできません。':'まだ記録がありません。';
+  const portrait=d?art('figures',heroSprite(hero),'save-slot-sprite'):'<img src="assets/ui/okan-emblem.svg?v=122" alt="" width="54" height="54">';
+  return '<article class="save-tile save-slot-'+state+'" aria-labelledby="save-slot-title-'+i+'"><div class="save-slot-main"><div class="save-slot-portrait" aria-hidden="true">'+portrait+'</div><div class="save-slot-copy"><div class="save-heading"><h3 id="save-slot-title-'+i+'">記録 '+iLabel+'</h3><span class="save-slot-marker">'+label+'</span></div>'+
+   (d?'<p class="save-slot-hero">'+heroes[hero].name+' <strong>Lv. '+level(d.xp)+'</strong></p>':'')+'<p class="save-slot-summary">'+summary+'</p></div></div>'+
    (deletion?.i===i
     ?'<div class="save-delete-confirm" role="group" aria-label="セーブ '+(i+1)+' の削除確認"><p role="status">セーブ '+(i+1)+' を削除しますか？ この操作は元に戻せません。</p>'+
      '<div class="save-actions"><button type="button" data-save-cancel>やめる</button><button type="button" class="save-delete-final" data-save-confirm="'+i+'">削除する</button></div></div>'
     :'<div class="save-actions">'+
-     (d||data.kind==='empty'?'<button type="button" data-save-slot="'+i+'">'+(data.checkpoint?'中断から再開':d?'つづきから':'はじめから')+'</button>':'')+
+     (d||data.kind==='empty'?'<button type="button" class="save-slot-primary" data-save-slot="'+i+'">'+(data.checkpoint?'中断から再開':d?'つづきから':'はじめから')+'</button>':'')+
      (d||data.kind==='damaged'?'<button type="button" class="save-secondary" data-save-export="'+i+'">'+(d?'書き出す':'復旧用に書き出す')+'</button><button type="button" class="save-delete" data-save-delete="'+i+'" aria-label="セーブ '+(i+1)+' を削除">削除</button>'
        :data.kind==='empty'?'<button type="button" class="save-secondary" data-save-import="'+i+'">読み込む</button>':'')+'</div>')+'</article>';
- }).join('')+'</div><p class="muted">別の機種へは、書き出したファイルを空き枠に読み込む。中断中の戦闘は同じブラウザにだけ残る。</p>'+(globalThis.kijinRTA?.board(raceSlots,raceSlots.some(p=>p?.duelSeen[ODD_DUEL]))||'')+
+ }).join('')+'</div><details class="save-slot-help"><summary>セーブの引き継ぎについて</summary><p>選んだ枠に自動保存します。別の機種で続けるときは、書き出したファイルを空き枠に読み込んでください。中断中の戦闘は同じブラウザにだけ残ります。</p></details>'+(globalThis.kijinRTA?.board(raceSlots,raceSlots.some(p=>p?.duelSeen[ODD_DUEL]))||'')+
  '<input type="file" id="save-import-file" accept=".json,application/json" hidden></section>';
 }
 function requestSlotDeletion(i){

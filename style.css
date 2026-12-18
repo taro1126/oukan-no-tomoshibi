@@ -1139,3 +1139,38 @@ html:not(.rta-display-on) :is(.rta-track,.rta-board),html.rta-guide-answered .rt
 .battle-screen .arena-faceoff::after{background:linear-gradient(180deg,#1616228c 0%,#15131d55 38%,#15131884 76%,#15131ce8 100%)}
 .battle-screen :is(.trail-faceoff,.arena-faceoff) .duelist:not(.is-defeated) img{filter:drop-shadow(0 0 .65px #eadcbd91) drop-shadow(0 3px 3px #080b0be0)}
 .battle-screen :is(.trail-faceoff,.arena-faceoff) figcaption{text-shadow:0 1px 4px #101813,0 1px 6px #101813}
+
+/* Save ledger: keep operations separate from the visual identity of each record. */
+body:has(.title-screen) .game-header{display:none}
+.title-screen{padding:clamp(12px,3.8vw,24px);background:radial-gradient(ellipse at 50% 0,#403142,#1d1926 65%);border-color:#8c704d;box-shadow:inset 0 0 0 4px #191320,0 12px 40px #100d165c}
+.save-screen-header{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(6px,2vw,14px);margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid #a681515a}
+.save-screen-header img{width:clamp(40px,13vw,70px);height:auto}
+.save-screen-header p,.save-screen-header h2{margin:0}
+.save-screen-header h2{font-size:clamp(1.02rem,4.3vw,1.55rem);color:#ffe8be}
+.save-screen-header button{min-height:44px;padding-inline:8px;font-size:.78rem}
+.title-screen .save-grid{grid-template-columns:1fr;gap:10px;margin:12px 0}
+.title-screen .save-tile{position:relative;display:grid;gap:10px;border-radius:10px;padding:10px;background:linear-gradient(130deg,#332736,#211d2a 70%);border:1px solid #9a7a5f;box-shadow:inset 0 0 0 3px #191520b0}
+.title-screen .save-slot-empty{border-color:#665365;background:linear-gradient(120deg,#2b222e,#211c29 75%)}
+.title-screen .save-slot-paused{border-color:#7987ad;background:linear-gradient(120deg,#282c46,#201d2c 75%)}
+.title-screen .save-slot-damaged,.title-screen .save-slot-unavailable{border-color:#9b666b}
+.save-slot-main{display:grid;grid-template-columns:60px minmax(0,1fr);gap:10px;align-items:center}
+.save-slot-portrait{width:60px;height:60px;display:grid;place-items:center;border:1px solid #a6835b73;border-radius:7px;background:radial-gradient(ellipse at 50% 48%,#524052,#231c2a 70%)}
+.save-slot-portrait img{max-width:53px;max-height:53px;object-fit:contain}
+.save-slot-empty .save-slot-portrait img{opacity:.62}
+.save-slot-copy{min-width:0}
+.save-tile .save-heading{justify-content:flex-start;align-items:center;gap:7px}
+.save-heading h3{color:#f6dfb8;font:700 1rem/1.2 serif;letter-spacing:.07em}
+.save-slot-marker{border:1px solid #9b7859;border-radius:4px;padding:0 5px;color:#e3c29b;font-size:.67rem;line-height:1.5}
+.save-slot-paused .save-slot-marker{border-color:#a6afdf;color:#d5dcff;background:#343b59}
+.save-slot-damaged .save-slot-marker,.save-slot-unavailable .save-slot-marker{border-color:#a87272;color:#ffd0c6}
+.title-screen .save-slot-hero,.title-screen .save-slot-summary{margin:3px 0 0;font-size:.82rem;line-height:1.45}
+.save-slot-hero strong{margin-left:4px;color:#f3cd86;font-size:.79rem;white-space:nowrap}
+.save-slot-summary{display:flex;flex-wrap:wrap;gap:0 9px;color:var(--quiet)}
+.save-slot-date{font-size:.73rem}
+.title-screen .save-actions button{min-height:44px;padding:4px 8px;font-size:.77rem}
+.title-screen .save-actions .save-slot-primary{flex:1;min-width:88px;color:#fff0ce;font-weight:740;background:linear-gradient(145deg,#644d36,#3e2c34);border-color:#be9765}
+.title-screen .save-actions .save-delete{color:#f0b4af}
+.save-slot-help{padding:5px 3px;color:var(--quiet);font-size:.77rem}
+.save-slot-help summary{cursor:pointer;padding:7px 1px;color:#d8ba98}
+.save-slot-help p{margin:4px 0}
+@media(min-width:635px){.title-screen .save-tile{grid-template-columns:minmax(0,1fr) auto;align-items:center}.title-screen .save-slot-main{grid-template-columns:72px minmax(0,1fr)}.save-slot-portrait{width:72px;height:72px}.save-slot-portrait img{max-width:62px;max-height:62px}.title-screen .save-actions{justify-content:flex-end}}
