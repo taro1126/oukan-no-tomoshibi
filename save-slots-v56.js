@@ -4,7 +4,7 @@ let activeRaw=null, saveFailure=null;
 const slotFormat='tame-no-itte-save';
 let activeSlot=null, importSlot=null, pendingDeletion=null;
 function blankProgress(){
- return {xp:0,gold:0,bossTickets:0,tutorialRead:false,endlessRecords:[],breakthroughs:{},godEngravings:{},breakSeals:0,oddWins:0,rareMisses:{forest:0,cave:0,underworld:0,roam:0},supplies:{heal:0,ki:0,mark:0,incense:0,talisman:0},materialTarget:null,best:{},wildWins:{},seen:{},weapon:STARTER_BLADE,armor:0,hero:0,heroUnlocks:{},loot:{},trailSeen:{},trailWins:{},duelSeen:{},clears:0,dungeonClears:null,materials:{},cards:{},cardShards:0,cardEquip:[],openedCardSlots:0,dropSeen:{}};
+ return {xp:0,gold:0,bossTickets:0,tutorialRead:false,endlessRecords:[],breakthroughs:{},godEngravings:{},breakSeals:0,oddWins:0,rareMisses:{forest:0,cave:0,underworld:0,roam:0},supplies:{heal:0,ki:0,mark:0,incense:0,talisman:0},materialTarget:null,best:{},wildWins:{},seen:{},weapon:STARTER_BLADE,armor:0,hero:0,heroUnlocks:{},loot:{},trailSeen:{},trailWins:{},duelSeen:{},clears:0,dungeonClears:null,materials:{},cards:{},cardShards:0,cardEquip:[],openedCardSlots:0,dropSeen:{},catalogRead:{},weaponSort:'catalog',weaponAcquisition:[STARTER_BLADE]};
 }
 const countValue=v=>Number.isSafeInteger(v)&&v>=0?Math.min(v,1000000000):0;
 function validCardEquipment(source,size,counts){
@@ -64,6 +64,8 @@ function normalProgress(v){
  out.dungeonClears=ds&&typeof ds==='object'&&!Array.isArray(ds)?
   {forest:countValue(ds.forest),cave:countValue(ds.cave),underworld:countValue(ds.underworld)}
   :{forest:0,cave:0,underworld:0};
+ out.weaponSort=['catalog','power','acquired'].includes(v.weaponSort)?v.weaponSort:'catalog';
+ out.weaponAcquisition=Array.isArray(v.weaponAcquisition)?[...new Set(v.weaponAcquisition.slice(0,blades.length*2).filter(i=>Number.isInteger(i)&&bladeOwnedBy(i,out)))]:[];
  out.materials=ints(v.materials,allMonsters.length);
  const copies=ints(v.cards,allMonsters.length);
  out.cards=Object.fromEntries(Object.keys(copies).map(id=>[id,1]));
@@ -73,6 +75,15 @@ function normalProgress(v){
  out.cardEquip=validCardEquipment(v.cardEquip,out.openedCardSlots,out.cards);
  const monsterKeys=range(allMonsters.length);
  out.dropSeen=flags(v.dropSeen,gearKeys.map(k=>'gear:'+k).concat(monsterKeys.flatMap(i=>['material:'+i,'card:'+i])));
+ out.catalogRead=v.catalogRead==null?null:{};
+ if(v.catalogRead&&typeof v.catalogRead==='object'&&!Array.isArray(v.catalogRead)){
+  const limits={hero:heroes.length,weapon:blades.length,armor:armors.length,enemy:ODD_CATALOG_ID,card:ODD_CATALOG_ID};
+  for(const [kind,n] of Object.entries(limits))for(let i=0;i<n;i++){
+   if(kind==='weapon'&&i===ODD_BLADE||kind==='armor'&&i===ODD_ARMOR)continue;
+   const key=kind+':'+i,mask=v.catalogRead[key];
+   if(Number.isInteger(mask)&&mask>0&&mask<=63)out.catalogRead[key]=mask;
+  }
+ }
  const race=globalThis.kijinRTA?.normalize(v.rta);if(race)out.rta=race;
  if(globalThis.kijinStory&&v.story)out.story=globalThis.kijinStory.normalize(v.story);
  return out;
@@ -103,8 +114,14 @@ function slotWrite(i,p,at=new Date().toISOString(),checkpoint=null,expected=null
  const key=slotStorageKeys[i];if(!key)return false;
  try{
   if(localStorage.getItem(key)!==expected){setSaveFailure('changed');return false}
-  const raw=JSON.stringify({progress:p,at,checkpoint});
-  localStorage.setItem(key,raw);globalThis.kijinRTA?.commit(p);
+  let weaponAcquisition=p.weaponAcquisition||[];
+  if(expected!==null){
+   const prior=JSON.parse(expected).progress;
+   const added=weaponCatalogIds().filter(i=>bladeOwnedBy(i,p)&&!weaponAcquisition.includes(i)&&!bladeOwnedBy(i,prior)&&!(i===0&&prior?.weapon===0));
+   if(added.length)weaponAcquisition=[...weaponAcquisition,...added];
+  }
+  const raw=JSON.stringify({progress:{...p,weaponAcquisition},at,checkpoint});
+  localStorage.setItem(key,raw);p.weaponAcquisition=weaponAcquisition;globalThis.kijinRTA?.commit(p);
   if(i===activeSlot)activeRaw=raw;
   setSaveFailure(null);return true;
  }catch{setSaveFailure('storage');return false}
@@ -119,6 +136,7 @@ function openSlotAtTitle(i){
  if(original.kind!=='ready'&&original.kind!=='empty'){showTitle();return false}
  g=null;run=null;progress=original.progress||normalProgress(blankProgress());
  activeSlot=i;activeRaw=original.raw;setSaveFailure(null);
+ if(typeof baselineCatalogRead==='function')baselineCatalogRead();
  if(original.kind==='empty'){
   globalThis.kijinRTA?.start(progress);
   if(globalThis.kijinStory)progress.story={introPending:true,ending:null};
@@ -148,7 +166,7 @@ function showTitle(notice='',deletion=null){
   const summary=d?(data.checkpoint?'<span class="save-slot-place">'+(data.checkpoint.run?.def.name||'戦闘')+'を中断</span>':'<span class="save-slot-place">'+(d.best[FINAL_DUEL]?'本編クリア':'連戦クリア '+d.clears+'回')+'</span>')+(date?'<span class="save-slot-date">最終保存 '+date+'</span>':''):data.kind==='damaged'?'読み込めない枠。上書きできません。':data.kind==='unavailable'?'保存先にアクセスできません。':'まだ記録がありません。';
   const portrait=d?art('figures',heroSprite(hero),'save-slot-sprite'):'<img src="assets/ui/okan-emblem.svg?v=122" alt="" width="54" height="54">';
   return '<article class="save-tile save-slot-'+state+'" aria-labelledby="save-slot-title-'+i+'"><div class="save-slot-main"><div class="save-slot-portrait" aria-hidden="true">'+portrait+'</div><div class="save-slot-copy"><div class="save-heading"><h3 id="save-slot-title-'+i+'">記録 '+iLabel+'</h3><span class="save-slot-marker">'+label+'</span></div>'+
-   (d?'<p class="save-slot-hero">'+heroes[hero].name+' <strong>Lv. '+level(d.xp)+'</strong></p>':'')+'<p class="save-slot-summary">'+summary+'</p></div></div>'+
+   (d?'<p class="save-slot-hero">'+heroDisplayName(hero)+' <strong>Lv. '+level(d.xp)+'</strong></p>':'')+'<p class="save-slot-summary">'+summary+'</p></div></div>'+
    (deletion?.i===i
     ?'<div class="save-delete-confirm" role="group" aria-label="セーブ '+(i+1)+' の削除確認"><p role="status">セーブ '+(i+1)+' を削除しますか？ この操作は元に戻せません。</p>'+
      '<div class="save-actions"><button type="button" data-save-cancel>やめる</button><button type="button" class="save-delete-final" data-save-confirm="'+i+'">削除する</button></div></div>'

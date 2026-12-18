@@ -79,11 +79,18 @@
    (records.length?'<ul class="result-events">'+records.join('')+'</ul>':'')+
    '</section>'+actions(rows);
  }
- function recruit({name,art,line,place,more,backToBase}){
-  return '<section data-music="" class="card recruit-scene" aria-labelledby="recruit-title"><header><p class="kicker">仲間になった'+(place?' ／ '+escape(place):'')+'</p><h2 id="recruit-title" tabindex="-1">'+escape(name)+'</h2></header>'+
-   '<div class="recruit-portrait">'+images(art).markup+'</div>'+
-   (line?'<div class="result-dialogue"><span class="result-dialogue-speaker">'+escape(name)+'</span><blockquote>'+escape(line)+'</blockquote></div>':'')+
-   actions([{target:'data-recruit-next',label:more?'次の仲間へ':backToBase?'拠点へ戻る':'戦果に戻る',primary:true}])+'</section>';
+ function recruitNotice(rows){
+  if(!Array.isArray(rows)||!rows.length)return '';
+  return '<section class="recruit-notice" aria-label="仲間の加入"><div class="recruit-notice-title">'+icon('ally')+'<strong>新しい仲間が加わった！</strong></div>'+
+   '<div class="recruit-notice-members">'+rows.map(({name,art})=>'<span>'+images(art).markup+'<strong>'+escape(name)+'</strong></span>').join('')+'</div></section>';
  }
- globalThis.kijinResultUI=Object.freeze({render,actions,recruit});
+ function recruit({name,fullName,spokenName,art,line,place,more}){
+  return '<section data-music="" class="card recruit-scene" aria-labelledby="recruit-title"><header><p class="kicker recruit-sigil">'+icon('ally')+'<span>仲間になった！</span></p><h2 id="recruit-title" tabindex="-1">'+escape(name)+'</h2>'+
+   (fullName?'<p class="recruit-full-name">'+escape(fullName)+'</p>':'')+(place?'<p class="recruit-place">'+escape(place)+'</p>':'')+'</header>'+
+   '<div class="recruit-portrait"><span class="recruit-ring" aria-hidden="true"></span>'+images(art).markup+'</div>'+
+   (line?'<div class="result-dialogue"><span class="result-dialogue-speaker">'+escape(spokenName||name)+'</span><blockquote>'+escape(line)+'</blockquote></div>':'')+
+   '<p class="recruit-followup">拠点の「成長と装備」で選べるようになった。</p>'+
+   actions([{target:'data-recruit-next',label:more?'次の仲間へ':'拠点へ戻る',icon:more?'arrow':'hub',primary:true}])+'</section>';
+ }
+ globalThis.kijinResultUI=Object.freeze({render,actions,recruit,recruitNotice});
 })();

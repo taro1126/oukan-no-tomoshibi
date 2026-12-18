@@ -160,6 +160,11 @@ const flickAudio=(()=>{
   }else if(kind==='spell'){
    brush(fx,t,.26,.20,700,4100);[62,69,74,81].forEach((n,i)=>tone(fx,t+i*.048,n,.32,.12,'triangle'));
    tone(fx,t+.115,55,.26,.12,'sine',80);
+  }else if(kind==='recruit'){
+   [60,67,72,76].forEach((n,i)=>tone(fx,t+i*.105,n,.42,.105,'triangle',null,1250));
+  }else if(kind==='gateBell'||kind==='gateBellAnswer'){
+   const distant=kind==='gateBellAnswer';
+   [0,.46].forEach(delay=>[0,12,19,28].forEach((n,i)=>tone(fx,t+delay+(distant?.2:0),57+n,.78-i*.12,(distant?.14:.18)/(i+1),'sine')));
   }else if(kind==='tap'){
    tone(fx,t,70,.048,.045,'sine',62);
   }else if(kind==='buy'){

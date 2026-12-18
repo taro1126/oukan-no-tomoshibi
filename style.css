@@ -1179,3 +1179,97 @@ body:has(.title-screen) .game-header{display:none}
 img[src*="/characters/shield-warden.webp"]{
  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='182' height='182' viewBox='0 0 182 182'%3E%3Cpath fill='white' d='M0 0h182v171H0z'/%3E%3C/svg%3E") center/contain no-repeat;
 }
+
+/* Sketch panels for the gate crossing, independent of combat and rewards. */
+.campaign-story .story-crossing{position:absolute;inset:0;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 46%,#302344,#141021 52%,#0b0913 88%)}
+.campaign-story .story-crossing img{position:absolute;left:50%;bottom:28%;width:24%;height:57%;object-fit:contain;transform:translateX(-50%);z-index:2}
+.campaign-story .story-crossing .story-light{left:50%;top:47%;z-index:3;opacity:.9}
+.story-gate-dark .story-crossing img{opacity:.25;filter:brightness(.63)}
+.story-gate-dark .story-crossing .story-stone-span{display:none}
+.story-crossing .story-stone-span{position:absolute;inset:55% 0 0;clip-path:polygon(45% 0,55% 0,94% 100%,6% 100%);background:repeating-linear-gradient(0deg,#423849 0 9%,#201c29 10%,#5f4a50 12%,#39303e 17%);box-shadow:inset 0 25px 44px #efb67d28;animation:story-span-arrive .7s ease-out both}
+.story-far-threshold .story-crossing img{width:42%;height:90%;bottom:12%;filter:brightness(.78)}
+.story-far-threshold .story-crossing .story-light{top:65%;box-shadow:0 0 14px 7px #ffc665,0 0 34px 13px #ed934e88}
+.story-dawn .story-crossing{background:radial-gradient(ellipse at 50% 55%,#9b5650,#3b2a42 57%,#1b1524 90%)}
+.story-dawn .story-crossing img{width:38%;height:79%;bottom:12%;filter:brightness(1.2)}
+@keyframes story-span-arrive{from{opacity:.12;transform:translateY(9px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.story-crossing .story-stone-span{animation:none}}
+
+.battle-screen .arena-faceoff.quarry-road{--fight-art:url("assets/stages/forest.webp");--fight-zoom:1.12;--fight-y:63%;border-color:#6e775e}
+
+/* A short, inline opening sequence; the player can step forward without waiting. */
+.campaign-story .story-decisions{display:grid;gap:8px;margin-top:14px}
+.campaign-story .story-decisions button{width:100%;min-height:44px;text-align:left;padding-inline:16px}
+.campaign-story .story-crossing .story-rail{position:absolute;inset:54% 0 0;z-index:1;opacity:.8;background:linear-gradient(#553e58,#77616d 62%,#362a3c);transform-origin:50% 100%}
+.campaign-story .story-rail-left{clip-path:polygon(46% 0,46.7% 0,12% 100%,5% 100%)}
+.campaign-story .story-rail-right{clip-path:polygon(53.5% 0,54.2% 0,69% 39%,67% 43%,69% 48%,70% 44%,95% 100%,88% 100%)}
+.campaign-story .story-crossing .story-near-halo{position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at 50% 100%,#ffc97b4d,transparent 61%);opacity:.62}
+.campaign-story.story-gate-dark .story-rail,.story-gate-dark .story-near-halo{display:none}
+.campaign-story .story-crossing .story-stone-span{animation:none;transform-origin:50% 100%}
+.campaign-story .gate-reveal .story-stone-span,.campaign-story .gate-reveal .story-rail{animation:gate-form-stone 3.35s cubic-bezier(.23,.67,.24,1) both}
+.campaign-story .gate-reveal .story-near-halo{animation:gate-near-light 2.45s ease-out both}
+.campaign-story.story-bridge-walk .story-crossing img{width:33%;bottom:24%}
+.story-dawn .story-travelers{position:absolute;inset:55% 0 0;z-index:4;pointer-events:none;background:radial-gradient(circle at 43% 24%,#ffeac0 0 1px,#ffaa6478 3px,transparent 9px),radial-gradient(circle at 56% 44%,#ffeac0 0 2px,#ffaa6478 4px,transparent 13px),radial-gradient(circle at 35% 72%,#fff2bb 0 2px,#ffaa6478 5px,transparent 17px),radial-gradient(circle at 70% 86%,#ffeac0 0 2px,#ffaa6478 5px,transparent 18px)}
+@keyframes gate-form-stone{0%,12%{opacity:0;transform:scaleY(.05)}24%{opacity:.72}100%{opacity:1;transform:scaleY(1)}}
+@keyframes gate-near-light{0%{opacity:0}20%{opacity:1}100%{opacity:.62}}
+@media(prefers-reduced-motion:reduce){.campaign-story .gate-reveal .story-stone-span,.campaign-story .gate-reveal .story-rail,.campaign-story .gate-reveal .story-near-halo{animation:none}}
+
+/* The threshold film is silent and never blocks the first step. */
+.campaign-story .story-crossing .gate-film,.campaign-story .story-crossing .gate-film-still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;transform:none;z-index:5;pointer-events:none}
+.campaign-story .story-crossing .gate-film{opacity:0;transition:opacity .22s ease}
+.campaign-story .story-crossing .gate-film.is-playing{opacity:1}
+@media(prefers-reduced-motion:reduce){.campaign-story .gate-film{display:none}}
+
+/* Catalog notifications track known records only. */
+.catalog-home-new,.catalog-tab-new,.catalog-item-new{
+ color:#261d12;background:#efd08a;border:1px solid #f8dfa5;border-radius:5px;
+ font-weight:800;font-variant-numeric:tabular-nums
+}
+.catalog-home-new{display:inline-block;margin-inline-start:.3em;padding:0 .34em;white-space:nowrap}
+.catalog-tab-new{display:block;width:max-content;margin:.14em auto 0;padding:0 .35em;font-size:.67em;line-height:1.3}
+.catalog-item-new{position:absolute;z-index:2;inset-inline-end:2px;bottom:1.2rem;padding:0 3px;font-size:.57rem;line-height:1.35;letter-spacing:.025em}
+.catalog-tab-new[hidden],.catalog-item-new[hidden]{display:none}
+
+/* The shop and workshop share the same equipment sheet. */
+.gear-trade-panel{text-align:left;color:var(--ink)}
+.gear-trade-hero{display:grid;grid-template-columns:94px minmax(0,1fr);gap:12px;align-items:center;margin:0 0 13px;padding:8px 44px 8px 8px;border:1px solid #b78b595a;border-radius:11px;background:radial-gradient(ellipse at 15% 50%,#72513360 1%,#33252f 70%);box-shadow:inset 0 1px #fff2cf17}
+.gear-trade-art{display:grid;place-items:center;width:100%;height:88px;overflow:hidden;border:1px solid #b78b5970;border-radius:8px;background:radial-gradient(ellipse,#423146,#211c29 85%)}
+.gear-trade-art .catalog-large-art{width:100%;height:100%;max-height:none;max-width:none;object-fit:contain;margin:0}
+.gear-trade-title .kicker{font-size:.68rem;margin:0 0 3px}
+.gear-trade-title h3{font-size:clamp(1rem,4.3vw,1.32rem);margin:0;line-height:1.33;overflow-wrap:anywhere}
+.forge-detail [data-shop-gear-close]{position:absolute;top:9px;right:9px;min-width:44px;min-height:44px}
+.gear-trade-materials{margin:12px 0}
+.gear-trade-label{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:4px;margin-bottom:6px}
+.gear-trade-label h4{margin:0;color:#f0d6a3;font-size:.92rem}
+.gear-trade-label small,.gear-recipe-copy small,.gear-recipe-hint{font-size:.69rem;color:#d3bfae}
+.gear-recipe-list{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.gear-recipe-item{display:block;border:1px solid #b4895955;background:#27212d;border-radius:9px}
+.gear-recipe-item.needs-material{border-color:#aa645b9c}
+.gear-recipe-item>summary{display:grid;grid-template-columns:35px minmax(0,1fr) auto auto;gap:6px;align-items:center;cursor:pointer;list-style:none;min-height:44px;padding:4px 6px}
+.gear-recipe-item>summary::-webkit-details-marker{display:none}
+.gear-recipe-item>summary::after{content:'›';color:#dfbf87;font-weight:700}
+.gear-recipe-item[open]>summary::after{transform:rotate(90deg)}
+.gear-recipe-art{width:35px;height:35px;display:grid;place-items:center;border:1px solid #ab80595c;border-radius:7px;background:radial-gradient(ellipse,#594334,#32283b)}
+.gear-recipe-art img{width:29px;height:29px;object-fit:contain}
+.gear-recipe-copy{display:grid;line-height:1.23;min-width:0}
+.gear-recipe-copy strong{font-size:.81rem;overflow-wrap:anywhere}
+.gear-recipe-status{border-radius:99px;padding:2px 5px;font-size:.66rem;font-weight:700;background:#31413a;color:#bbe4cc;white-space:nowrap}
+.needs-material .gear-recipe-status{color:#ffd2b9;background:#633736}
+.gear-recipe-item>p,.gear-recipe-hint{display:block;margin:0 7px 6px 47px;font-size:.74rem}
+.gear-trade-cost{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 9px;align-items:center;padding:8px 9px;border:1px solid #b78b595a;border-radius:9px;background:#29232f}
+.gear-trade-cost>div{display:grid;min-width:0}
+.gear-trade-cost small{color:#d9bea0;font-size:.68rem}
+.gear-trade-coin,.gear-trade-cost strong{color:#f2d18e}
+.gear-trade-shortage{grid-column:2/-1;color:#ffd2b9!important}
+.gear-trade-notice{margin:.5rem 0 0}
+.gear-trade-action{width:100%;min-height:44px;margin-top:8px;text-align:center}
+.gear-trade-action span{margin-left:.25em}
+.shop-gear-tile{grid-template-columns:44px minmax(0,1fr) auto;padding:6px 10px;gap:8px}
+.shop-gear-tile .forge-icon{width:44px;height:48px}
+.shop-gear-tile [data-shop-gear-state].is-owned{color:#bbe4cc}
+.equip-choice.is-trade-gear{outline:2px solid #eac480;outline-offset:-3px}
+@media(max-width:360px){.gear-trade-hero{grid-template-columns:70px minmax(0,1fr);gap:8px}.gear-trade-art{height:72px}.gear-recipe-item>summary{gap:4px}}
+.weapon-sort{display:flex;align-items:center;gap:.3rem;flex-wrap:wrap;margin:0 0 .6rem}
+.weapon-sort>span{margin-inline-end:.2rem;color:var(--quiet);font-size:.78rem}
+.weapon-sort button{flex:1 1 auto;min-height:38px;padding:.38rem .45rem;font-size:.8rem;white-space:nowrap}
+.weapon-sort button[aria-pressed=true]{border-color:#c7a65e;background:#4a3b31;color:#ffe4a8;box-shadow:inset 0 0 0 1px #866443}
+.weapon-sort-note{margin:-.3rem 0 .55rem;font-size:.76rem;color:var(--quiet)}

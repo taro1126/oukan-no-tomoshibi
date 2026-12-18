@@ -1,0 +1,95 @@
+/* Material marks: keep the route and item readable together, even on small phones. */
+.material-mark-entry {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  width:100%;
+  align-items:center;
+  gap:.72rem;
+  min-height:58px;
+  padding:.45rem .75rem;
+  margin:.52rem 0;
+  text-align:left;
+}
+.material-mark-entry .supply-icon,.material-mark-info .supply-icon {width:40px;height:40px;object-fit:contain}
+.material-mark-entry strong,.material-mark-entry small {display:block}
+.material-mark-entry small,.material-mark-source,.material-mark-loot small,.material-mark-detail-drop small {color:#d9c6af;font-size:.78rem}
+.material-mark-head {display:flex;align-items:center;gap:.75rem;margin-bottom:.6rem}
+.material-mark-head h2 {margin:0;min-width:0}
+.material-mark-head button {white-space:nowrap}
+.material-mark-info {
+  display:grid;
+  grid-template-columns:auto 1fr;
+  gap:.75rem;
+  border:1px solid #7a6359;
+  padding:.72rem;
+  margin-bottom:.6rem;
+  border-radius:.65rem;
+  background:linear-gradient(120deg,#392d2c,#231e28);
+}
+.material-mark-info p {margin:0 0 .2rem}
+.material-mark-info small {display:block;color:#e2cfbb;line-height:1.45}
+.material-mark-restock {margin:.26rem 0 .66rem}
+.material-mark-tabs {display:flex;flex-wrap:wrap;gap:.38rem;margin:.82rem 0 1rem}
+.material-mark-tabs button {min-height:44px;padding:.35rem .68rem;}
+.material-mark-tabs [aria-pressed="true"] {background:#5b4435;border-color:#d5ad76;color:#fff3d7}
+.material-mark-zone h3 {margin:.9rem 0 .38rem;color:#edca94}
+.material-mark-zone h3 small {color:#d9c6af;font-size:.74rem;font-weight:normal;margin-left:.3rem}
+.material-mark-grid {display:grid;gap:.42rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,226px),1fr))}
+.material-mark-target {
+  display:grid;
+  grid-template-columns:68px minmax(0,1fr) auto;
+  align-items:center;
+  gap:.57rem;
+  width:100%;
+  min-height:93px;
+  padding:.45rem .52rem .45rem .4rem;
+  border:1px solid #765e59;
+  border-radius:.62rem;
+  text-align:left;
+  background:linear-gradient(135deg,#3b3037,#26212a);
+}
+.material-mark-target.is-marked {border-color:#d4a765;background:linear-gradient(135deg,#4b3d36,#2b2327)}
+.material-mark-foe {
+  display:grid;
+  place-items:center;
+  align-self:stretch;
+  background:radial-gradient(ellipse,#6f4b4270,#241c2450);
+  border-radius:.40rem;
+}
+.material-mark-foe img {display:block;width:68px;height:72px;object-fit:contain}
+.material-mark-target-text {min-width:0;display:grid;gap:.1rem}
+.material-mark-target-text>strong {line-height:1.25}
+.material-mark-source {display:block;line-height:1.25}
+.material-mark-loot,.material-mark-detail-drop {display:flex;align-items:center;gap:.4rem}
+.material-mark-loot {margin-top:.15rem;color:#ffe4ba;line-height:1.16;font-size:.85rem}
+.material-mark-loot img {display:block;width:25px;height:25px;object-fit:contain;flex-shrink:0}
+.material-mark-loot small {display:block;font-size:.70rem;color:#d2bdaa}
+.material-mark-arrow {font-size:1.3rem;color:#e1b883}
+.material-mark-detail {
+  color:#f3e7d6;
+  box-sizing:border-box;
+  width:min(calc(100% - 2rem),400px);
+  max-height:calc(100% - 2rem);
+  overflow-y:auto;
+  padding:1rem;
+  border:1px solid #b48b5f;
+  border-radius:.8rem;
+  background:#30262d;
+}
+.material-mark-detail::backdrop {background:#100a12bf}
+.material-mark-detail p {margin:.52rem 0}
+.material-mark-detail h3 {margin:0 0 .6rem}
+.material-mark-close {float:right;min-width:44px;min-height:44px}
+.material-mark-detail-art {
+  display:grid;
+  place-items:center;
+  width:95px;
+  height:95px;
+  margin:0 0 .58rem;
+  border-radius:.45rem;
+  background:radial-gradient(ellipse,#6f4b4270,#241c2450);
+}
+.material-mark-detail-art img {width:90px;height:90px;object-fit:contain}
+.material-mark-detail-drop {border:1px solid #7e6358;border-radius:.49rem;padding:.44rem .53rem;background:#261e25}
+.material-mark-detail-drop small {display:block}
+.material-mark-confirm {display:block;min-height:44px;width:100%;margin-top:.7rem}

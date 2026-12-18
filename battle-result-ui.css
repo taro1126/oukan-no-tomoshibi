@@ -71,3 +71,21 @@
 .result-event-frame img{display:block;width:94%;height:94%;object-fit:contain;filter:drop-shadow(0 2px 3px #211413)}
 .result-event-has-art small{color:#f2d197}
 .result-event-ally.result-event-has-art small{color:#c6e8c7}
+
+/* A distinct joining ceremony, separate from loot. */
+.recruit-notice{display:grid;gap:.45rem;margin:1rem 0 .62rem;padding:.55rem .72rem;border:1px solid #af9256;border-radius:10px;background:linear-gradient(115deg,#524332,#302837 66%);box-shadow:inset 0 0 0 2px #e7c48622}
+.recruit-notice-title{display:flex;align-items:center;gap:.45rem;color:#f6dc9a;letter-spacing:.07em;font-size:.85rem}
+.recruit-notice-members{display:flex;flex-wrap:wrap;gap:.45rem .85rem}
+.recruit-notice-members>span{display:flex;align-items:center;gap:.45rem;color:#fff0d3}
+.recruit-notice-members .result-event-gallery,.recruit-notice-members .result-event-frame{display:contents}
+.recruit-notice-members img{width:43px;height:43px;object-fit:contain}
+.recruit-scene .recruit-sigil{display:inline-flex;align-items:center;gap:.5rem;padding:.32rem .7rem;border:1px solid #caa66e;border-radius:4px;color:#fff0c5;background:linear-gradient(135deg,#705439,#443445);box-shadow:0 0 22px #e2b96738;letter-spacing:.16em}
+.recruit-scene header h2{font-size:clamp(1.75rem,6vw,2.65rem);margin:.35rem 0 .1rem}
+.recruit-scene .recruit-full-name,.recruit-scene .recruit-place{margin:.15rem 0;color:#cfbfa9;font-size:.81rem}
+.recruit-scene .recruit-place{opacity:.8}
+.recruit-portrait{overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 65%,#98805166,transparent 70%)}
+.recruit-ring{position:absolute;z-index:-1;width:min(65%,224px);aspect-ratio:1;left:50%;top:52%;transform:translate(-50%,-50%);border:1px solid #ebc58471;border-radius:50%;box-shadow:0 0 20px #ecc47841,inset 0 0 20px #ecc47841;background:radial-gradient(circle,#e2b45830,transparent 72%)}
+.recruit-portrait img,.recruit-sigil{animation:recruit-arrive .55s ease-out both}
+.recruit-followup{margin:.7rem .2rem;color:#e9cf9e;font-size:.81rem}
+@keyframes recruit-arrive{from{opacity:.35;translate:0 7px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){.recruit-portrait img,.recruit-sigil{animation:none}}

@@ -52,7 +52,7 @@ check(()=>{startNew();assert.equal(dungeonOpen(dungeonById.forest),false);assert
 check(()=>{for(const def of dungeonData.dungeons){const bossRound=def.rounds-1,pool=new Set();for(let j=0;j<300;j++){const opts=optionsFor(def,bossRound,[],()=>j/300);assert.equal(opts.length,1);pool.add(opts[0]);const regular=optionsFor(def,0,[],()=>j/300);assert.equal(regular.length,2);assert.notEqual(regular[0],regular[1]);assert.ok(regular.every(id=>def.normal.includes(id)));}assert.equal(pool.size,def.bosses.length);assert.ok([...pool].every(i=>isBoss(trail[i])&&dungeonForEnemy(trail[i])===def))}});
 check(()=>{assert.deepEqual(optionsFor(dungeonById.forest,2,[],()=>.9),[9]);assert.ok(optionsFor(dungeonById.forest,1,[0],()=>0).includes(6));assert.ok(!optionsFor(dungeonById.cave,1,[3],()=>.2).includes(3));assert.ok(!optionsFor(dungeonById.underworld,5,[4,13,14,15,16],()=>.2).includes(16))});
 check(()=>{
- for(const [id,after] of [['forest','決闘2'],['cave','決闘3'],['underworld','指名遠征']]){
+ for(const [id,after] of [['forest','門前広場に戻る'],['cave','決闘3'],['underworld','指名遠征']]){
   const def=dungeonById[id]; click({start:id},'data-start');assert.equal(run.def,def);assert.equal(run.round,0);
   click({},'data-next');assert.equal(run.round,0);
   let last;
@@ -136,10 +136,10 @@ check(()=>{
 check(()=>{
  startNew();showShop();assert.match(rootMock.innerHTML,/門前にいる大盾.*merchant-rumors.*No. 002/);
  showForge();assert.match(rootMock.innerHTML,/素材があるなら見せてみな.*merchant-rumors.*No. 002/);
- progress.best[0]=1;showShop();assert.match(rootMock.innerHTML,/門の灯りを消した火術師.*merchant-rumors.*No. 003/);
- progress.heroUnlocks[2]=true;showForge();assert.match(rootMock.innerHTML,/No. 003.*加入済み/);
+ progress.best[0]=1;showShop();assert.match(rootMock.innerHTML,/門の灯りを覆った火術師.*merchant-rumors.*No. 003/);
+ progress.heroUnlocks[2]=true;showForge();assert.doesNotMatch(rootMock.innerHTML,/No. 003.*加入済み/);
  progress.best[1]=1;progress.dungeonClears.forest=1;showForge();assert.match(rootMock.innerHTML,/旧採掘場の柵.*merchant-rumors.*No. 004/);
- progress.heroUnlocks[3]=true;progress.heroUnlocks[4]=true;showShop();assert.match(rootMock.innerHTML,/No. 005.*加入済み/);
+ progress.heroUnlocks[3]=true;progress.heroUnlocks[4]=true;showShop();assert.doesNotMatch(rootMock.innerHTML,/No. 005|merchant-rumors/);
  const state=fresh(4);assert.match(faceoff(state,foes[4]),/arena-faceoff.*boss-duelist.*foe-sprite/);
  assert.match(faceoff({...state,e:2},foes[2]),/arena-faceoff arena-approach/);
  assert.match(faceoff({...state,e:5},foes[5]),/arena-faceoff arena-threshold/);
@@ -179,14 +179,15 @@ check(()=>{
 });
 check(()=>{
  startNew();assert.equal(heroes.length,5);assert.deepEqual(equipmentChoices('hero'),[0]);assert.ok(recruitHints().includes('No. 002'));assert.ok(!recruitHints().includes('No. 003'));
- progress.best[0]=3;assert.deepEqual(equipmentChoices('hero'),[0,1]);assert.ok(recruitHints().includes('苔織りの服'));assert.ok(recruitHints().includes('No. 002'));progress.clears=99;assert.equal(eligibleHero(2),false);
+ progress.best[0]=3;assert.deepEqual(equipmentChoices('hero'),[0,1]);assert.ok(recruitHints().includes('苔織りの服'));assert.ok(!recruitHints().includes('No. 002'));progress.clears=99;assert.equal(eligibleHero(2),false);
  const boss=(id,c,b,a)=>{startTrail(id);run.c=c;run.b=b;run.a=a;run.round=run.def.rounds-1;run.options=optionsFor(run.def,run.round,[]);beginTrail(run.options[0]);finish();};
+ const leaveJoin=(i)=>{const gold=progress.gold,xp=progress.xp;assert.ok(slotRead(activeSlot).checkpoint.g.unlocked.includes(heroes[i].name));click({},'data-recruit-open');assert.ok(rootMock.innerHTML.includes(heroDisplayName(i)));assert.match(rootMock.innerHTML,/拠点へ戻る/);const query=rootMock.querySelector;rootMock.querySelector=sel=>sel==='.recruit-scene'?{}:null;try{click({},'data-recruit-next')}finally{rootMock.querySelector=query}assert.match(rootMock.innerHTML,/campaign-next/);assert.doesNotMatch(rootMock.innerHTML,/battle-screen|recruit-scene/);assert.equal(slotRead(activeSlot).checkpoint,null);assert.equal(progress.gold,gold);assert.equal(progress.xp,xp);assert.ok(eligibleHero(i));};
  boss('forest',1,0,0);assert.equal(eligibleHero(2),false);
- boss('forest',1,0,5);assert.ok(eligibleHero(2));click({},'data-recruit-open');assert.ok(rootMock.innerHTML.includes('仲間になった')&&rootMock.innerHTML.includes('火術師')&&rootMock.innerHTML.includes('assets/characters/fire-mage.webp'));
+ boss('forest',1,0,5);assert.ok(eligibleHero(2));click({},'data-recruit-open');assert.ok(rootMock.innerHTML.includes('仲間になった')&&rootMock.innerHTML.includes('火術師')&&rootMock.innerHTML.includes('assets/characters/fire-mage.webp'));leaveJoin(2);assert.match(rootMock.innerHTML,/data-forest-card-meet/);
  progress.best[1]=3;
- boss('cave',2,0,5);assert.ok(!eligibleHero(3));boss('cave',2,13,5);assert.ok(eligibleHero(3));
+ boss('cave',2,0,5);assert.ok(!eligibleHero(3));boss('cave',2,13,5);assert.ok(eligibleHero(3));leaveJoin(3);
  progress.best[2]=3;
- boss('underworld',3,0,5);assert.ok(!eligibleHero(4));boss('underworld',3,14,5);assert.ok(eligibleHero(4));click({},'data-recruit-open');assert.ok(rootMock.innerHTML.includes(heroes[4].name));
+ boss('underworld',3,0,5);assert.ok(!eligibleHero(4));boss('underworld',3,14,5);assert.ok(eligibleHero(4));click({},'data-recruit-open');assert.ok(rootMock.innerHTML.includes(heroes[4].name));leaveJoin(4);
  assert.equal(slotRead(activeSlot).progress.heroUnlocks[4],true);assert.ok(!recruitHints().includes('冥界の灯'));
  assert.equal(normalProgress({xp:0,clears:3}).heroUnlocks[3],true);assert.equal(normalProgress({xp:0,clears:100,heroUnlocks:{}}).heroUnlocks[3],undefined);
  assert.ok(catalogArt(catalogEntries('hero')[4],'x').includes('lantern-knight.webp'));
@@ -262,7 +263,7 @@ check(()=>{
  const a=gearStats('a',armors[5]);assert.ok(a.includes('最大HP')&&a.includes('防御力')&&a.includes('被弾')&&a.includes('毎ターン終了時 HP＋1'));
  assert.ok(gearStats('a',armors[2]).includes('気力 <b>＋1'));
  assert.ok(gearStats('b',blades[0]).includes('盾を貫通'));assert.ok(gearStats('b',blades[2]).includes('必殺でHP＋3'));
- shopTab='a';showShop();assert.ok(rootMock.innerHTML.includes('gear-stats-a'));shopTab='item';
+ shopTab='a';showShop();assert.ok(rootMock.innerHTML.includes('data-shop-gear="a3"')&&rootMock.innerHTML.includes('id="shop-gear-detail"'));shopTab='item';
 });
 check(()=>{
  assert.equal(catalogNumber(25),'026');assert.equal(catalogEntries('enemy')[25].name,'冥府の渡し守');
@@ -653,10 +654,10 @@ check(()=>{
  showDungeons();assert.equal((rootMock.innerHTML.match(/lock-glyph/g)||[]).length,2);
  for(const i of [2,3,4]){
   if(i>2){progress.best[i-2]=1;progress.dungeonClears[i===3?'forest':'cave']=1;}
-  const hint=recruitHints();assert.ok(hint.includes('No. 00'+(i+1)));assert.equal((hint.match(/No\. /g)||[]).length,i);
+  const hint=recruitHints();assert.ok(hint.includes('No. 00'+(i+1)));assert.equal((hint.match(/No\. /g)||[]).length,1);
   progress.heroUnlocks[i]=true;
  }
- assert.equal((recruitHints().match(/加入済み/g)||[]).length,4);
+ assert.equal(recruitHints(),'');for(const i of [1,2,3,4])assert.ok(catalogRumor(i));
 });
 
 check(()=>{
