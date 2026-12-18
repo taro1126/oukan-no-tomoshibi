@@ -2129,8 +2129,8 @@ function supplyPanel(notice){
 function showOpening(){
  root.innerHTML='<section class="opening-screen title-screen" aria-labelledby="opening-title">'+
   '<button type="button" class="opening-audio" data-game-audio aria-label="ゲーム全体の音" aria-pressed="false">音 OFF</button>'+
-  '<button type="button" class="opening-settings" data-settings>設定</button><div class="opening-content"><span class="opening-lantern"><img class="opening-emblem opening-brand" src="assets/ui/okan-emblem.svg?v=122" width="512" height="512" alt=""></span>'+
-  '<h1 id="opening-title" class="grimoire-wordmark"><span>往還の灯火</span></h1><p class="opening-reading" aria-hidden="true">おうかんのともしび</p>'+
+  '<button type="button" class="opening-settings" data-settings>設定</button><div class="opening-content launch-aligned"><div class="title-lockup"><span class="title-gate"><img class="title-gate-frame" src="assets/ui/okan-title-halo.svg?v=125" width="512" height="512" alt=""><img class="title-gate-detail" src="assets/ui/okan-title-gate.webp?v=125" width="680" height="720" alt=""></span>'+
+  '<h1 id="opening-title" class="grimoire-wordmark"><span>往還の灯火</span></h1><p class="opening-reading" aria-hidden="true">おうかんのともしび</p></div>'+
   '<div class="opening-rule" aria-hidden="true"></div>'+
   '<button type="button" class="opening-start" data-opening-start>冒険をはじめる <span class="arrow" aria-hidden="true">›</span></button></div></section>';
 }

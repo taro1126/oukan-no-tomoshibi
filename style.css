@@ -1174,3 +1174,8 @@ body:has(.title-screen) .game-header{display:none}
 .save-slot-help summary{cursor:pointer;padding:7px 1px;color:#d8ba98}
 .save-slot-help p{margin:4px 0}
 @media(min-width:635px){.title-screen .save-tile{grid-template-columns:minmax(0,1fr) auto;align-items:center}.title-screen .save-slot-main{grid-template-columns:72px minmax(0,1fr)}.save-slot-portrait{width:72px;height:72px}.save-slot-portrait img{max-width:62px;max-height:62px}.title-screen .save-actions{justify-content:flex-end}}
+
+/* The original 182 px square has two isolated pixels on row 175; the boot ends at row 166. */
+img[src*="/characters/shield-warden.webp"]{
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='182' height='182' viewBox='0 0 182 182'%3E%3Cpath fill='white' d='M0 0h182v171H0z'/%3E%3C/svg%3E") center/contain no-repeat;
+}

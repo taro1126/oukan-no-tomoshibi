@@ -1,17 +1,40 @@
-
-/* Matches the system startup bitmap and the short standalone-only transition. */
+/* The launch overlay and title use the same geometry so that the flame does not jump. */
+:root{--title-frame-pad:max(20px,env(safe-area-inset-top)) 14px max(28px,env(safe-area-inset-bottom));--title-gate-width:clamp(148px,59vw,298px);--launch-fade:580ms}
 #launch-splash{display:none}
 html.app-cold-start #launch-splash,#launch-splash.launch-art-only{
  position:fixed;inset:0;z-index:10000;display:grid;place-items:center;isolation:isolate;overflow:hidden;
- background:radial-gradient(ellipse at 50% 46%,#392840 0%,#261c32 34%,#181423 59%,#14111c 85%);
- color:#f2dbac;opacity:1
+ box-sizing:border-box;padding:var(--title-frame-pad);background:#140f1b;color:#f2dbac;opacity:1
 }
-html.app-cold-start #launch-splash.is-ready{opacity:0;pointer-events:none;transition:opacity 160ms ease-out}
-#launch-splash::before{content:"";position:absolute;inset:16px;z-index:-1;border:1px solid #b98a534b;outline:1px solid #b98a5321;outline-offset:-6px;border-radius:5px}
-.launch-brand{width:min(79vw,400px);text-align:center;transform:translateY(-3vh)}
-.launch-blades{width:clamp(132px,48vw,214px);margin:0 auto 7px;aspect-ratio:1}
-.launch-blades img{display:block;width:100%;height:auto}
-.launch-wordmark{margin:-1px auto 0;display:grid;place-items:center;width:100%;min-height:clamp(51px,17vw,89px);background:url("assets/ui/title-cartouche.svg") center/100% 100% no-repeat;font:700 clamp(26px,8.8vw,49px)/1 "Yu Mincho","Hiragino Mincho ProN",serif;letter-spacing:.095em;text-indent:.095em;color:#f0d7a2;text-shadow:0 1px #452a27,0 3px 8px #120e1e;white-space:nowrap}
-.launch-reading{margin:5px auto 0;color:#e5c6a2;font:600 .69rem/1.2 system-ui,sans-serif;letter-spacing:.34em;text-indent:.34em}
-.launch-divider{width:49%;height:1px;margin:16px auto 0;background:linear-gradient(90deg,transparent,#ba905b,transparent)}
-@media(prefers-reduced-motion:reduce){html.app-cold-start #launch-splash.is-ready{transition:none}}
+html.app-cold-start #launch-splash.is-ready{opacity:0;pointer-events:none;transition:opacity var(--launch-fade) ease-in-out}
+.opening-screen:has(.launch-aligned){padding:var(--title-frame-pad)}
+.launch-aligned{display:flex;flex-direction:column;align-items:center;text-align:center}
+.launch-aligned .title-lockup{width:100%}
+.launch-aligned .title-gate{position:relative;display:block;width:var(--title-gate-width);aspect-ratio:1;margin:0 auto 9px}
+.title-gate-frame{display:block;width:100%;height:100%}
+.title-gate-detail{display:block;position:absolute;top:16%;left:16.5%;width:67%;height:67%;object-fit:contain;filter:drop-shadow(0 4px 8px #0c08177d)}
+.launch-aligned .opening-reading{margin-bottom:15px}
+.launch-aligned .opening-start,.launch-button-placeholder{box-sizing:border-box;display:block;height:52px;min-height:52px}
+.launch-aligned .launch-spacer{visibility:hidden;opacity:0!important;pointer-events:none}
+.launch-lantern,.launch-glow{position:absolute;left:50%;top:50.8%;pointer-events:none}
+.launch-glow{width:52%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,#f89e584f,#ed915733 29%,transparent 69%);transition:opacity 420ms ease-in-out}
+.launch-lantern{width:19.6%;height:auto;overflow:visible;transform:translate(-50%,-56.8%)}
+.launch-lantern-body{transition:opacity 390ms ease-in-out}
+.launch-ember{transform-origin:36px 80px;filter:drop-shadow(0 0 6px #ffad4e)}
+html.app-cold-start #launch-splash:not(.launch-art-only) .launch-ember{animation:launch-flicker 1.25s 60ms infinite both}
+#launch-splash.is-ember .launch-lantern-body{opacity:0}
+#launch-splash.is-ember .launch-glow{opacity:.43}
+@keyframes launch-flicker{
+ 0%,100%{transform:skewX(0) scale(1,1)}
+ 16%{transform:skewX(-13deg) scale(.98,1.09)}
+ 33%{transform:skewX(8deg) scale(1.07,.9)}
+ 53%{transform:skewX(17deg) scale(.94,1.02)}
+ 68%{transform:skewX(-5deg) scale(1.04,.94)}
+ 83%{transform:skewX(-12deg) scale(.96,1.07)}
+}
+@media(max-height:500px) and (orientation:landscape){
+ :root{--title-frame-pad:16px 15px;--title-gate-width:min(36vh,180px)}
+ #launch-splash .opening-content{width:min(75%,480px)}
+}
+@media(prefers-reduced-motion:reduce){
+ html.app-cold-start #launch-splash.is-ready,#launch-splash *{transition:none!important;animation:none!important}
+}
