@@ -884,14 +884,16 @@ function turnControls(g,base,hidden){
  '<p class="turn-hint">中央からフリック、または技をタップ</p>';
 }
 function enemyOmen(g,move,base){
- const hidden=isHidden(g),name=hidden?'？？？ 予測不能':moves[move].label;
+ const omen=combatFoe(g).omens?.[move];
+ const hidden=isHidden(g),name=hidden?'？？？ 予測不能':(omen?.[0]||moves[move].label);
  const mark=hidden?'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1 39 20 20 39 1 20Z" fill="#38224f" stroke="#dfb6ff"/><path d="M8 24c4-8 20-10 24-3M8 18c6-6 20-9 24 0" fill="none" stroke="#b78beb" stroke-opacity=".56"/><path d="M15 15a5.5 5.5 0 1 1 8 5c-1.9 1.1-2.6 2-2.6 4" fill="none" stroke="#fff0fa" stroke-width="2.4" stroke-linecap="round"/><circle cx="20.4" cy="28.4" r="1.4" fill="#fff0fa"/></svg>':
  battleCommandIcon(moves[move]?.base==='wall'||move==='wall'||move==='roots'?'guard':move==='windup'?'charge':moves[move]?.base==='heavy'||move==='heavy'||move==='rush'||move==='rootJab'?'spell':'attack');
  const covered=Boolean(g.trueBoss&&globalThis.oukanTrueBattle?.isCover(g,move));
- const damage=hidden?'ダメージ予想：不明':covered?'被ダメージ予想：0（ラウルの援護）':base?'ダメージ予想：'+Math.max(1,base-1)+'〜'+(base+1)+(g.endless?'（軽減・侵食前）':'（軽減前）'):moves[move].detail.startsWith('攻撃なし')?moves[move].detail:'このターンは攻撃してこない。';
+ const damage=hidden?'ダメージ予想：不明':covered?'被ダメージ予想：0（ラウルの援護）':base?'ダメージ予想：'+Math.max(1,base-1)+'〜'+(base+1)+(g.endless?'（軽減・侵食前）':'（軽減前）'):omen?omen[1]:moves[move].detail.startsWith('攻撃なし')?moves[move].detail:'このターンは攻撃してこない。';
  return '<div class="intent turn-omen'+(hidden?' is-unknown':'')+'"><span class="turn-omen-art">'+mark+'</span><div><strong class="gold">敵の予告：'+name+'</strong><br><span>'+damage+'</span>'+
   (g.trueBoss&&globalThis.oukanTrueBattle.moves[move]?'<p class="true-intent-detail">'+globalThis.oukanTrueBattle.moves[move].detail+'</p>':'')+
   (g.trueBoss&&globalThis.oukanTrueBattle.coverLine(g,move)?'<p class="turn-enemy-message true-cover">'+globalThis.oukanTrueBattle.coverLine(g,move)+'</p>':'')+
+  (!hidden&&omen&&base?'<p class="true-intent-detail">'+omen[1]+'</p>':'')+
   (move==='rootJab'?'<p class="turn-enemy-message">この手だけ、まもり不可。次の手で戻る。</p>':'')+
   (reacting(g)?'<p class="turn-enemy-message">連続でためるのを見て、敵が大振りに切り替えた。</p>':'')+
   (rageBoost(foeOf(g),g.turn)?'<p class="turn-enemy-message">長期戦で敵の攻撃が激化。</p>':'')+'</div></div>';

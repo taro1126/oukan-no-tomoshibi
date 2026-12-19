@@ -472,9 +472,9 @@ const dungeonData={
 
 // Dedicated optional snow encounters; append-only trail and codex IDs.
 const frostRoster=[
- [{name:'雪跳び兎',rank:'common',symbol:'兎',hp:24,style:'小さく跳んで続けて打ち込み、いったん止まる',script:['jab','jab','wall'],jabBonus:1,xp:4},'frost-hare',['雪兎の冬毛','risk']],
- [{name:'霜牙狼',rank:'uncommon',symbol:'牙',hp:28,style:'ためを続けると踏み込む。強い攻撃のあとは隙がある',script:['jab','heavy','wall','jab'],reactive:true,jabBonus:2,heavyBonus:3,xp:5},'frost-wolf',['霜牙','atk']],
- [{name:'吹雪梟',rank:'uncommon',symbol:'梟',hp:24,style:'翼を広げて構え、次に急降下する',script:['wall','heavy','jab','wall'],jabBonus:1,heavyBonus:4,xp:5},'frost-owl',['吹雪梟の風切羽','start']],
- [{name:'霧角鹿',rank:'rare',symbol:'鹿',hp:37,style:'霧の中で身構えてから、霧を割って角で突く',script:['wall','heavy','jab','heavy','wall'],jabBonus:2,heavyBonus:5,xp:8},'frost-stag',['霧角の枝角','rareFind']],
- [{name:'雪崩の大猪',rank:'boss',symbol:'猪',hp:47,style:'斜面を踏み固めてから突進。HPが半分を切ると大振りが増える',script:['wall','heavy','jab','wall','heavy'],jabBonus:3,heavyBonus:6,frostBoss:true,xp:9},'frost-boar',['雪崩猪の大牙','guard']]
+ [{name:'雪跳び兎',omens:{jab:['雪跳び','雪面を蹴って飛び込む。'],wall:['雪に伏せる','攻撃は来ない。普通の斬撃はかわされやすい。']},rank:'common',symbol:'兎',hp:24,style:'小さく跳んで続けて打ち込み、いったん止まる',script:['jab','jab','wall'],jabBonus:1,xp:4},'frost-hare',['雪兎の冬毛','risk']],
+ [{name:'霜牙狼',omens:{jab:['牙の踏み込み','ため続けると踏み込んでくる。'],heavy:['霜牙の跳びかかり','牙を剥いて強く飛びかかる。'],wall:['間合いを取る','攻撃は来ない。普通の斬撃は届きにくい。']},rank:'uncommon',symbol:'牙',hp:28,style:'ためを続けると踏み込む。強い攻撃のあとは隙がある',script:['jab','heavy','wall','jab'],reactive:true,jabBonus:2,heavyBonus:3,xp:5},'frost-wolf',['霜牙','atk']],
+ [{name:'吹雪梟',omens:{jab:['鉤爪かすめ','地面すれすれに爪を伸ばす。'],heavy:['急降下','翼を畳んで真上から突っ込む。'],wall:['風に乗る','攻撃は来ない。翼を広げ、急降下の機会をうかがう。']},rank:'uncommon',symbol:'梟',hp:24,style:'翼を広げて構え、次に急降下する',script:['wall','heavy','jab','wall'],jabBonus:1,heavyBonus:4,xp:5},'frost-owl',['吹雪梟の風切羽','start']],
+ [{name:'霧角鹿',omens:{jab:['角払い','霧の中から角を振る。'],heavy:['霧割り','積もった雪を蹴って角で突く。'],wall:['霧に隠れる','攻撃は来ない。普通の斬撃は当たりにくい。']},rank:'rare',symbol:'鹿',hp:37,style:'霧の中で身構えてから、霧を割って角で突く',script:['wall','heavy','jab','heavy','wall'],jabBonus:2,heavyBonus:5,xp:8},'frost-stag',['霧角の枝角','rareFind']],
+ [{name:'雪崩の大猪',omens:{jab:['牙の横薙ぎ','雪を巻き上げながら牙を振る。'],heavy:['雪崩突進','雪の塊ごと突っ込んでくる。'],wall:['斜面を踏み固める','攻撃は来ない。大きく踏み込み、突進を狙う。']},rank:'boss',symbol:'猪',hp:47,style:'斜面を踏み固めてから突進。HPが半分を切ると大振りが増える',script:['wall','heavy','jab','wall','heavy'],jabBonus:3,heavyBonus:6,frostBoss:true,xp:9},'frost-boar',['雪崩猪の大牙','guard']]
 ];
