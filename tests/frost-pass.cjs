@@ -12,16 +12,24 @@ progress.best={0:3,1:3};progress.dungeonClears.forest=1;progress.dungeonClears.c
 progress.cards[0]=1;
 assert.ok(dungeonOpen(dungeonById.frost)&&!duelOpen(3)&&!duelOpen(4));
 click({dungeons:'frost'},'data-dungeons');
-assert.match(rootMock.innerHTML,/霜の峠.*7連戦.*duel-pass\.svg.*吹雪で立ち往生した荷車/);
+assert.match(rootMock.innerHTML,/霜の峠.*7連戦.*frost-pass\.webp.*吹雪で立ち往生した荷車/);
 click({start:'frost'},'data-start');
 assert.equal(run.def.id,'frost');
 assert.equal(decodeCheckpoint(encodeCheckpoint()).run.def.id,'frost');
+assert.equal(run.contentRevision,2);
+const legacy=encodeCheckpoint();delete legacy.run.contentRevision;legacy.run.options=[2,3];
+assert.equal(decodeCheckpoint(legacy).run.def,legacyFrostPass);
+assert.equal(decodeCheckpoint({...legacy,run:{...legacy.run,contentRevision:3}}),null);
+const legacyFight={...legacy,run:{...legacy.run,round:6,options:[1]},g:{...fresh(0),run:true,wild:false,e:1,depthZone:'frost',rng:123,nextMove:'heavy',foe:46}};
+assert.ok(decodeCheckpoint(legacyFight));
+assert.equal(combatFoe(decodeCheckpoint(legacyFight).g).name,'草原の突進獣');
 let carry;
 for(let turn=0;turn<7;turn++){
  assert.equal(run.round,turn);
  const finish=turn===6;
  const [first]=run.options;
  assert.equal(run.options.length,finish?1:2);
+ assert.ok(run.options.every(i=>frostTrailIds.includes(i)));
  assert.equal(trail[1].rank,'common');
  if(globalThis.kijinStory?.frostFirst?.[turn])assert.ok(rootMock.innerHTML.includes(globalThis.kijinStory.frostFirst[turn][1]));
  click({trail:String(first)});
@@ -32,8 +40,9 @@ for(let turn=0;turn<7;turn++){
  if(carry){assert.equal(g.hp,carry.hp);assert.equal(g.mp,carry.mp);}
  else {g.hp-=2;g.mp=5;}
  if(finish){
-  assert.equal(foeOf(g),trail[1]);
-  assert.equal(combatFoe(g).hp,46);
+  assert.equal(foeOf(g).name,'雪崩の大猪');
+  assert.equal(combatFoe(g).hp,47);
+  assert.equal(planIntent({...g,foe:23,turn:0}),'heavy');
   assert.ok(isBoss(combatFoe(g)));
   assert.match(rootMock.innerHTML,/data-music="boss"/);
  }
@@ -47,7 +56,13 @@ for(let turn=0;turn<7;turn++){
 assert.equal(dungeonClearCount('frost'),1);
 assert.equal(slotRead(activeSlot).progress.dungeonClears.frost,1);
 assert.ok(duelOpen(3)&&!duelOpen(4));
-assert.ok(!ownedCardCount()||allMonsters.length===33);
+assert.equal(allMonsters.length,38);
+assert.equal(allMonsters[32],foes[ODD_DUEL]);
+assert.ok(g.drops.some(x=>x.key===37&&x.name==='雪崩猪の大牙'));
+assert.equal(g.gearReward,'雪踏みの外套');
+assert.ok(eligibleArmor(22));assert.ok(!eligibleBlade(23));
+assert.ok(forge('b23'));assert.equal(progress.materials[37],0);
+assert.ok(eligibleBlade(23));
 assert.ok(g.drops.every(x=>x.kind!=='slotKey'));
 assert.equal(g.modeUnlock,'霜面の剣客シグルとの手合わせ');
 assert.match(rootMock.innerHTML,/霜の峠・7連戦クリア/);
@@ -63,6 +78,18 @@ assert.ok(!duelOpen(3)&&duelOpen(4)&&!duelOpen(5));
 assert.match(campaignHome(),/旧闘技場へ/);
 delete progress.best[2];
 assert.ok(dungeonOpen(dungeonById.underworld)&&!eligibleHero(4));
-assert.equal(allMonsters.length,33);
+assert.equal(allMonsters.length,38);
+assert.deepEqual(frostCatalogIds,[33,34,35,36,37]);
+assert.ok(!catalogEntries('enemy').some(x=>x.monsterId===32));
+assert.equal(catalogDisplay('card').at(-1).items[0].id,33);
+progress.trailSeen[frostTrailIds[0]]=true;progress.materials[33]=2;
+assert.equal(supplyMaterialQuantity('frostSalve',33),2);
+assert.ok(craftSupply('frostSalve',33));assert.ok(!buyFromShop('frostSalve'));
+startTrail('frost');run.round=1;run.hp-=12;
+assert.ok(useSupply('frostSalve'));assert.equal(run.hp,run.max-2);assert.ok(!useSupply('frostSalve'));
+const state={...fresh(0,23,22,8,false,1,[]),hp:15,foe:47,run:true,depthZone:'frost',e:frostTrailIds[4],nextMove:'heavy'};
+const guard=step(state,'guard',()=>.5);assert.equal(guard.lastGuardedHeavy,true);assert.match(guard.logs[0],/雪踏みの外套/);
+const after=step({...guard,nextMove:'jab'},'attack',()=>.5);assert.match(after.logs[0],/踏み返し/);
+assert.equal(after.turnDamage.dealt-step({...guard,lastGuardedHeavy:false,nextMove:'jab'},'attack',()=>.5).turnDamage.dealt,4);
 console.log('PASS frost: seven actual rounds, first rescue, replay, checkpoint, Sigul, independent main route, unchanged catalog and no key drop');
 `,ctx);

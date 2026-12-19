@@ -425,7 +425,7 @@ globalThis.kijinStory=(()=>{
   ['ドラガン','知ってる。だから今度は、開ける前に逃げ道を作る。旧闘技場の裏口を開けた。ロデンに広場の柵を任せて、俺は裏口で街の人を迎える。お前が戻るまで、誰も石の回廊には近づけない。'],
   ['ヴァルド','なら、広場には先に知らせてくれ。門の中を見に行くのは俺だ。ユアン、お前には剣を抜くときより、引くときのことを聞きたい。']
  ]);
- const frostFirst=Object.freeze([
+ const frostLegacyFirst=Object.freeze([
   ['霜の峠','吹雪の向こうで馬がいなないた。街道宿へ向かう荷主の馬車が雪溜まりに取られている。見張り小屋は峠の上だ。'],
   ['荷主','馬は歩けます。荷はここに置いていく。道を先に見てきてもらえますか。'],
   ['霜の峠','道標の頭が雪から覗いている。ユアンはそのそばを踏み固め、荷主に通れる場所を示した。'],
@@ -435,6 +435,7 @@ globalThis.kijinStory=(()=>{
   ['霜の峠','見張り小屋の手前で、雪に追われた突進獣が前脚を踏み鳴らす。馬をこれ以上近づけるわけにはいかない。']
  ]);
  const beforeGod='「ドラガンはもう広場に向かった。私も行く。ヴァルドが門を開けたら、真っ先に姉さんの顔を見てこい。……積もる話は、そのあとだ」';
+ const frostFirst=Object.freeze([...frostLegacyFirst.slice(0,6),['霜の峠','見張り小屋はもう目の前だ。だが、斜面から雪崩の大猪が下りてきた。踏み鳴らした脚の下を、雪が塊になって崩れていく。荷主を岩陰に残し、ユアンは剣を抜いた。']]);
  const firstClear={
   frost:['峠の見張り小屋','小屋番が戸を開けた。シグル・ヴァンだった。荷主が馬に掛けていた布を外し、シグルに礼を言う。全員の顔を数え終えたシグルは、ようやくユアンに向き直った。「助かった。荷主の手を温めてから、街道宿へ下りよう。あんたも手を出しな。峠じゃ、剣より先に指が動かなくなる」'],
   forest:['森の休み小屋','イネスはユアンのそばの盾守に目を向けた。「セラ、あの夜のことはもう話した？」。それからユアンに向き直る。「イネス・フェルン。小屋の火を預かってる。閉門の晩、あんたの姉さんを見たよ。石の回廊をこっちへ渡ってきてた。でも怪物が街側への道を塞いだ。姉さんは荷車を置いて、『向こうの門へ！』って後ろの人たちに声をかけた。それで一緒に引き返したんだ。向こうまで無事に着いたかは、私も知らない」'],
@@ -449,5 +450,5 @@ globalThis.kijinStory=(()=>{
   const heard=Array.isArray(raw?.rumorsHeard)?[1,2,3,4].filter(i=>raw.rumorsHeard.includes(i)):[];
   return {introPending:raw?.introPending===true,ending:['pending','seen'].includes(raw?.ending)?raw.ending:null,endingBeat:raw?.endingBeat==='doorstep'?'choice':endingOrder.includes(raw?.endingBeat)?raw.endingBeat:null,endingChoices:gatePath(raw?.endingChoices),rumorsHeard:heard,cedricLeadSeen:raw?.cedricLeadSeen===true,trueStage:['lesson','practice','search','raul','monster','seal','seen'].includes(raw?.trueStage)?raw.trueStage:null};
  }
- return Object.freeze({title,heroLore,recruits,recruitPlaces,heroChallenge,records,scenes,endingOrder,gatePath,gateMenu,gateChoice,gateReturn,gateReturnTitle,gateJournal,trueEnding,forgeGift,merchantLine,rumors,duelNames,atTheGate,whiteHornLine,sigulReward,caveRoadWin,cedricLead,beforeGateDuel,gateDecision,frostFirst,beforeGod,firstClear,riftLine,riftRecord,godLine,oddLine,normalize});
+ return Object.freeze({title,heroLore,recruits,recruitPlaces,heroChallenge,records,scenes,endingOrder,gatePath,gateMenu,gateChoice,gateReturn,gateReturnTitle,gateJournal,trueEnding,forgeGift,merchantLine,rumors,duelNames,atTheGate,whiteHornLine,sigulReward,caveRoadWin,cedricLead,beforeGateDuel,gateDecision,frostFirst,frostLegacyFirst,beforeGod,firstClear,riftLine,riftRecord,godLine,oddLine,normalize});
 })();

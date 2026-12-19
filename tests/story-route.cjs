@@ -15,7 +15,7 @@ assert.equal(s.normalize({cedricLeadSeen:true}).cedricLeadSeen,true);
 assert.equal(s.normalize({cedricLeadSeen:'true'}).cedricLeadSeen,false);
 assert.equal(s.frostFirst.length,7);
 assert.match(s.frostFirst[0][1],/吹雪.*馬車.*雪溜まり/);
-assert.match(s.frostFirst[6][1],/突進獣/);
+assert.match(s.frostFirst[6][1],/雪崩の大猪/);
 assert.match(s.firstClear.frost[1],/シグル・ヴァン.*礼/);
 assert.match(s.duelNames['霜面の剣客'],/シグル・ヴァン.*雪で二度滑るのが見えた.*俺と一手どうだ/);
 assert.match(s.sigulReward,/商人たちが救助の礼.*絶霜.*俺の剣か.*まだここで使う/);

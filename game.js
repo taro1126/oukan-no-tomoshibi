@@ -87,6 +87,7 @@ function planIntent(g,rand=Math.random){
    if(g.foe*2<=f.hp)return ['jab','heavy','wall','jab'][g.turn%4];
   }
  }
+ if(f.frostBoss&&!g.endless&&g.foe*2<=f.hp)return ['heavy','jab','heavy','wall'][g.turn%4];
  if(reacting(g))return 'heavy';
  if(f.randomMoves){const x=rand();return x<.45?'jab':x<.75?'wall':'heavy'}
  if(isHidden(g))return ['jab','wall','heavy'][Math.floor(rand()*3)];
@@ -125,8 +126,9 @@ function step(g,a,rand=Math.random){
   const finish=m!=='wall'&&g.foe*3<=foeOf(g).hp?(blade.finisher||0):0;
   const charged=m!=='wall'&&g.chargeStreak?(blade.afterCharge||0):0;
   const echo=m!=='wall'&&g.lastAction==='spell'?(blade.afterSpell||0):0;
-  hit=m==='wall'&&!blade.attackPierce?1+(blade.chip||0):rollDamage(weaponAttack(blade)+atk+(perks.atk||0)+lanternPower+chain+finish+charged+echo,rand);
-  msg='こうげき：'+hit+'ダメージ。'+(lanternPower?' 冥灯の加護！':'')+(chain?' 連撃！':'')+(finish?' 追い打ち！':'')+(charged?' ため斬り！':'')+(echo?' 残響斬り！':'');
+  const counterGap=m!=='wall'&&g.lastGuardedHeavy?(blade.afterHeavyGuard||0):0;
+  hit=m==='wall'&&!blade.attackPierce?1+(blade.chip||0):rollDamage(weaponAttack(blade)+atk+(perks.atk||0)+lanternPower+chain+finish+charged+echo+counterGap,rand);
+  msg='こうげき：'+hit+'ダメージ。'+(lanternPower?' 冥灯の加護！':'')+(chain?' 連撃！':'')+(finish?' 追い打ち！':'')+(charged?' ため斬り！':'')+(echo?' 残響斬り！':'')+(counterGap?' 踏み返し！':'');
   if(hit>0){
    if(m==='wall'){
     if(blade.attackPierce){markProc('attackPierce');msg+=' 盾を貫通！';}
@@ -175,6 +177,7 @@ function step(g,a,rand=Math.random){
   if(left<hurt)msg+=' '+globalThis.oukanTrueBattle.coverLog;
   hurt=left;
  }
+ if(combatFoe(g).frostBoss&&!g.endless&&n.foe&&g.foe*2>combatFoe(g).hp&&n.foe*2<=combatFoe(g).hp)msg+=' 大猪が斜面を蹴り、突進の間隔を詰めた。';
  const erosion=n.foe?(endurance?.damage||0):0;
  const received=n.foe?hurt+erosion:0;
  if(g.trueBoss){
@@ -191,6 +194,7 @@ function step(g,a,rand=Math.random){
  n.turnDamage={dealt:hit,received};
  if(a==='guard'&&m==='wall'&&armor.wallGuardHeal&&n.hp>0){const healed=healHp(armor.wallGuardHeal);if(healed)msg+=' '+armor.name+'でHP＋'+healed+'。'}
  if(a==='guard'&&d&&armor.guardHeal&&n.hp>0&&!n.talismanSpent){const healed=healHp(armor.guardHeal);if(healed)msg+=' '+armor.name+'でHP＋'+healed+'。'}
+ if(a==='guard'&&m==='heavy'&&d&&armor.guardHeavyHeal&&n.hp>0&&!n.talismanSpent){const healed=healHp(armor.guardHeavyHeal);if(healed)msg+=' '+armor.name+'でHP＋'+healed+'。';}
  if(armor.regen&&n.hp>0&&!n.talismanSpent){const healed=healHp(armor.regen);if(healed)msg+=' '+armor.name+'でHP＋'+healed+'。'}
  if(g.forestRules){
   n.forestLast=move;
@@ -199,7 +203,7 @@ function step(g,a,rand=Math.random){
   if(n.foe>0&&move==='rootJab')msg+=' 絡み根がほどけた。';
   if(g.e===9&&n.foe>0&&g.foe*2>combatFoe(g).hp&&n.foe*2<=combatFoe(g).hp)msg+=' 巨樹が根を張り、動きが変わった。';
  }
- n.attackStreak=a==='attack'&&m!=='wall';n.turn++;n.chargeStreak=a==='charge'?(g.chargeStreak||0)+1:0;n.end=n.foe===0?'win':n.hp===0?'loss':null;n.nextMove=n.end?null:planIntent(n,rand);n.lastAction=a;n.logs.unshift(msg);return n;
+ n.lastGuardedHeavy=a==='guard'&&m==='heavy'&&d>0;n.attackStreak=a==='attack'&&m!=='wall';n.turn++;n.chargeStreak=a==='charge'?(g.chargeStreak||0)+1:0;n.end=n.foe===0?'win':n.hp===0?'loss':null;n.nextMove=n.end?null:planIntent(n,rand);n.lastAction=a;n.logs.unshift(msg);return n;
 }
 function medal(g){return g.end==='win'?1+(g.turn<=7?1:0)+(g.hp>=Math.ceil(g.max*.4)?1:0):0}
 function victories(p){return Object.values(p).filter(v=>Number(v)>0).length}
@@ -222,6 +226,8 @@ const trail=[
  {name:'影喰いの王',rank:'boss',symbol:'王',hp:24,style:'ときどき予告不能',script:['wall','jab','wall','heavy'],xp:6,tier:2,loot:'b4',masked:true}
 ];
 for(const [monster] of dungeonData.additions)trail.push(monster);
+const legacyTrailLength=trail.length;
+for(const [monster] of frostRoster)trail.push(monster);
 // Tuned after the starter forest: more HP and dangerous openings deeper down.
 const trailTuning={
  3:{hp:24,heavyBonus:2},5:{hp:25,heavyBonus:2},10:{hp:22,jabBonus:1},11:{hp:25,heavyBonus:2},
@@ -244,9 +250,14 @@ const depthProfiles=Object.fromEntries(['cave','underworld'].map(zone=>{
    jabBonus:(foe.jabBonus||0)+(deep||boss?1:0),heavyBonus:(foe.heavyBonus||0)+(deep?(boss?3:2):1)}];
  }))];
 }));
-const frostPass={id:'frost',name:'霜の峠',title:'霜の峠',rounds:7,level:8,normal:[2,3,5,10,11],rare:[6],bosses:[1],rareRate:.17,text:'北街道の坂を登り、吹きさらしの峠を越える。寄り道の連戦。'};
-depthProfiles.frost=Object.fromEntries([...frostPass.normal,...frostPass.rare,...frostPass.bosses].map(i=>{
+const legacyFrostPass={id:'frost',name:'霜の峠',title:'霜の峠',rounds:7,level:8,normal:[2,3,5,10,11],rare:[6],bosses:[1],rareRate:.17,text:'北街道の坂を登り、吹きさらしの峠を越える。寄り道の連戦。'};
+const ODD_CATALOG_ID=32;
+const frostCatalogIds=frostRoster.map((_,i)=>ODD_CATALOG_ID+1+i);
+const frostTrailIds=frostRoster.map((_,i)=>legacyTrailLength+i);
+const frostPass={...legacyFrostPass,revision:2,normal:frostTrailIds.slice(0,3),rare:[frostTrailIds[3]],bosses:[frostTrailIds[4]]};
+depthProfiles.frost=Object.fromEntries([...legacyFrostPass.normal,...legacyFrostPass.rare,...legacyFrostPass.bosses,...frostTrailIds].map(i=>{
  const f=trail[i];
+ if(i>=legacyTrailLength)return [i,f];
  return [i,i===1?{...f,hp:46,rank:'boss',jabBonus:2,heavyBonus:4,pressure:9,script:['heavy','jab','wall','heavy','jab']}:{...f,hp:Math.max(24,f.hp+4),jabBonus:(f.jabBonus||0)+1,heavyBonus:(f.heavyBonus||0)+1}];
 }));
 function trailCombatFoe(id,forestRules,zone){
@@ -276,6 +287,7 @@ function gearStats(type,x){
   x.attackPierce&&'通常攻撃が盾を貫通',x.pierce&&'必殺が盾を貫通',x.interrupt&&'必殺で敵の攻撃を止める',x.heal&&'必殺でHP＋'+x.heal,
   x.drain&&'必殺で与ダメの半分を吸収',x.surge&&'気力'+x.surge.at+'以上で必殺＋'+x.surge.bonus,
   x.attackKi&&'通常攻撃が盾に当たらなければ気力＋'+x.attackKi,
+  x.afterHeavyGuard&&'強い攻撃をまもった直後、盾を構えていない敵への通常攻撃＋'+x.afterHeavyGuard,
   x.afterCharge&&'ための直後の通常攻撃＋'+x.afterCharge,x.afterSpell&&'必殺の直後、盾を構えていない敵への通常攻撃＋'+x.afterSpell,
   x.attackChain&&'通常攻撃を連続で当てると＋'+x.attackChain,x.finisher&&'残りHPが1/3以下の敵に通常攻撃＋'+x.finisher,
   x.guardKi&&'攻撃をまもると気力＋'+x.guardKi,
@@ -284,7 +296,7 @@ function gearStats(type,x){
   x.mp>1&&'開始気力 '+x.mp,x.block!==4&&'まもりで被ダメ約1/'+x.block,x.regen&&'毎ターン終了時 HP＋'+x.regen,
   x.guardKi&&'攻撃をまもると気力＋'+x.guardKi,x.wallGuardKi&&'敵の盾構えにまもりで気力＋'+x.wallGuardKi,
   x.chargeWallHeal&&'敵の盾構えにためを合わせるとHP＋'+x.chargeWallHeal,
-  x.guardHeal&&'敵の攻撃をまもるとHP＋'+x.guardHeal,x.wallGuardHeal&&'敵の盾構えにまもりを合わせるとHP＋'+x.wallGuardHeal,
+  x.guardHeavyHeal&&'敵の強い攻撃をまもるとHP＋'+x.guardHeavyHeal,x.guardHeal&&'敵の攻撃をまもるとHP＋'+x.guardHeal,x.wallGuardHeal&&'敵の盾構えにまもりを合わせるとHP＋'+x.wallGuardHeal,
   x.lastStand&&'ターン開始時、HP半分以下で被ダメ−'+x.lastStand,x.riposte&&'攻撃をまもると反撃 '+x.riposte
  ];
  const cardRate=gearCardRate(type,x);
@@ -299,7 +311,7 @@ function gearStats(type,x){
 
 const spriteData={"figures":["assets/characters/traveler.webp","assets/characters/shield-warden.webp","assets/characters/fire-mage.webp","assets/characters/edgeblade.webp","assets/enemies/gate-golem.webp?v=24","assets/enemies/shadow-king.webp","assets/enemies/ghost-fox.webp","assets/enemies/golden-shadow.webp","assets/enemies/ash-guard.webp","assets/enemies/whitehorn.webp","assets/enemies/mirror-knight.webp","assets/enemies/moss-sentinel.webp","assets/enemies/wind-weasel.webp","assets/enemies/howling-wolf.webp","assets/enemies/stone-guardian.webp","assets/enemies/swamp-slime.webp","assets/enemies/grassland-charger.webp","assets/enemies/forest-veteran.webp","assets/enemies/armored-beetle.webp","assets/enemies/mist-beast.webp","assets/enemies/rocktail-scorpion.webp"],"gear":["assets/weapons/fire-rune-sword.webp","assets/weapons/frost-sword.webp","assets/weapons/moon-eater-sword.webp","assets/weapons/thunder-sword.webp","assets/weapons/twilight-sword.webp","assets/armor/traveler-clothes.webp","assets/armor/leather-breastplate.webp","assets/armor/iron-armor.webp","assets/armor/fur-mantle.webp","assets/armor/obsidian-armor.webp"]};
 const enemySprites={'鉱脈ゴーレム':4,'影喰いの王':5,'幻灯の狐':6,'金色の影':7,'灰盾の番兵':8,'白角の魔獣':9,'鏡の剣士':10,'苔むす番人':11,'風切りイタチ':12,'遠吠えの狼':13,'石の守護者':14,'沼地のスライム':15,'草原の突進獣':16,'森の古兵':17,'洞窟の鎧虫':18,'霞の獣':19,'岩尾のサソリ':20};
-for(const [monster,asset] of dungeonData.additions){enemySprites[monster.name]=spriteData.figures.length;spriteData.figures.push('assets/enemies/'+asset+'.webp');}
+for(const [monster,asset] of [...dungeonData.additions,...frostRoster]){enemySprites[monster.name]=spriteData.figures.length;spriteData.figures.push('assets/enemies/'+asset+'.webp');}
 for(const [i,asset] of [[3,'frost-mask'],[4,'eclipse-champion'],[5,'kijin-god'],[6,'kijin-odd']]){
  enemySprites[foes[i].name]=spriteData.figures.push('assets/enemies/'+asset+'.webp')-1;
 }
@@ -393,7 +405,8 @@ function decodeCheckpoint(record){
  const stage=record.run?clean(record.run):null;
  if(stage){
   if(!Object.hasOwn(dungeonById,stage.def)||!player(stage))return null;
-  stage.def=dungeonById[stage.def];
+  if(stage.def==='frost'&&stage.contentRevision!==undefined&&stage.contentRevision!==frostPass.revision)return null;
+  stage.def=stage.def==='frost'&&stage.contentRevision===undefined?legacyFrostPass:dungeonById[stage.def];
   const pool=stage.round===stage.def.rounds-1?stage.def.bosses:[...stage.def.normal,...stage.def.rare];
   if(!integer(stage.round,0,stage.def.rounds-1)||!Array.isArray(stage.history)||!Array.isArray(stage.options)||stage.options.length<1||stage.options.length>2||
     !stage.options.every(i=>pool.includes(i))||!stage.history.every(i=>integer(i,0,trail.length-1)))return null;
@@ -1288,8 +1301,8 @@ function catalogEntries(kind){
  if(kind==='hero')return heroes.map((x,i)=>({...x,name:typeof heroDisplayName==='function'?heroDisplayName(i):x.name,originalName:x.name,lore:catalogLore(kind,x.name),known:eligibleHero(i),set:'figures',sprite:heroSprite(i)}));
  if(kind==='weapon')return equip(blades,'b',eligibleBlade).filter(x=>x.sprite!==ODD_BLADE);
  if(kind==='armor')return equip(armors,'a',eligibleArmor).filter(x=>x.sprite!==ODD_ARMOR);
- if(kind==='card')return bookMonsters().map((f,i)=>({name:cardName(i),lore:catalogLore('card',f.name),known:cardOwned(i),cardId:i,group:cardRankNames[f.rank],desc:cardRows[i][3]+(i===0?" ／ 入手：森の初クリア後、工房 ／ "+duelPlaceName(0):" ／ 入手："+(dungeonForEnemy(f)?.name||(wild.includes(f)?"遠征の探索":duelPlaceName(foes.indexOf(f)))))}));
- const enemy=(f,known,group,record)=>({f,name:f.name,known,group:isLegend(f)?'レジェンド':isBoss(f)?'ボス':isRare(f)?'レア':group,
+ if(kind==='card')return bookMonsters().map(f=>{const i=allMonsters.indexOf(f);return {name:cardName(i),lore:catalogLore('card',f.name),known:cardOwned(i),cardId:i,group:cardRankNames[f.rank],desc:cardRows[i][3]+(i===0?" ／ 入手：森の初クリア後、工房 ／ "+duelPlaceName(0):" ／ 入手："+(dungeonForEnemy(f)?.name||(wild.includes(f)?"遠征の探索":duelPlaceName(foes.indexOf(f)))))}});
+ const enemy=(f,known,group,record)=>({f,monsterId:allMonsters.indexOf(f),name:f.name,known,group:isLegend(f)?'レジェンド':isBoss(f)?'ボス':isRare(f)?'レア':group,
    lore:catalogLore('enemy',f.name),desc:(f.quote||((progress.trailWins[trail.indexOf(f)]||0)>0?f.style:'')||'')+' HP '+f.hp+' ・'+record+(dungeonForEnemy(f)?' ／ 出現：'+dungeonForEnemy(f).name:wild.includes(f)?' ／ 出現：遠征':foes.includes(f)?' ／ 出現：'+duelPlaceName(foes.indexOf(f)):''),set:'figures',sprite:enemySprites[f.name]});
  return bookMonsters().map(f=>{
   let i=foes.indexOf(f);
@@ -1304,18 +1317,18 @@ const catalogNumber=i=>String(i+1).padStart(3,'0');
 // These are display positions only. Saves, drops, gear and encounter IDs are unchanged.
 const monsterSections=[
  ['街と街道',[0,1,2,27,28,31]],['遠征',[3,4,5,6,7]],['森',[8,9,10,14,17]],
- ['洞窟',[18,11,13,19,29,15,20]],['冥界',[22,21,12,23,24,30,16,25,26]]
+ ['洞窟',[18,11,13,19,29,15,20]],['冥界',[22,21,12,23,24,30,16,25,26]],['霜の峠',frostCatalogIds]
 ];
 const catalogSections={
  weapon:[['旅立ち・遠征',[STARTER_BLADE,0,5,6]],['森',[1,13]],
-  ['洞窟',[3,17,8,9,14,2,12]],['冥界',[4,10,15]],['街と街道',[11,7,16,18]],['道具屋',[19,20]]],
+  ['洞窟',[3,17,8,9,14,2,12]],['冥界',[4,10,15]],['街と街道',[11,7,16,18]],['道具屋',[19,20]],['霜の峠',[23]]],
  armor:[['旅立ち',[0,1,11,3]],['森',[5,6,2,16,13]],
-  ['洞窟',[7,8,12,17,14]],['冥界',[4,9,10,15]],['街と街道',[18]],['道具屋',[19,20]]],
+  ['洞窟',[7,8,12,17,14]],['冥界',[4,9,10,15]],['街と街道',[18]],['道具屋',[19,20]],['霜の峠',[22]]],
  enemy:monsterSections,card:monsterSections.map(([label,ids])=>[label==='遠征'?'遠征の探索（専用の敵）':label,ids])
 };
 function catalogDisplay(kind,entries=catalogEntries(kind)){
  if(kind==='special')return [['物語の品',false],['カード枠の鍵',true]].map(([label,key])=>({label,items:entries.filter(x=>(x.keyId!==undefined)===key).map(x=>({...x,number:catalogNumber(x.id)}))})).filter(x=>x.items.length);
- const byId=new Map(entries.map((entry,i)=>[entry.gear?entry.sprite:i,entry]));
+ const byId=new Map(entries.map((entry,i)=>[entry.gear?entry.sprite:entry.cardId??entry.monsterId??i,entry]));
  const used=new Set(),result=[];let cursor=0;
  const add=(label,ids)=>{
   const items=ids.filter(id=>byId.has(id)&&!used.has(id)).map(id=>{
@@ -1335,7 +1348,8 @@ function catalogGrids(kind,entries){
       '<div class="catalog-tile is-locked" aria-label="番号 '+x.number+'、未登録">'+x.number+'</div>')+'</li>').join('')+'</ul>'
  ).join('');
 }
-function catalogComplete(){return catalogKeys.every(k=>catalogEntries(k).every(x=>x.known))}
+function isFrostCatalog(kind,x){return frostCatalogIds.includes(x.monsterId??x.cardId)||kind==='weapon'&&x.sprite===23||kind==='armor'&&x.sprite===22}
+function catalogComplete(){return catalogKeys.every(k=>catalogEntries(k).every(x=>x.known||isFrostCatalog(k,x)))}
 function riftOpen(){
  if(globalThis.kijinStory?.trueEnding&&globalThis.oukanTrueBattle){
   return trueAvailable()&&['search','raul','monster','seal','seen'].includes(trueStage());
@@ -1388,7 +1402,7 @@ function showRift(reveal=false){
  button?.focus({preventScroll:true});
 }
 function catalogHome(){
- const counts=Object.keys(catalogTabs).map(k=>catalogEntries(k));
+ const counts=Object.keys(catalogTabs).map(k=>catalogEntries(k).filter(x=>!isFrostCatalog(k,x)));
  const have=counts.reduce((n,items)=>n+items.filter(x=>x.known).length,0);
  const total=counts.reduce((n,items)=>n+items.length,0),fresh=Object.values(catalogNewCounts()).reduce((n,x)=>n+x,0);
  return '<nav class="hub-tools catalog-door" aria-label="図鑑">'+roomButton('archive','図鑑',have+' / '+total+' 登録'+(fresh?' <span class="catalog-home-new">新着 '+fresh+'件</span>':''),'catalog-open')+'</nav>';
@@ -1397,9 +1411,9 @@ function showCatalog(kind=catalogTab,focus=true){
  const tabs=catalogLabels();
  if(!Object.hasOwn(tabs,kind))kind='hero';
  catalogTab=kind;
- const entries=catalogEntries(kind), known=entries.filter(x=>x.known).length,fresh=catalogNewCounts();
+ const entries=catalogEntries(kind),core=entries.filter(x=>!isFrostCatalog(kind,x)),frost=entries.filter(x=>isFrostCatalog(kind,x)),known=core.filter(x=>x.known).length,fresh=catalogNewCounts();
  const entering=!root.querySelector('.catalog');
- root.innerHTML='<section class="card catalog"><div class="catalog-top"><button type="button" data-home>← 拠点</button><h2>図鑑</h2><span class="gold" role="status">'+known+' / '+entries.length+'</span></div>'+roomArt('archive','room-banner')+
+ root.innerHTML='<section class="card catalog"><div class="catalog-top"><button type="button" data-home>← 拠点</button><h2>図鑑</h2><span class="gold" role="status">'+known+' / '+core.length+(frost.length&&dungeonOpen(frostPass)?' <small>峠 '+frost.filter(x=>x.known).length+' / '+frost.length+'</small>':'')+'</span></div>'+roomArt('archive','room-banner')+
   '<nav class="catalog-tabs'+(Object.hasOwn(tabs,'special')?' has-special':'')+'" aria-label="図鑑カテゴリ">'+Object.entries(tabs).map(([k,text])=>'<button type="button" data-catalog-tab="'+k+'" aria-pressed="'+(k===kind)+'">'+text+'<small class="catalog-tab-new" data-catalog-tab-new="'+k+'"'+(fresh[k]?'':' hidden')+'>'+(fresh[k]?'新着 '+fresh[k]+'件':'')+'</small></button>').join('')+'</nav>'+
   '<p class="catalog-swipe-hint">‹　左右にスワイプでカテゴリ切替　›</p>'+(riftOpen()?riftDoor():'')+catalogGrids(kind,entries)+
   '<dialog id="catalog-detail" class="catalog-detail" aria-labelledby="catalog-detail-title"></dialog></section>';
@@ -1502,7 +1516,7 @@ function beginBossHunt(zone,rand=Math.random){
 function rareEncounterRate(base,perks){return Math.min(.95,base+(perks?.rareFind||0)/100)}
 function rollInvasion(state,rand=Math.random){
  if(!state.wild||state.run||state.targeted||state.end!=='win'||state.lv<3||isRare(foeOf(state))||rand()>=rareEncounterRate(INVASION_RATE,state.perks))return null;
- const pool=allMonsters.flatMap((f,i)=>isRare(f)&&(wild.includes(f)||huntSeen(f))?[i]:[]);
+ const pool=allMonsters.flatMap((f,i)=>isRare(f)&&!frostCatalogIds.includes(i)&&(wild.includes(f)||huntSeen(f))?[i]:[]);
  return pool.length?pool[Math.floor(rand()*pool.length)]:null;
 }
 function acceptInvasion(){
@@ -1524,7 +1538,7 @@ function expeditionResult(g){
 }
 function bossTicketPanel(){
  if(!expeditionsUnlocked())return '';
- const zones=dungeonData.dungeons.map(def=>{
+ const zones=[...dungeonData.dungeons,...(dungeonClearCount('frost')?[frostPass]:[])].map(def=>{
   const n=bossHuntPool(def.id).length;
   return '<button type="button" data-boss-ticket-zone="'+def.id+'" '+(n&&progress.bossTickets?'':'disabled')+'>'+def.name+' <small>'+(n?n+'体から抽選':'遭遇済みなし')+'</small></button>';
  }).join('');
@@ -1607,7 +1621,7 @@ function showRoam(){
  root.querySelector('[data-home]')?.focus();
 }
 const dungeonById=Object.fromEntries([...dungeonData.dungeons,frostPass].map(d=>[d.id,d]));
-const dungeonRewards={forest:['b13'],cave:['b14','a17']};
+const dungeonRewards={forest:['b13'],cave:['b14','a17'],frost:['a22']};
 function dungeonClearCount(id){return progress.dungeonClears[id]||0}
 function dungeonOpen(def){
  if(!def)return false;
@@ -1650,7 +1664,7 @@ function trailOptionsFor(state,rand=Math.random){
 }
 function dungeonForEnemy(f){
  const i=trail.indexOf(f);
- return dungeonData.dungeons.find(d=>[...d.normal,...d.rare,...d.bosses].includes(i));
+ return [...dungeonData.dungeons,frostPass].find(d=>[...d.normal,...d.rare,...d.bosses].includes(i));
 }
 const stageRuneMarks=[
  'M57 12v9m0-8 5 2-5 3','M57 12l4 9m0-9-4 9','M57 12v9m0-7 5-2m-5 6 5-2','M57 12l5 4-5 5z',
@@ -1681,7 +1695,7 @@ function stageSealingArt(){
 }
 const sealedStageArt=stageSealingArt();
 function stageArt(id,locked=false){
- const art='<img class="dungeon-stage-art'+(locked?' is-locked':'')+'" src="assets/stages/'+(id==='frost'?'duel-pass.svg':id+'.webp')+'" alt="" width="640" height="240" loading="lazy" decoding="async">';
+ const art='<img class="dungeon-stage-art'+(locked?' is-locked':'')+'" src="assets/stages/'+(id==='frost'?'frost-pass.webp':id+'.webp')+'" alt="" width="640" height="240" loading="lazy" decoding="async">';
  return locked?'<div class="stage-locked-art">'+art+sealedStageArt+'</div>':art;
 }
 function showDungeons(goal){
@@ -1702,13 +1716,13 @@ function startTrail(id='forest',incense=false){
  if(!dungeonOpen(def)||incense&&!(progress.supplies.incense>0))return false;
  if(incense)progress.supplies.incense--;
  const start=fresh(0,progress.weapon,progress.armor,level(progress.xp),false,progress.hero,loadoutCards());
- run={def,depthRules:Object.hasOwn(depthProfiles,id),incense,talismanUsed:false,round:0,rareRoom:rareRoom(def),history:[],options:optionsFor(def,0,[],Math.random,false),hp:start.hp,max:start.max,mp:start.mp,b:start.b,a:start.a,c:start.c,lv:start.lv,cards:start.cards,perks:start.perks};pickTrail();return true
+ run={def,contentRevision:def.revision,depthRules:Object.hasOwn(depthProfiles,id),incense,talismanUsed:false,round:0,rareRoom:rareRoom(def),history:[],options:optionsFor(def,0,[],Math.random,false),hp:start.hp,max:start.max,mp:start.mp,b:start.b,a:start.a,c:start.c,lv:start.lv,cards:start.cards,perks:start.perks};pickTrail();return true
 }
 function pickTrail(notice='',persist=true){
  g=null;if(persist)save();
  const {def,round}=run,boss=round===def.rounds-1;
- const frostScene=def.id==='frost'&&!dungeonClearCount('frost')?globalThis.kijinStory?.frostFirst?.[round]:null;
- root.innerHTML='<section class="card dungeon-pick theme-'+def.id+'"><p class="kicker">'+def.title+' ・ '+(round+1)+' / '+def.rounds+'</p><h2>'+(boss?(def.id==='frost'?'峠道を塞ぐ大きな突進獣':'最奥のボスが現れた'):'どっちと戦う？')+'</h2>'+(frostScene?campaignStoryNote(...frostScene):'')+'<p>'+role(run).name+' ・ 残りHP '+run.hp+' / '+run.max+' ・ 気力 '+run.mp+' / '+MP_MAX+'</p>'+(run.incense?'<p class="gold">誘い香：この連戦のレア遭遇率＋15ポイント</p>':'')+(!run.talismanUsed&&progress.supplies.talisman?'<p class="muted">身代わり札：この連戦で一度だけ自動で発動</p>':'')+supplyPanel(notice)+'<div class="trail-portraits'+(boss?' trail-boss':'')+'">'+run.options.map(i=>{
+ const frostScene=def.id==='frost'&&!dungeonClearCount('frost')?globalThis.kijinStory?.[def.revision?'frostFirst':'frostLegacyFirst']?.[round]:null;
+ root.innerHTML='<section class="card dungeon-pick theme-'+def.id+'"><p class="kicker">'+def.title+' ・ '+(round+1)+' / '+def.rounds+'</p><h2>'+(boss?(def.id==='frost'?(def.revision?'雪崩の大猪が道を塞ぐ':'峠道を塞ぐ大きな突進獣'):'最奥のボスが現れた'):'どっちと戦う？')+'</h2>'+(frostScene?campaignStoryNote(...frostScene):'')+'<p>'+role(run).name+' ・ 残りHP '+run.hp+' / '+run.max+' ・ 気力 '+run.mp+' / '+MP_MAX+'</p>'+(run.incense?'<p class="gold">誘い香：この連戦のレア遭遇率＋15ポイント</p>':'')+(!run.talismanUsed&&progress.supplies.talisman?'<p class="muted">身代わり札：この連戦で一度だけ自動で発動</p>':'')+supplyPanel(notice)+'<div class="trail-portraits'+(boss?' trail-boss':'')+'">'+run.options.map(i=>{
   const f=trailCombatFoe(i,def.id==='forest',run.depthRules?def.id:null),rank=isRare(f)?'レア':isBoss(f)?'ボス':'';
   return '<button type="button" class="trail-portrait" data-trail="'+i+'">'+art('figures',enemySprites[f.name],'trail-portrait-art')+
    '<strong class="trail-figure-name">'+f.name+'</strong><span class="trail-meta">'+(rank?'<span class="trail-rank">'+rank+'</span>':'')+'<span>HP '+f.hp+'</span></span></button>';
@@ -1725,7 +1739,7 @@ function winTrail(){
  progress.trailWins[g.e]=(progress.trailWins[g.e]||0)+1;
  if(run.round===run.def.rounds-1){
   const id=run.def.id;
-  if(!dungeonClearCount(id)){g.storyTrail=id;g.shopUnlock=goods.filter(item=>item.trailUnlock===id).map(item=>item.name).join('・')}
+  if(!dungeonClearCount(id)){g.storyTrail=id;g.shopUnlock=goods.filter(item=>item.trailUnlock===id&&!item.craftOnly).map(item=>item.name).join('・')}
   progress.clears++;progress.dungeonClears[id]=dungeonClearCount(id)+1;
   if(id==='frost'&&g.storyTrail==='frost'&&!duelKnown(3))g.modeUnlock='霜面の剣客シグルとの手合わせ';
   unlockFromTrail(id,g);
@@ -1807,15 +1821,15 @@ function endlessResult(state){
 
 // Monsters/cards/materials use persistent IDs; append new rivals after existing records.
 const PRE_RARE_TRAIL=19,PRE_RARE_ADDITIONS=10;
-const allMonsters=[...foes.slice(0,CORE_DUELS),...wild,...trail.slice(0,PRE_RARE_TRAIL),...foes.slice(CORE_DUELS,5),...trail.slice(PRE_RARE_TRAIL),...foes.slice(5)];
-const ODD_CATALOG_ID=32;
-const bookMonsters=()=>allMonsters.slice(0,ODD_CATALOG_ID);
+const allMonsters=[...foes.slice(0,CORE_DUELS),...wild,...trail.slice(0,PRE_RARE_TRAIL),...foes.slice(CORE_DUELS,5),...trail.slice(PRE_RARE_TRAIL,legacyTrailLength),...foes.slice(5),...trail.slice(legacyTrailLength)];
+const bookMonsters=()=>allMonsters.filter((_,i)=>i!==ODD_CATALOG_ID);
 const cardSourceRows=[...lootData.rows,...dungeonData.additions.slice(0,PRE_RARE_ADDITIONS).map(row=>row[2]),
  ['霜面の欠片','start',2,'開始時の気力＋2'],
  ['蝕陽の徽章','def',2,'受けるダメージ−2'],
  ...dungeonData.additions.slice(PRE_RARE_ADDITIONS).map(row=>row[2]),
  ['鬼神の角片','spell'],
- ['奇人の仮面片','guardKi']
+ ['奇人の仮面片','guardKi'],
+ ...frostRoster.map(row=>row[2])
 ];
 const cardRankNames={common:'コモン',uncommon:'アンコモン',rare:'レア',boss:'ボス',legend:'レジェンド'};
 const cardEquipRanks=['legend','boss','rare','uncommon','common'];
@@ -1844,7 +1858,7 @@ function cardDropRate(f){
  if(isBoss(f))return .01;
  if(isRare(f))return .013;
  const zone=dungeonForEnemy(f)?.id||(wild.includes(f)||foes.indexOf(f)<2?'forest':'cave');
- const rates={common:{forest:.035,cave:.03,underworld:.025},uncommon:{forest:.023,cave:.02,underworld:.017}};
+ const rates={common:{forest:.035,cave:.03,underworld:.025,frost:.029},uncommon:{forest:.023,cave:.02,underworld:.017,frost:.019}};
  return rates[f.rank][zone];
 }
 
@@ -1928,6 +1942,10 @@ for(const [id,recipe,price] of [
 }
 // The original Gatekeeper Armor sets the reference angle; all other portraits match it.
 const LEFT_FACING_ARMOR=new Set([12]);
+const snowSpearRecipe=[[frostCatalogIds[4],1]];
+blades.push({name:'雪杭の槍',attack:5,spell:12,cost:3,afterHeavyGuard:4,drop:true,recipe:snowSpearRecipe,tip:'敵の強い攻撃をまもり、次の手に踏み返そう。'});
+armors.push({name:'雪踏みの外套',mp:2,flat:1,charge:2,block:4,max:6,guardHeavyHeal:2,drop:true});
+forgeRecipes.push({id:'b23',recipe:snowSpearRecipe,price:48});
 const REDRAWN_ARMOR=new Set([0,1,2,3,4,5,6,7,8,9,10,11,13,14,15,18]);
 function breakthroughMark(){return '<span class="break-medal" role="img" aria-label="限界突破済み"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 22 12 12 22 2 12Z" fill="#472827" stroke="#ffdb8c" stroke-width="1.6"/><path d="m12 4 2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#ffe2a0"/><path d="m12 8 4 4-4 4-4-4z" fill="#ff9c6b"/></svg></span>'}
 function gearImagePath(type,i){
@@ -1973,7 +1991,7 @@ function cardRateMultiplier(state){return gearCardRate('b',blades[state.b])*gear
 function monsterDropTable(f,multiplier=1){
  const i=allMonsters.indexOf(f),row=cardRows[i];
  return [
- {kind:'material',key:i,name:row[0],rate:materialRate},
+ {kind:'material',key:i,name:row[0],rate:f.frostBoss?1:materialRate},
  ...(f.loot&&!dedicatedShopGear.has(f.loot)?[{kind:'gear',key:f.loot,name:itemFor(f.loot).name,rate:f.lootRate??(isRare(f)?.7:isBoss(f)?.5:.25)}]:[]),
  ...(row[4]&&!dedicatedShopGear.has(row[4])?[{kind:'gear',key:row[4],name:itemFor(row[4]).name,rate:row[5],locked:row[4]==='b12'&&!dungeonClearCount('cave')}]:[]),
  {kind:'card',key:i,name:cardName(i),rate:Math.min(1,cardDropRate(f)*multiplier)}
@@ -2010,7 +2028,8 @@ function dropDetails(f){
 const materialArtKinds=Object.freeze([
  'metal','bone','metal','plant','fur','bone','stone','dust','slime','fur','plant',
  'shell','fur','bone','fur','crystal','crystal','plant','crystal','metal','shell','bone',
- 'bone','ember','bone','coin','bone','shell','coin','stone','ember','bone','shell'
+ 'bone','ember','bone','coin','bone','shell','coin','stone','ember','bone','shell',
+ 'fur','bone','fur','bone','bone'
 ]);
 function materialRewardArt(key){
  const kind=materialArtKinds[key]||'stone';
@@ -2206,7 +2225,8 @@ function forgeList(){
 }
 const supplyRecipes={
  heal:{ranks:['common','uncommon'],qty:3},ki:{ranks:['common','uncommon'],qty:4},
- mark:{ranks:['common','uncommon'],qty:4},incense:{ranks:['uncommon','rare'],qty:3},talisman:{ranks:['rare'],qty:4,alternatives:{28:2}}
+ mark:{ranks:['common','uncommon'],qty:4},incense:{ranks:['uncommon','rare'],qty:3},talisman:{ranks:['rare'],qty:4,alternatives:{28:2}},
+ frostSalve:{ranks:[],qty:0,alternatives:Object.fromEntries(frostCatalogIds.slice(0,4).map((i,n)=>[i,n===3?1:2]))}
 };
 const supplyFor=id=>Object.hasOwn(supplyRecipes,id)?goods.find(x=>x.id===id):null;
 function supplyMaterialQuantity(id,i){
@@ -2215,7 +2235,7 @@ function supplyMaterialQuantity(id,i){
  return recipe.alternatives?.[i]??(recipe.ranks.includes(f.rank)?recipe.qty:0);
 }
 const supplyMaterialFits=(id,i)=>supplyMaterialQuantity(id,i)>0;
-const supplyUnlocked=id=>Boolean(supplyFor(id)&&(id==='heal'||id==='ki'?dungeonClearCount('forest'):shopVisible(supplyFor(id))));
+const supplyUnlocked=id=>Boolean(supplyFor(id)&&(id==='heal'||id==='ki'?dungeonClearCount('forest'):id==='frostSalve'?frostTrailIds.some(i=>progress.trailSeen[i]||progress.trailWins[i]):shopVisible(supplyFor(id))));
 function canCraftSupply(id,i){
  const item=supplyFor(id);
  return Boolean(supplyUnlocked(id)&&supplyMaterialFits(id,i)&&shopOwned(item)<item.max&&(progress.materials[i]||0)>=supplyMaterialQuantity(id,i));
@@ -2424,6 +2444,7 @@ function catalogArt(entry,extra){
 const goods=[
  {id:'heal',name:'傷薬',price:16,max:5,stat:'hp',amount:8},
  {id:'ki',name:'気力薬',price:22,max:5,stat:'mp',amount:3,desc:'連戦の戦闘間に気力を3回復。'},
+ {id:'frostSalve',name:'雪路膏',max:3,stat:'hp',amount:10,trailUnlock:'cave',craftOnly:true,desc:'連戦の戦闘間にHPを10回復。雪道の素材から工房で作る。'},
  {id:'a3',name:'毛皮の外套',price:32,gear:true},
  {id:'b19',name:'風渡りの刃',price:75,gear:true,trailUnlock:'forest'},
  {id:'b20',name:'晶砕きの槌',price:135,gear:true,trailUnlock:'cave'},
@@ -2444,7 +2465,7 @@ function earnGold(state){
 }
 function shopVisible(item){const zone=item.trailUnlock||(item.cave?'cave':null);return !zone||dungeonClearCount(zone)>0}
 function shopOwned(item){return item.gear?Number(Boolean(progress.loot[item.id])):(progress.supplies[item.id]||0)}
-function canBuy(item){return Boolean(item&&shopVisible(item)&&shopOwned(item)<(item.max||1)&&progress.gold>=item.price)}
+function canBuy(item){return Boolean(item&&!item.craftOnly&&shopVisible(item)&&shopOwned(item)<(item.max||1)&&progress.gold>=item.price)}
 function buyFromShop(id){
  const item=goods.find(x=>x.id===id);
  if(!canBuy(item))return null;
@@ -2476,7 +2497,7 @@ function markMaterial(i){
  progress.supplies.mark=before;progress.materialTarget=oldTarget;return false;
 }
 function materialMarkGroups(){
- const zones=['arena','roam','forest','cave','underworld'];
+ const zones=['arena','roam','forest','cave','underworld','frost'];
  return [...monsterSections.map(([label,ids],i)=>({id:zones[i],label,ids})),
   {id:'rift',label:'空間の狭間',ids:[ODD_CATALOG_ID]}].flatMap(({id,label,ids})=>{
   const found=ids.filter(i=>allMonsters[i]&&huntSeen(allMonsters[i]));
@@ -2575,7 +2596,7 @@ function showShopGearDetail(id,notice=''){
  else dialog.querySelector(notice?'[data-trade-equip]':'[data-shop-gear-close]')?.focus({preventScroll:true});
 }
 function shopControls(){
- const items=goods.filter(item=>shopVisible(item)&&belongsToShopTab(item,shopTab));
+ const items=goods.filter(item=>!item.craftOnly&&shopVisible(item)&&belongsToShopTab(item,shopTab));
  return (shopTab==='item'?'<div class="shop-mark-panel" data-mark-panel>'+materialMarkPanel()+'</div>':'')+(items.length?'<div class="shop-list">'+items.map(x=>{
   const owned=shopOwned(x),label=shopLabel(x);
   if(x.gear)return '<button type="button" class="forge-tile shop-gear-tile" data-shop-gear="'+x.id+'" aria-haspopup="dialog">'+gearArt(x.id[0],Number(x.id.slice(1)),'forge-icon')+
@@ -2621,8 +2642,8 @@ function useSupply(id){
 function supplyPanel(notice){
  if(run.round===0)return '';
  if(run.supplyUsed)return '<p class="rest-supplies gold" role="status">'+notice+' 今回の補給は完了。</p>';
- return '<div class="rest-supplies"><strong>補給</strong><small>戦闘間にどちらか1つ。道具屋で購入できる。</small><div>'+
-  goods.filter(x=>x.stat).map(x=>'<button type="button" data-supply="'+x.id+'" '+(availableSupply(x)?'':'disabled')+'>'+x.name+' ×'+shopOwned(x)+(x.id==='heal'?'（HP ＋'+supplyGain(x,run)+'）':'')+'</button>').join('')+'</div></div>';
+ return '<div class="rest-supplies"><strong>補給</strong><small>戦闘間に1つだけ。道具屋や工房で補充できる。</small><div>'+
+  goods.filter(x=>x.stat&&(!x.craftOnly||shopOwned(x)>0)).map(x=>'<button type="button" data-supply="'+x.id+'" '+(availableSupply(x)?'':'disabled')+'>'+x.name+' ×'+shopOwned(x)+(x.stat==='hp'?'（HP ＋'+supplyGain(x,run)+'）':'')+'</button>').join('')+'</div></div>';
 }
 
 function showOpening(){

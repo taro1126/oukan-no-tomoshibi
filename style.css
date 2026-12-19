@@ -1124,7 +1124,7 @@ html:not(.rta-display-on) :is(.rta-track,.rta-board),html.rta-guide-answered .rt
 .battle-screen .trail-faceoff::after,.battle-screen .arena-faceoff::after{z-index:-1}
 .theme-forest .trail-faceoff{--fight-art:url("assets/stages/forest.webp");--fight-shade:#10221d}
 .theme-cave .trail-faceoff{--fight-art:url("assets/stages/cave.webp");--fight-shade:#14212b}
-.theme-frost .trail-faceoff{--fight-art:url("assets/stages/duel-pass.svg");--fight-shade:#1c2e42}
+.theme-frost .trail-faceoff{--fight-art:url("assets/stages/frost-pass.webp");--fight-shade:#1c2e42}
 .theme-underworld .trail-faceoff{--fight-art:url("assets/stages/underworld.webp");--fight-shade:#222037}
 .battle-screen .trail-faceoff{border-color:#6e775e}
 .battle-screen .theme-cave .trail-faceoff,.theme-cave.battle-screen .trail-faceoff{border-color:#677789}
@@ -1282,7 +1282,7 @@ img[src*="/characters/shield-warden.webp"]{
 .battle-screen .arena-faceoff.ward-gate{--fight-art:url("assets/ui/okan-title-gate.webp");--fight-y:74%;--fight-zoom:1.01}
 .battle-screen .arena-faceoff.arena-threshold{--fight-art:url("assets/ui/okan-title-gate.webp");--fight-zoom:1.38}
 .battle-screen .arena-faceoff.duel-training{--fight-art:url("assets/stages/duel-training.svg");--fight-zoom:1;--fight-y:60%;border-color:#896546}
-.battle-screen .arena-faceoff.duel-pass{--fight-art:url("assets/stages/duel-pass.svg");--fight-zoom:1;--fight-y:53%;border-color:#788497}
+.battle-screen .arena-faceoff.duel-pass{--fight-art:url("assets/stages/frost-pass.webp");--fight-zoom:1;--fight-y:53%;border-color:#788497}
 .battle-screen .arena-faceoff.duel-pass::after{background:linear-gradient(#12182750,#17253822 46%,#121825c0)}
 .battle-screen .arena-faceoff.duel-old-arena{--fight-zoom:1.06;--fight-y:65%}
 .battle-screen .arena-faceoff.duel-old-arena::before{filter:blur(.7px) saturate(.71) brightness(.90)}

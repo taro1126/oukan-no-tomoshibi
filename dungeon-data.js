@@ -469,3 +469,12 @@ const dungeonData={
     ]
   }
 };
+
+// Dedicated optional snow encounters; append-only trail and codex IDs.
+const frostRoster=[
+ [{name:'雪跳び兎',rank:'common',symbol:'兎',hp:24,style:'小さく跳んで続けて打ち込み、いったん止まる',script:['jab','jab','wall'],jabBonus:1,xp:4},'frost-hare',['雪兎の冬毛','risk']],
+ [{name:'霜牙狼',rank:'uncommon',symbol:'牙',hp:28,style:'ためを続けると踏み込む。強い攻撃のあとは隙がある',script:['jab','heavy','wall','jab'],reactive:true,jabBonus:2,heavyBonus:3,xp:5},'frost-wolf',['霜牙','atk']],
+ [{name:'吹雪梟',rank:'uncommon',symbol:'梟',hp:24,style:'翼を広げて構え、次に急降下する',script:['wall','heavy','jab','wall'],jabBonus:1,heavyBonus:4,xp:5},'frost-owl',['吹雪梟の風切羽','start']],
+ [{name:'霧角鹿',rank:'rare',symbol:'鹿',hp:37,style:'霧の中で身構えてから、霧を割って角で突く',script:['wall','heavy','jab','heavy','wall'],jabBonus:2,heavyBonus:5,xp:8},'frost-stag',['霧角の枝角','rareFind']],
+ [{name:'雪崩の大猪',rank:'boss',symbol:'猪',hp:47,style:'斜面を踏み固めてから突進。HPが半分を切ると大振りが増える',script:['wall','heavy','jab','wall','heavy'],jabBonus:3,heavyBonus:6,frostBoss:true,xp:9},'frost-boar',['雪崩猪の大牙','guard']]
+];

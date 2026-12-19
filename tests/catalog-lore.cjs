@@ -20,7 +20,7 @@ vm.runInContext(`
   }
   for(const x of catalogEntries(kind))assert.ok(x.lore,kind+':'+x.name);
  }
- assert.equal(texts.length,116);assert.equal(new Set(texts).size,texts.length);
+ assert.equal(texts.length,128);assert.equal(new Set(texts).size,texts.length);
  const spoiler=/ラウル・セヴラン|ラウルの/;
  for(const [kind,list] of Object.entries(data))for(const [name,lore] of Object.entries(list)){
   if(name!=='奇人')assert.doesNotMatch(lore,spoiler,kind+':'+name);
@@ -40,7 +40,7 @@ vm.runInContext(`
  for(let i=0;i<heroes.length;i++)progress.heroUnlocks[i]=true;
  for(let i=0;i<trail.length;i++)progress.trailWins[i]=1;
  for(const id of ['forest','cave','underworld'])progress.dungeonClears[id]=1;
- for(let i=0;i<ODD_CATALOG_ID;i++)progress.cards[i]=1;
+ for(let i=0;i<allMonsters.length;i++)if(i!==ODD_CATALOG_ID)progress.cards[i]=1;
  for(let i=0;i<blades.length;i++)if(i!==ODD_BLADE)progress.loot['b'+i]=true;
  for(let i=0;i<armors.length;i++)if(i!==ODD_ARMOR)progress.loot['a'+i]=true;
  progress.xp=levels.at(-1);
@@ -55,7 +55,7 @@ vm.runInContext(`
    shown++;
   }
  }
- assert.equal(shown,112);
+ assert.equal(shown,124);
  showRift();
  assert.match(root.innerHTML,/ラウル・セヴラン/);
  assert.doesNotMatch(root.innerHTML,/試し斬りの跡|日焼けしなかった四角い跡|旅人に下げた手/);
@@ -136,7 +136,7 @@ vm.runInContext(`
  assert.deepEqual(imported.catalogRead,{'hero:0':3});
  assert.equal(normalProgress({xp:0,catalogRead:null}).catalogRead,null);
  console.log('Per-save NEW: fresh, legacy, locked, multiple milestones, one item count, saved reload, rumor archive');
- console.log('116 unique fragments; 112 catalog detail screens and four spoiler-gated rift records passed');
+ console.log('128 unique fragments; 124 catalog detail screens and four spoiler-gated rift records passed');
 `,c);
 const out=process.argv[2];
 if(out){
