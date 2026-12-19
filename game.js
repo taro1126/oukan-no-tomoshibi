@@ -152,7 +152,8 @@ function step(g,a,rand=Math.random){
  }
  if(a==='guard'){
   hurt=Math.ceil(d/armor.block)-(perks.guard||0);msg='まもり：被ダメージを抑えた。';
-  const guardPower=guardGain(g,Boolean(d)),gained=addKi(guardPower);if(gained)msg+=' 気力＋'+gained+'。';
+  const owl=heavyGuardKi(g,Boolean(d),move),guardPower=guardGain(g,Boolean(d),move),gained=addKi(guardPower);
+  if(gained)msg+=' 気力＋'+gained+(owl&&gained>guardPower-owl?'（吹雪梟）':'')+'。';
   if(d&&blade.guardKi&&gained>guardPower-blade.guardKi)markProc('guardKi');
   if(d){
    hit=(blade.riposte||0)+(armor.riposte||0);
@@ -270,9 +271,10 @@ function trailCombatFoe(id,forestRules,zone){
 }
 function isHidden(g){return Boolean(foeOf(g).masked&&g.turn%3===1)}
 function chargeGain(g,enemyGuards=false){return armorGain(armors[g.a])+(g.c===3?1:0)+(enemyGuards?(g.perks?.wallCharge||0):0)}
-function guardGain(g,isAttack){
+const heavyGuardKi=(g,isAttack,move)=>isAttack&&(moves[move]?.base||move)==='heavy'?(g.perks?.heavyGuardKi||0):0;
+function guardGain(g,isAttack,move){
  const w=effectiveWeapon(g.b),a=armors[g.a];
- return (g.c===1?1:0)+(g.perks?.guardKi||0)+(isAttack?((w.guardKi||0)+(a.guardKi||0)):(a.wallGuardKi||0));
+ return (g.c===1?1:0)+(g.perks?.guardKi||0)+heavyGuardKi(g,isAttack,move)+(isAttack?((w.guardKi||0)+(a.guardKi||0)):(a.wallGuardKi||0));
 }
 function armorHelp(x=armors[0]){
  const d=8,def=x.flat,guard=Math.ceil(d/x.block);
@@ -879,7 +881,7 @@ function tutorialPrompt(state,base){
 }
 function turnControls(g,base,hidden){
  const room=Math.max(0,MP_MAX-g.mp),cap=x=>Math.min(room,x);
- const guards=hidden?[cap(guardGain(g,false)),cap(guardGain(g,true))]:[cap(guardGain(g,base>0))];
+ const guards=hidden?[cap(guardGain(g,false)),cap(guardGain(g,true,'heavy'))]:[cap(guardGain(g,base>0,g.nextMove))];
  const lo=Math.min(...guards),hi=Math.max(...guards),cost=spellCost(g);
  const locked=g.nextMove==='rootJab',move=g.nextMove;
  const chargeMin=cap(chargeGain(g,!hidden&&(move==='wall'||move==='roots'||move==='bearBrace'||!move&&base===0))),chargeMax=hidden?cap(chargeGain(g,true)):chargeMin;
@@ -1865,14 +1867,14 @@ const cardSourceRows=[...lootData.rows,...dungeonData.additions.slice(0,PRE_RARE
 const cardRankNames={common:'コモン',uncommon:'アンコモン',rare:'レア',boss:'ボス',legend:'レジェンド'};
 const cardEquipRanks=['legend','boss','rare','uncommon','common'];
 const cardTierEffects={
- common:  {rareFind:10,atk:1,spell:1,hp:3,start:1,def:1,risk:1,guard:1,heal:1,reward:1,guardKi:1},
- uncommon:{rareFind:12,atk:2,spell:2,hp:4,start:1,def:1,risk:2,guard:2,heal:2,reward:1,guardKi:1},
+ common:  {rareFind:7,atk:1,spell:1,hp:3,start:1,def:1,risk:1,guard:1,heal:1,reward:1,guardKi:1},
+ uncommon:{rareFind:12,atk:2,spell:2,hp:4,start:1,def:1,risk:2,guard:2,heal:2,reward:1,guardKi:1,heavyGuardKi:1},
  rare:    {rareFind:14,atk:3,spell:3,hp:5,start:2,def:1,risk:2,guard:2,heal:3,reward:2,guardKi:1},
  boss:    {rareFind:16,atk:4,spell:4,hp:6,start:3,def:2,risk:3,guard:3,heal:4,reward:3,guardKi:2},
  legend:  {rareFind:18,atk:5,spell:5,hp:8,start:4,def:3,risk:4,guard:4,heal:5,reward:4,guardKi:3}
 };
 const cardEffectsText={atk:'通常攻撃＋',spell:'必殺ダメージ＋',hp:'最大HP＋',start:'開始時の気力＋',def:'受けるダメージ−',
- risk:'ため中の追加ダメージ−',guard:'まもり時の被ダメージ−',heal:'必殺時のHP回復＋',reward:'勝利時の経験値＋',wallCharge:'敵の盾構えに「ため」を合わせると気力＋',guardKi:'まもりで気力＋',rareFind:'レア遭遇率＋'};
+ risk:'ため中の追加ダメージ−',guard:'まもり時の被ダメージ−',heal:'必殺時のHP回復＋',reward:'勝利時の経験値＋',wallCharge:'敵の盾構えに「ため」を合わせると気力＋',guardKi:'まもりで気力＋',heavyGuardKi:'敵の大振りを「まもり」で受けると気力＋',rareFind:'レア遭遇率＋'};
 const customCardEffects=new Set([foes[3],trail[4]]);
 const cardRows=cardSourceRows.map(([material,stat,sourceValue,, ...drops],i)=>{
  // Named card variants use their explicit source value rather than the rank default.

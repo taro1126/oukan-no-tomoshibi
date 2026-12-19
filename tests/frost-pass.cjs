@@ -64,6 +64,23 @@ assert.equal(g.gearReward,'雪踏みの外套');
 assert.ok(eligibleArmor(22));assert.ok(!eligibleBlade(23));
 assert.ok(forge('b23'));assert.equal(progress.materials[37],0);
 assert.ok(eligibleBlade(23));
+const bat=allMonsters.findIndex(f=>f.name==='晶翼コウモリ'),owl=allMonsters.findIndex(f=>f.name==='吹雪梟');
+const base=fresh(0,STARTER_BLADE,0,10,false,1),owlState=fresh(0,STARTER_BLADE,0,10,false,1,[owl]),batState=fresh(0,STARTER_BLADE,0,10,false,1,[bat]);
+assert.equal(owlState.mp,base.mp);assert.equal(batState.mp,base.mp+1);
+assert.match(cardRows[owl][3],/大振り.*気力＋1/);
+for(const nextMove of ['jab','wall','heavy']){
+ const state={...owlState,nextMove,mp:3},control={...base,nextMove,mp:3};
+ const guarded=step(state,'guard',()=>.5),ordinary=step(control,'guard',()=>.5);
+ assert.equal(guarded.mp-ordinary.mp,nextMove==='heavy'?1:0);
+ assert.equal(guarded.logs[0].includes('吹雪梟'),nextMove==='heavy');
+ assert.equal(step(state,'attack',()=>.5).mp,step(control,'attack',()=>.5).mp);
+}
+assert.equal(guardGain(owlState,true,'bearSlam')-guardGain(base,true,'bearSlam'),1);
+const forecast=hidden=>turnControls({...owlState,nextMove:'heavy',mp:0},10,hidden).match(/data-act="guard".*?<small>([^<]+)<[/]small>/)[1];
+assert.equal(forecast(false),'気力 ＋2');assert.equal(forecast(true),'気力 ＋1〜2');
+assert.equal(step({...owlState,nextMove:'heavy',mp:12},'guard',()=>.5).mp,12);
+assert.doesNotMatch(step({...owlState,nextMove:'heavy',mp:12},'guard',()=>.5).logs[0],/吹雪梟/);
+
 assert.ok(g.drops.some(x=>x.kind==='slotKey'&&x.keyId===25));
 assert.equal(g.modeUnlock,'峠の見張り小屋へ');
 assert.ok(!dungeonOpen(dungeonById.underworld));

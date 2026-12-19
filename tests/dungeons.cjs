@@ -441,14 +441,16 @@ check(()=>{
  startNew();
  assert.equal(cardName(4),'風切りイタチのカード');
  assert.equal(cardDropRate(allMonsters[4]),.035);
- assert.equal(cardBoost([4]).rareFind,10);
+ assert.equal(cardBoost([4]).rareFind,7);
+ assert.match(cardRows[4][3],/＋7ポイント/);
  assert.notEqual(encounter(3,()=>.24),4);
- assert.equal(encounter(3,()=>.24,false,cardBoost([4])),4);
+ assert.notEqual(encounter(3,()=>.22,false,cardBoost([4])),4);
+ assert.equal(encounter(3,()=>.2199,false,cardBoost([4])),4);
  assert.notEqual(encounter(2,()=>.01,false,cardBoost([4])),4);
  progress.xp=8;progress.cards[4]=1;progress.openedCardSlots=1;progress.cardEquip=[4];
- assert.equal(roamEncounter(()=>.24),4);
+ assert.equal(roamEncounter(()=>.21),4);
  begin(0,true);let state={...g,end:'win'};
- assert.equal(rollInvasion(state,()=>.15),7);assert.equal(rollInvasion({...state,perks:{}},()=>.15),null);
+ assert.equal(rollInvasion(state,()=>.12),7);assert.equal(rollInvasion(state,()=>.15),null);assert.equal(rollInvasion({...state,perks:{}},()=>.12),null);
  for(const def of dungeonData.dungeons){
   const room={def,round:1,rareRoom:1,history:[def.normal[0]]};
   assert.ok(!trailOptionsFor(room,()=>def.rareRate+.05).some(i=>def.rare.includes(i)));
