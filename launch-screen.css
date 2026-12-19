@@ -1,10 +1,17 @@
-/* The launch overlay and title use the same geometry so that the flame does not jump. */
+/* Use the exact native image on supported screens. Fade to dark before revealing different title art. */
 :root{--title-frame-pad:max(20px,env(safe-area-inset-top)) 14px max(28px,env(safe-area-inset-bottom));--title-gate-width:clamp(148px,59vw,298px);--launch-fade:580ms}
 #launch-splash{display:none}
 html.app-cold-start #launch-splash,#launch-splash.launch-art-only{
  position:fixed;inset:0;z-index:10000;display:grid;place-items:center;isolation:isolate;overflow:hidden;
  box-sizing:border-box;padding:var(--title-frame-pad);background:#140f1b;color:#f2dbac;opacity:1
 }
+#launch-native-art{display:none}
+html[data-launch-native] #launch-splash .opening-content{display:none}
+html[data-launch-native] #launch-splash #launch-native-art{
+ display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:fill;
+}
+#launch-splash .opening-content,#launch-native-art{transition:opacity 280ms ease-in-out}
+#launch-splash.is-dark .opening-content,#launch-splash.is-dark #launch-native-art{opacity:0}
 html.app-cold-start #launch-splash.is-ready{opacity:0;pointer-events:none;transition:opacity var(--launch-fade) ease-in-out}
 .opening-screen:has(.launch-aligned){padding:var(--title-frame-pad)}
 .launch-aligned{display:flex;flex-direction:column;align-items:center;text-align:center}
@@ -48,7 +55,7 @@ html.app-standalone{
  --launch-anchor-y:calc(50svh - var(--launch-lift));
  --title-flame-y:51.77%;
 }
-html.app-standalone body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 html.app-standalone body:has(.opening-screen){padding:0}
 html.app-standalone .opening-screen:has(.launch-aligned) .opening-content,
 html.app-standalone #launch-splash .opening-content{

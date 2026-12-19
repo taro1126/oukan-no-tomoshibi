@@ -13,7 +13,11 @@
  Promise.all([timeout(reduced?0:Math.max(0,340-(performance.now()-started))),Promise.race([prepared,timeout(950)])]).then(async()=>{
   if(!html.classList.contains('app-cold-start'))return;
   if(!artReady)fallback();
-  if(!reduced){splash.classList.add('is-ember');await timeout(270);}
+  if(!reduced){
+   if(!html.dataset.launchNative){splash.classList.add('is-ember');await timeout(150);}
+   splash.classList.add('is-dark');
+   await timeout(340); // Let the old light reach zero before the title light can appear.
+  }
   splash.classList.add('is-ready');
   setTimeout(()=>html.classList.remove('app-cold-start'),reduced?0:580);
  });
