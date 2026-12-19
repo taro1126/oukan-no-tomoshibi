@@ -961,6 +961,12 @@ body:has(.battle-live) main>small{display:none}
 .rta-track p:last-child,.rta-board p:last-child{margin-bottom:0}
 .rta-track{padding-block:8px;border-color:#8f7556;background:linear-gradient(110deg,#352a30,#282330 72%);box-shadow:inset 3px 0 0 #b6966270}
 .rta-ledger-heading{padding-bottom:.22rem;border-bottom:1px solid #b6966259}
+.rta-records{margin:0;font-size:.94rem}
+.rta-record{display:grid;grid-template-columns:1fr max-content;align-items:baseline;column-gap:.65rem;padding:.32rem 0}
+.rta-record+.rta-record{border-top:1px solid #b6966238}
+.rta-record dt,.rta-record dd{margin:0;white-space:nowrap}
+.rta-record dd{text-align:right}
+.rta-board .rta-records{margin:.28rem 0}
 
 /* The same arena gate bookends the night of arrival and the morning of return. */
 .campaign-story{max-width:570px;margin-inline:auto;padding:0;overflow:hidden;border-color:#92765b;box-shadow:0 8px 28px #110d1a90}

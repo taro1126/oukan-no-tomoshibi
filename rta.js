@@ -79,6 +79,10 @@ const kijinRTA=(()=>{
   if(unit==='minutes'&&!d&&!h&&!m)return '1分未満';
   return (d?d+'日 ':'')+(h||d||unit==='hours'?h+'時間':'')+(unit==='minutes'?(h||d?' ':'')+m+'分':'');
  }
+ function records(times,revealOdd){
+  const row=(label,ms)=>'<div class="rta-record"><dt>'+label+'</dt><dd><strong>'+format(ms)+'</strong></dd></div>';
+  return '<dl class="rta-records">'+row('ヴァルドRTA',times.god)+(revealOdd||times.odd!==null?row('奇人RTA',times.odd):'')+'</dl>';
+ }
  function track(p,revealOdd=false,now=Date.now()){
   const r=p?.rta;if(!r)return '';
   const cleared=r.god!==null;
@@ -86,15 +90,13 @@ const kijinRTA=(()=>{
   return '<section class="card rta-track" aria-label="宿の帳簿">'+
     (cleared?'<p class="kicker rta-ledger-heading">宿の帳簿</p>':'')+
     '<p>'+elapsed+'</p>'+
-    (cleared?'<p>ヴァルドRTA：<strong>'+format(r.god)+'</strong>'+
-      (revealOdd||r.odd!==null?' ・ 奇人RTA：<strong>'+format(r.odd)+'</strong>':'')+'</p>':'')+
+    (cleared?records(r,revealOdd):'')+
     '</section>';
  }
  function board(list=[],revealOdd=false){
   const b=bests(list);
   if(b.god===null&&b.odd===null)return '';
-  return '<details class="card rta-board"><summary>RTAの自己ベスト</summary><p>ヴァルドRTA：<strong>'+format(b.god)+'</strong>'+
-    (revealOdd||b.odd!==null?' ・ 奇人RTA：<strong>'+format(b.odd)+'</strong>':'')+'</p>'+
+  return '<details class="card rta-board"><summary>RTAの自己ベスト</summary>'+records(b,revealOdd)+
     '<small>作成時刻が残っているセーブが対象。アプリを閉じている時間も含みます。自己ベストはこのブラウザに保存します。</small></details>';
  }
  if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){

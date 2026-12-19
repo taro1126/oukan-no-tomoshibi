@@ -28,6 +28,11 @@ r.commit(restored);
 assert.equal(r.bests([]).god,5000);
 assert.equal(r.bests([]).odd,3600000);
 assert.ok(r.board().includes('奇人RTA'));
+for(const view of [r.track(restored),r.board()]){
+ const rows=[...view.matchAll(/<div class="rta-record"><dt>([^<]+)<\/dt><dd><strong>([^<]+)<\/strong><\/dd><\/div>/g)];
+ assert.deepEqual(rows.map(row=>row.slice(1)),[['ヴァルドRTA','00:00:05'],['奇人RTA','01:00:00']]);
+}
+assert.match(r.track(p,true),/<dt>奇人RTA<\/dt><dd><strong>—<\/strong><\/dd>/);
 const q={};r.start(q,20000);r.observe(q,25000);assert.equal(r.finish(q,'god',24000),null);
 assert.equal(q.rta.invalid,true);
 assert.equal(r.finish(q,'god',30000),null);
