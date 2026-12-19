@@ -1275,9 +1275,11 @@ function specialCatalogEntries(){
  }
  return rows.filter(x=>x.known);
 }
+const storyPropArt={pass:'pass',cover:'cover'};
 function specialCatalogArt(entry,extra){
+ if(Object.hasOwn(storyPropArt,entry.icon))return '<img class="special-catalog-art story-prop-art '+extra+'" src="assets/items/story-'+storyPropArt[entry.icon]+'.webp" alt="" decoding="async">';
  if(entry.keyId!==undefined)return '<span class="special-catalog-art '+extra+'">'+slotKeyIcon(entry.keyId)+'</span>';
- const shape={pass:'<path d="M15 5h22l4 7-3 28-21 4-9-6 4-28z" fill="#8c5838"/><path d="M15 12h20l-3 21-17 4z" fill="#dca971"/><path d="m18 30 3-9 5-5 6 4-1 8-5-1-1-6-4 8z" fill="#59404c"/><path d="m11 39 10-3 3 5 6-4" fill="none"/>',lantern:'<path d="M19 12v-2a5 5 0 0 1 10 0v2M13 20l6-7h10l6 7-4 19H17z" fill="#b8874e"/><path d="M18 22h12l-2 13h-8z" fill="#633c42"/><path d="M24 33c-6-3 1-7 0-12 6 5 4 9 0 12z" fill="#ffd88a"/><path d="M14 40h20v3H14z" fill="#b8874e"/>',claw:'<path d="m11 39 4-19 15-13 12-2-7 8-9 22-10 9z" fill="#9c83a6"/><path d="m19 39 9-16-1-5 8-9m-18 25 6-10" fill="none"/>',cover:'<path d="M18 13V9q6-6 12 0v4"/><path d="M7 35l5-13q12-14 24 0l5 13-5 5H12z" fill="#6b5a59"/><path d="M9 34q15 9 30 0m-25-5 2-8m9 4 1-10m7 8 3 9"/><path d="M14 34 18 28 27 32 33 27 37 35Z" fill="#352b34" stroke="none"/>'}[entry.icon]||'';
+ const shape={lantern:'<path d="M19 12v-2a5 5 0 0 1 10 0v2M13 20l6-7h10l6 7-4 19H17z" fill="#b8874e"/><path d="M18 22h12l-2 13h-8z" fill="#633c42"/><path d="M24 33c-6-3 1-7 0-12 6 5 4 9 0 12z" fill="#ffd88a"/><path d="M14 40h20v3H14z" fill="#b8874e"/>',claw:'<path d="m11 39 4-19 15-13 12-2-7 8-9 22-10 9z" fill="#9c83a6"/><path d="m19 39 9-16-1-5 8-9m-18 25 6-10" fill="none"/>'}[entry.icon]||'';
  return '<svg class="special-catalog-art '+extra+'" viewBox="0 0 48 48" fill="none" stroke="#f7d7a2" stroke-width="1.25" stroke-linejoin="round" aria-hidden="true">'+shape+'</svg>';
 }
 function catalogEntries(kind){

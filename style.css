@@ -1289,6 +1289,8 @@ img[src*="/characters/shield-warden.webp"]{
 
 .catalog-tile.cat-special{background:linear-gradient(155deg,#51443b,#28242d 78%)}
 .special-catalog-art{display:grid;place-items:center;min-width:0;max-width:100%}
+img.story-prop-art{display:block;object-fit:contain}
+img.story-prop-art.rift-resonance-item{height:auto;width:100%}
 .special-catalog-art .slot-key-icon{height:auto;width:70%;object-fit:contain}
 .special-catalog-art.catalog-large-art{height:112px;width:112px;margin:0 auto}
 .catalog-tabs.has-special{grid-template-columns:repeat(6,minmax(0,1fr))}
