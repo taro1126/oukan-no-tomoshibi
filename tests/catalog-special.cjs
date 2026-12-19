@@ -47,8 +47,9 @@ vm.runInContext(`
  showCatalog('special');showCatalogDetail(3);assert.match(boxMock.innerHTML,/使用済み/);assert.ok(boxMock.innerHTML.includes('カード装備の第2枠を開ける鍵。</p>'));assert.doesNotMatch(boxMock.innerHTML,/記録に残る|同じ枠の鍵を揃える/);
  assert.equal(specialCatalogEntries().filter(x=>x.keyId!==undefined).length,2);
  progress.openedCardSlots=3;
- assert.equal(specialCatalogEntries().filter(x=>x.keyId!==undefined).length,5);
- progress=normalProgress({xp:0,catalogRead:{'special:0':3,'special:8':3,'special:9':3,'special:10':1}});
- assert.deepEqual(progress.catalogRead,{'special:0':3,'special:8':3});
+ assert.deepEqual(specialCatalogEntries().filter(x=>x.keyId!==undefined).map(x=>x.id).sort((a,b)=>a-b),[3,4,9,10]);
+ progress.openedCardSlots=4;assert.deepEqual(specialCatalogEntries().filter(x=>x.keyId!==undefined).map(x=>x.id).sort((a,b)=>a-b),[3,4,5,6,7,9,10]);
+ progress=normalProgress({xp:0,catalogRead:{'special:0':3,'special:8':3,'special:9':3,'special:10':1,'special:11':1}});
+ assert.deepEqual(progress.catalogRead,{'special:0':3,'special:8':3,'special:9':3,'special:10':1});
  console.log('PASS special catalog: story gates, no silhouettes/spoilers, NEW updates/save, held/used keys, ordinary completion separated');
 `,c);

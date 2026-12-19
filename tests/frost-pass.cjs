@@ -40,6 +40,7 @@ for(let turn=0;turn<7;turn++){
  if(carry){assert.equal(g.hp,carry.hp);assert.equal(g.mp,carry.mp);}
  else {g.hp-=2;g.mp=5;}
  if(finish){
+  progress.slotKeys.misses[first]=4;
   assert.equal(foeOf(g).name,'雪崩の大猪');
   assert.equal(combatFoe(g).hp,47);
   assert.equal(planIntent({...g,foe:23,turn:0}),'heavy');
@@ -63,7 +64,7 @@ assert.equal(g.gearReward,'雪踏みの外套');
 assert.ok(eligibleArmor(22));assert.ok(!eligibleBlade(23));
 assert.ok(forge('b23'));assert.equal(progress.materials[37],0);
 assert.ok(eligibleBlade(23));
-assert.ok(g.drops.every(x=>x.kind!=='slotKey'));
+assert.ok(g.drops.some(x=>x.kind==='slotKey'&&x.keyId===25));
 assert.equal(g.modeUnlock,'峠の見張り小屋へ');
 assert.ok(!dungeonOpen(dungeonById.underworld));
 assert.match(rootMock.innerHTML,/霜の峠・7連戦クリア/);
@@ -92,5 +93,5 @@ const state={...fresh(0,23,22,8,false,1,[]),hp:15,foe:47,run:true,depthZone:'fro
 const guard=step(state,'guard',()=>.5);assert.equal(guard.lastGuardedHeavy,true);assert.match(guard.logs[0],/雪踏みの外套/);
 const after=step({...guard,nextMove:'jab'},'attack',()=>.5);assert.match(after.logs[0],/踏み返し/);
 assert.equal(after.turnDamage.dealt-step({...guard,lastGuardedHeavy:false,nextMove:'jab'},'attack',()=>.5).turnDamage.dealt,4);
-console.log('PASS frost: seven actual rounds, first rescue, replay, checkpoint, Sigul, independent main route, unchanged catalog and no key drop');
+console.log('PASS frost: seven actual rounds, first rescue, replay, checkpoint, Sigul, independent main route, stable catalog and boar key drop');
 `,ctx);

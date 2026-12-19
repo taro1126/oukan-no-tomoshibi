@@ -13,7 +13,7 @@ check(()=>{assert.equal(allMonsters.length,39);for(const f of allMonsters){const
 check(()=>{assert.equal(progress.xp,9);assert.equal(progress.best[0],2);assert.ok(eligibleArmor(3));assert.equal(cardSlots(),0);assert.equal(canOpenSlot(),false);assert.equal(setCard(0,0),false)});
 check(()=>{assert.equal(collectMonsterDrops(foes[0],()=>.99).length,0);assert.equal(collectMonsterDrops(foes[0],()=>.035).some(x=>x.kind==='card'),false);assert.equal(progress.materials[0],1)});
 check(()=>{const drops=collectMonsterDrops(foes[0],()=>0);assert.equal(drops.length,1);assert.equal(drops[0].kind,'material');assert.ok(!cardOwned(0));progress.dungeonClears.forest=1;assert.ok(claimForestCard());progress.dungeonClears.forest=0;assert.ok(cardOwned(0));assert.ok(eligibleArmor(11));assert.ok(dropDetails(foes[0]).includes('3.5%'));assert.ok(dropDetails(foes[0]).includes('入手済み'));assert.equal(cardSlots(),0)});
-check(()=>{assert.equal(openSlot(),false);progress.gold=149;assert.equal(openSlot(),false);assert.deepEqual(slotRequirements(slotUnlocks[0]),[['所持金（G）',149,150]]);assert.equal((slotsForge().match(/slot-forge-art/g)||[]).length,3);progress.gold=150;assert.equal(openSlot(),true);assert.equal(progress.gold,0);assert.equal(cardSlots(),1);assert.equal(progress.materials[0],2);progress.gold=1100;assert.ok(cardOwned(0));assert.ok(setCard(0,0));assert.equal(setCard(1,0),false)});
+check(()=>{assert.equal(openSlot(),false);progress.gold=149;assert.equal(openSlot(),false);assert.deepEqual(slotRequirements(slotUnlocks[0]),[['所持金（G）',149,150]]);assert.equal((slotsForge().match(/slot-forge-art/g)||[]).length,4);progress.gold=150;assert.equal(openSlot(),true);assert.equal(progress.gold,0);assert.equal(cardSlots(),1);assert.equal(progress.materials[0],2);progress.gold=1100;assert.ok(cardOwned(0));assert.ok(setCard(0,0));assert.equal(setCard(1,0),false)});
 check(()=>{assert.equal(forge('b5'),false);progress.materials[3]=2;assert.equal(forge('b5'),true);assert.equal(progress.materials[3],0);assert.ok(eligibleBlade(5));assert.equal(forge('b5'),false);assert.ok(cardsHome().includes('カード'))});
 check(()=>{const lo=step({...fresh(0,0,0,1,false,0,[]),nextMove:'jab'},'attack',()=>.5);const hi=step({...fresh(0,5,0,1,false,0,[1]),nextMove:'jab'},'attack',()=>.5);assert.equal(lo.foe-hi.foe,3);const wall=step({...fresh(0,0,0,1,false,0,[15]),nextMove:'wall'},'guard',()=>.5);assert.equal(wall.mp,4)});
 check(()=>{
@@ -31,17 +31,24 @@ check(()=>{
 });
 check(()=>{
  progress.cards[3]=progress.cards[4]=1;progress.materials[3]=98;progress.clears=1;
- assert.deepEqual(kijinSlotKeys.config[3].keys.map(k=>k.id),dungeonById.underworld.bosses);
- for(const id of dungeonById.underworld.bosses.slice(0,2))assert.ok(kijinSlotKeys.roll(progress,id,'trail',()=>0));
- assert.equal(openSlot(),false);
- assert.ok(slotsForge().includes('2 / 3')&&slotsForge().includes('未遭遇のボスが持つ鍵'));
- assert.ok(kijinSlotKeys.roll(progress,dungeonById.underworld.bosses[2],'trail',()=>0));
+ assert.deepEqual(kijinSlotKeys.config[3].keys.map(k=>k.id),frostPass.bosses);
+ assert.ok(kijinSlotKeys.roll(progress,frostPass.bosses[0],'trail',()=>0));assert.equal(openSlot(),false);
+ assert.ok(slotsForge().includes('2 / 4')&&slotsForge().includes('未遭遇のボスが持つ鍵'));
+ assert.ok(kijinSlotKeys.roll(progress,frostPass.bosses[1],'trail',()=>0));
  assert.equal(openSlot(),true);assert.equal(cardSlots(),3);assert.equal(progress.materials[3],98);
  assert.ok(setCard(2,2));assert.equal(openSlot(),false);
+ assert.ok(slotsForge().includes('本編の終幕'));
+ assert.deepEqual(kijinSlotKeys.config[4].keys.map(k=>k.id),dungeonById.underworld.bosses);
+ for(const id of dungeonById.underworld.bosses)assert.ok(kijinSlotKeys.roll(progress,id,'trail',()=>0));
+ assert.equal(openSlot(),false);progress.best[FINAL_DUEL]=1;assert.equal(openSlot(),false);
+ progress.story={ending:'seen'};assert.equal(openSlot(),true);assert.equal(cardSlots(),4);
+ assert.ok(setCard(3,3));assert.ok(!setCard(3,2));assert.ok(equipmentChoices('c3').includes(4));
+ assert.ok(cardsHome().includes('data-equip-open="c3"'));assert.equal(openSlot(),false);
  assert.ok(slotsForge().includes('すべての枠を解放済み'));
+ assert.equal(slotRead(activeSlot).progress.cardEquip[3],3);
  assert.equal(normalProgress({xp:0,openedCardSlots:3}).openedCardSlots,3);
 });
-check(()=>{progress.wildWins[0]=1;startTrail();beginTrail(run.options[0]);assert.equal(g.cards.length,3);assert.equal(g.perks.guard,1);assert.equal(g.perks.spell,2);assert.ok(rootMock.innerHTML.includes('data-act="spell"'))});
+check(()=>{progress.wildWins[0]=1;startTrail();beginTrail(run.options[0]);assert.equal(g.cards.length,4);assert.equal(g.perks.guard,1);assert.equal(g.perks.spell,2);assert.ok(rootMock.innerHTML.includes('data-act="spell"'))});
 check(()=>{assert.equal(catalogEntries('card').filter(x=>x.known).length,5);assert.equal(catalogEntries('enemy').length,38);assert.ok(catalogArt(catalogEntries('weapon')[5],'x').includes('assets/forge/b5.webp'));assert.ok(catalogArt(catalogEntries('armor')[0],'x').includes('traveler-clothes.webp'))});
 check(()=>{progress.hero=0;progress.weapon=5;progress.armor=3;begin(0);g.foe=1;g.nextMove='jab';rootMock.listeners.click({target:{closest:()=>({dataset:{act:'attack'},hasAttribute:()=>false})}});assert.equal(g.end,'win');assert.ok(Array.isArray(g.drops));assert.ok(rootMock.innerHTML.includes('勝利'));assert.equal(g.reward,2)});
 
@@ -80,7 +87,7 @@ check(()=>{const forest=trail[0],cave=trail[10],underworld=trail[14],boss=trail[
 check(()=>{click({},'data-title');assert.equal(activeSlot,null);assert.equal(slotRead(1),null);assert.equal(slotRead(2),null);const before=slotRead(0);click({saveSlot:'1'});assert.equal(activeSlot,1);assert.equal(progress.xp,0);progress.xp=12;save();click({},'data-title');click({saveSlot:'2'});assert.equal(progress.xp,0);click({},'data-title');click({saveSlot:'1'});assert.equal(progress.xp,12);assert.equal(slotRead(0).progress.xp,before.progress.xp);assert.equal(slotRead(2).progress.xp,0);assert.equal(openSlotAtTitle(3),false);});
 check(()=>{assert.equal(importedProgress('invalid'),null);assert.equal(importedProgress(JSON.stringify({format:slotFormat,version:2,progress:{xp:16}})),null);const p=importedProgress(JSON.stringify({format:slotFormat,version:1,progress:{xp:140,best:{0:5},cards:{2:3},cardEquip:[2,2,9],openedCardSlots:3,dungeonClears:{forest:2}}}));assert.equal(p.xp,140);assert.equal(p.gold,0);assert.equal(p.supplies.heal,0);assert.equal(p.best[0],3);assert.equal(p.cards[2],1);assert.equal(p.cardShards,2);assert.equal(p.cardEquip.join(','),'2,-1,-1');assert.equal(p.dungeonClears.forest,2)});
 
-check(()=>{startNew();home();const html=rootMock.innerHTML;assert.ok(!html.includes('<select'));assert.ok(html.includes('data-loadout-open'));assert.ok(!html.includes('data-equip-open'));assert.ok(html.includes('assets/characters/traveler.webp'));assert.ok(!html.includes('loadout-hand'));const pane=loadoutContent();for(const kind of ['hero','weapon','armor']){assert.deepEqual(equipmentChoices(kind),[kind==='weapon'?STARTER_BLADE:0]);assert.ok(pane.includes('data-equip-open="'+kind+'"'));}assert.ok(!pane.includes('card-slots'));assert.equal(slotsForge(),'');assert.equal(cardsHome(),'');progress.cards[3]=1;assert.ok(cardsHome().includes('カード装備'));assert.equal((cardsHome().match(/class="altar-tile is-locked"/g)||[]).length,3);assert.ok(slotsForge().includes('第1枠'));progress.openedCardSlots=2;progress.cardEquip=[3,-1];assert.ok(loadoutDoor().includes('loadout-hand-card'));assert.ok(cardsHome().includes('altar-tile is-filled'));assert.ok(cardsHome().includes('altar-tile is-empty'));assert.ok(cardsHome().includes('altar-tile is-locked'));progress.xp=12;progress.best[0]=1;assert.deepEqual(equipmentChoices('hero'),[0,1]);assert.ok(!equipmentChoices('hero').includes(2));});
+check(()=>{startNew();home();const html=rootMock.innerHTML;assert.ok(!html.includes('<select'));assert.ok(html.includes('data-loadout-open'));assert.ok(!html.includes('data-equip-open'));assert.ok(html.includes('assets/characters/traveler.webp'));assert.ok(!html.includes('loadout-hand'));const pane=loadoutContent();for(const kind of ['hero','weapon','armor']){assert.deepEqual(equipmentChoices(kind),[kind==='weapon'?STARTER_BLADE:0]);assert.ok(pane.includes('data-equip-open="'+kind+'"'));}assert.ok(!pane.includes('card-slots'));assert.equal(slotsForge(),'');assert.equal(cardsHome(),'');progress.cards[3]=1;assert.ok(cardsHome().includes('カード装備'));assert.equal((cardsHome().match(/class="altar-tile is-locked"/g)||[]).length,4);assert.ok(slotsForge().includes('第1枠'));progress.openedCardSlots=2;progress.cardEquip=[3,-1];assert.ok(loadoutDoor().includes('loadout-hand-card'));assert.ok(cardsHome().includes('altar-tile is-filled'));assert.ok(cardsHome().includes('altar-tile is-empty'));assert.ok(cardsHome().includes('altar-tile is-locked'));progress.xp=12;progress.best[0]=1;assert.deepEqual(equipmentChoices('hero'),[0,1]);assert.ok(!equipmentChoices('hero').includes(2));});
 check(()=>{assert.equal(level(124),12);assert.equal(level(148),13);assert.equal(level(levels.at(-1)),60);assert.equal(attackGrowth(12),6);assert.equal(attackGrowth(40),13);assert.equal(MP_MAX,12);const start=fresh(0);const charged=step({...start,mp:11,nextMove:'wall'},'charge',()=>.5);assert.equal(charged.mp,12);assert.equal(spellCost(fresh(0,15)),8);assert.ok(trail[0].hp===13&&foeDamage(trail[0],'heavy')===8);assert.equal(foeDamage(trail[12],'heavy'),11);assert.equal(foeDamage(trail[18],'heavy'),12);});
 check(()=>{const S=(b,a,action,opts={})=>step({...fresh(0,b,a),foe:50,nextMove:'jab',...opts},action,()=>.5);
  assert.equal(S(6,0,'attack').mp,3);assert.equal(S(6,0,'attack',{nextMove:'wall'}).mp,2);assert.equal(S(7,0,'guard').foe,47);assert.equal(S(8,0,'attack',{nextMove:'wall'}).foe,45);assert.equal(S(9,0,'guard').mp,4);assert.equal(S(9,0,'guard',{nextMove:'wall'}).mp,2);
@@ -408,7 +415,7 @@ check(()=>{
   assert.ok(beginBossHunt('underworld',()=>.99));assert.equal(foeOf(g),trail[id]);finish();
   assert.ok(g.drops.some(item=>item.kind==='slotKey'&&item.keyId===id));assert.ok(slotRead(activeSlot).progress.slotKeys.held[id]);
  }
- assert.equal(kijinSlotKeys.count(progress,3),3);
+ assert.equal(kijinSlotKeys.count(progress,4),3);
  assert.ok(rootMock.innerHTML.includes('遠征メニュー'));assert.equal(normalProgress({xp:0,bossTickets:500}).bossTickets,99);
 });
 check(()=>{

@@ -71,14 +71,18 @@ function normalProgress(v){
  const copies=ints(v.cards,allMonsters.length);
  out.cards=Object.fromEntries(Object.keys(copies).map(id=>[id,1]));
  out.cardShards=Math.min(1000000000,countValue(v.cardShards)+Object.values(copies).reduce((n,c)=>n+c-1,0));
- out.openedCardSlots=Math.min(3,countValue(v.openedCardSlots));
- if(globalThis.kijinSlotKeys)out.slotKeys=globalThis.kijinSlotKeys.normalize(v.slotKeys,out.openedCardSlots);
+ const slotRules=globalThis.kijinSlotKeys;
+ out.openedCardSlots=Math.min(slotRules?.maxSlots??3,countValue(v.openedCardSlots));
+ if(slotRules){
+  out.cardSlotRules=slotRules.latestSchema;
+  out.slotKeys=slotRules.restore(v,out.openedCardSlots);
+ }
  out.cardEquip=validCardEquipment(v.cardEquip,out.openedCardSlots,out.cards);
  const monsterKeys=range(allMonsters.length);
  out.dropSeen=flags(v.dropSeen,gearKeys.map(k=>'gear:'+k).concat(monsterKeys.flatMap(i=>['material:'+i,'card:'+i])));
  out.catalogRead=v.catalogRead==null?null:{};
  if(v.catalogRead&&typeof v.catalogRead==='object'&&!Array.isArray(v.catalogRead)){
-  const limits={hero:heroes.length,weapon:blades.length,armor:armors.length,enemy:allMonsters.length,card:allMonsters.length,special:9};
+  const limits={hero:heroes.length,weapon:blades.length,armor:armors.length,enemy:allMonsters.length,card:allMonsters.length,special:11};
   for(const [kind,n] of Object.entries(limits))for(let i=0;i<n;i++){
    if(kind==='weapon'&&i===ODD_BLADE||kind==='armor'&&i===ODD_ARMOR||(kind==='enemy'||kind==='card')&&i===ODD_CATALOG_ID)continue;
    const key=kind+':'+i,mask=v.catalogRead[key];

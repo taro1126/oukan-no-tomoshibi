@@ -394,7 +394,7 @@ body:has(.equip-sheet[open]){overflow:hidden}
 .lock-glyph{display:inline-block;vertical-align:-.18em;flex:none;color:var(--gold)}.room-lock{position:absolute;top:6px;right:6px;display:grid;place-items:center;background:#211a27e8;border:1px solid #a88358;border-radius:7px;padding:4px}.dungeon-heading .lock-glyph{margin-right:.35em}
 
 .slot-forge h3{margin:.25rem 0 .65rem}.slot-forge h3 small{margin-left:.35em}
-.slot-forge-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 12px;padding:0;list-style:none}
+.slot-forge-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 12px;padding:0;list-style:none}
 .slot-forge-tile{min-width:0;display:grid;justify-items:center;gap:2px;padding:8px 3px 6px;border:1px solid #594b64;border-radius:10px;background:radial-gradient(ellipse at 50% 26%,#45384f,#2d2533 75%);color:#c2adc8}
 .slot-forge-tile.is-next{border-color:#d4a76b;background:radial-gradient(ellipse at 50% 24%,#654634,#362731 77%);color:#ffd793}
 .slot-forge-tile.is-open{border-color:#79af99;background:radial-gradient(ellipse at 50% 24%,#325348,#283333 77%);color:#abe6c7}
@@ -607,7 +607,7 @@ button.trail-portrait:hover:not(:disabled),button.trail-portrait:active{border-c
 .dock-caption strong{font-size:clamp(.65rem,2.85vw,.93rem);overflow-wrap:anywhere}
 .dock-hero .dock-caption small{color:#afe0cb}
 .gear-dock:active .dock-art,.altar-tile:active .altar-art{filter:brightness(1.2)}
-.card-altar{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.card-altar{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .card-altar .altar-tile{grid-template-rows:auto minmax(1.2em,auto);gap:1px;padding:0 0 2px;border:0;background:none;box-shadow:none;touch-action:manipulation}
 .altar-tile .altar-art{width:min(100%,123px);height:auto;aspect-ratio:128/160;background:url("assets/ui/card-socket.svg") center/100% 100% no-repeat;color:#d8ac77}
 .altar-tile.is-filled .altar-art{color:#ead9b6}
@@ -1298,6 +1298,10 @@ img[src*="/characters/shield-warden.webp"]{
 img.story-prop-art{display:block;object-fit:contain}
 img.story-prop-art.rift-resonance-item{height:auto;width:100%}
 .special-catalog-art .slot-key-icon{height:auto;width:70%;object-fit:contain}
+img.slot-key-icon.is-frost-key.frost-key-25{filter:hue-rotate(145deg) saturate(.88) brightness(1.14) drop-shadow(0 2px 3px #0a192b)}
+img.slot-key-icon.is-frost-key.frost-key-26{filter:hue-rotate(258deg) saturate(.85) brightness(1.16) drop-shadow(0 2px 3px #0a192b)}
+.loadout-scene.has-four-cards .loadout-hand-card{width:24%;flex-basis:24%;height:auto;aspect-ratio:3/4}
+@media(max-width:375px){.card-altar .altar-name{font-size:.69rem}.slot-forge-tile small{font-size:.61rem}}
 .special-catalog-art.catalog-large-art{height:112px;width:112px;margin:0 auto}
 .catalog-tabs.has-special{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media(max-width:550px){.catalog-tabs.has-special{grid-template-columns:repeat(3,minmax(0,1fr))}}

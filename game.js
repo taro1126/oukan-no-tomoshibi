@@ -406,7 +406,7 @@ function decodeCheckpoint(record){
   return v;
  };
  const player=x=>x&&integer(x.b,0,blades.length-1)&&integer(x.a,0,armors.length-1)&&integer(x.c,0,heroes.length-1)&&integer(x.lv,1,60)&&
-  integer(x.max,1,100000)&&integer(x.hp,1,x.max)&&integer(x.mp,0,MP_MAX)&&Array.isArray(x.cards)&&x.cards.length<=3&&x.cards.every(i=>integer(i,0,allMonsters.length-1));
+  integer(x.max,1,100000)&&integer(x.hp,1,x.max)&&integer(x.mp,0,MP_MAX)&&Array.isArray(x.cards)&&x.cards.length<=maxCardSlots()&&x.cards.every(i=>integer(i,0,allMonsters.length-1));
  const stage=record.run?clean(record.run):null;
  if(stage){
   if(!Object.hasOwn(dungeonById,stage.def)||!player(stage))return null;
@@ -540,7 +540,7 @@ function equipmentChoices(key){
   const owned=group.items.flatMap((_,i)=>group.eligible(i)?[i]:[]);
   return key==='weapon'?sortedWeaponIds(owned):owned;
  }
- if(!/^c[0-2]$/.test(key)||Number(key[1])>=cardSlots())return [];
+ if(!/^c\d$/.test(key)||Number(key[1])>=cardSlots())return [];
  const slot=Number(key[1]);
  const owned=allMonsters.flatMap((f,i)=>canEquipCard(slot,i)?[i]:[]);
  owned.sort((a,b)=>cardEquipRanks.indexOf(allMonsters[a].rank)-cardEquipRanks.indexOf(allMonsters[b].rank)||a-b);
@@ -552,7 +552,7 @@ function equipButton(key){
 }
 function loadoutScene(){
  const slots=loadoutCards();
- return '<span class="loadout-scene'+(slots.length?' has-cards':'')+'" aria-hidden="true">'+
+ return '<span class="loadout-scene'+(slots.length?' has-cards':'')+(slots.length===4?' has-four-cards':'')+'" aria-hidden="true">'+
   '<span class="loadout-orbit"></span><span class="loadout-relic loadout-relic-weapon">'+gearArt('b',progress.weapon,'loadout-relic-art')+(breakBonus(progress.weapon)?breakthroughMark():'')+'</span>'+
   '<span class="loadout-hero">'+art('figures',heroSprite(progress.hero),'loadout-hero-art')+'</span>'+
   '<span class="loadout-relic loadout-relic-armor">'+gearArt('a',progress.armor,'loadout-relic-art')+'</span>'+
@@ -1296,10 +1296,9 @@ function specialCatalogEntries(){
   {id:1,known:prepared,name:'マレナのランタン',icon:'lantern',desc:'手入れを重ねたランタン。狭間の奥へ進むとき、帰る方角を見失わないために借りた。'},
   {id:2,known:revealed,name:'爪の欠片',icon:'claw',desc:'石の回廊で打ち破られた壁の傷に挟まっていた爪。裂け目にかざすと、通行札と同じ光を放つ。'}
  ];
- let id=3;
  const keys=globalThis.kijinSlotKeys;
  for(const [slot,group] of Object.entries(keys?.config||{}))for(const key of group.keys){
-  const index=id++,used=Number(progress.openedCardSlots||0)>=Number(slot);
+  const index=key.catalog,used=Number(progress.openedCardSlots||0)>=Number(slot);
   if(keys.has(progress,key.id))rows.push({id:index,known:true,name:key.name,keyId:key.id,group:used?'使用済み':'所持中',desc:'カード装備の第'+slot+'枠を開ける鍵。'+(used?'':'同じ枠の鍵を揃えると、工房で使える。')});
  }
  return rows.filter(x=>x.known);
@@ -1993,7 +1992,8 @@ function gearArt(type,i,extra=''){
 }
 function gearFigure(type,i,name){return '<figure class="sprite-card">'+gearArt(type,i,'is-gear')+'<figcaption>'+name+'</figcaption></figure>'}
 function cardName(i){return allMonsters[i].name+'のカード'}
-function cardSlots(){return Number.isInteger(progress.openedCardSlots)?Math.min(3,Math.max(0,progress.openedCardSlots)):0}
+const maxCardSlots=()=>globalThis.kijinSlotKeys?.maxSlots??3;
+function cardSlots(){return Number.isInteger(progress.openedCardSlots)?Math.min(maxCardSlots(),Math.max(0,progress.openedCardSlots)):0}
 function cardOwned(i){return Number.isInteger(i)&&Boolean(allMonsters[i])&&(progress.cards[i]||0)>0}
 function loadoutCards(){return validCardEquipment(progress.cardEquip,cardSlots(),progress.cards).filter(i=>i>=0)}
 function canEquipCard(slot,i){
@@ -2003,14 +2003,16 @@ function canEquipCard(slot,i){
 function cardBoost(ids=[]){const x={};for(const i of new Set(ids)){const [,stat,value]=cardRows[i];x[stat]=(x[stat]||0)+value}return x}
 function setCard(slot,i){
  if(!Number.isInteger(slot)||slot<0||slot>=cardSlots()||(i!==-1&&!canEquipCard(slot,i)))return false;
- progress.cardEquip[slot]=i;save();return true;
+ const old=progress.cardEquip;progress.cardEquip=[...old];progress.cardEquip[slot]=i;
+ if(save())return true;
+ progress.cardEquip=old;return false;
 }
 function cardsHome(){
  if(!ownedCardCount())return '';
  const opened=cardSlots(),equipped=loadoutCards();
  return '<section class="card-slots"><div class="card-slots-head"><h3>カード装備 <small>'+equipped.length+' / '+opened+' 装備</small></h3>'+
-  (opened<3?'<button type="button" data-loadout-forge>枠を増やす</button>':'')+'</div>'+
-  '<div class="card-altar" aria-label="カード装備枠">'+Array.from({length:3},(_,i)=>{
+  (opened<maxCardSlots()?'<button type="button" data-loadout-forge>枠を増やす</button>':'')+'</div>'+
+  '<div class="card-altar" aria-label="カード装備枠">'+Array.from({length:maxCardSlots()},(_,i)=>{
    const key='c'+i,open=i<opened,id=open?equipCurrent(key):-1,name=!open?'未解放':id>=0?cardName(id):'空き';
    const inner='<span class="altar-art">'+(id>=0?sealedCardArt(id,'altar-card'):cardSlotSigil(open?'empty':'locked'))+
     '</span><span class="altar-name gear-plaque '+(id>=0?'seal-'+cardSealTone(allMonsters[id]):'')+'">'+(id>=0?name.replace(/のカード$/,''):name)+'</span>';
@@ -2095,7 +2097,8 @@ function forge(id){
  if(save())return true;
  progress.gold=gold;progress.loot=oldLoot;progress.materials=oldMaterials;return false;
 }
-const slotUnlocks=[{price:150},{keySlot:2},{keySlot:3}];
+const slotUnlocks=[{price:150},{keySlot:2},{keySlot:3},{keySlot:4,afterEnding:true}];
+const canUseSlotCost=cost=>!cost.afterEnding||Boolean(progress.best[FINAL_DUEL]&&progress.story?.ending==='seen');
 function ownedCardCount(){return allMonsters.filter((_,i)=>cardOwned(i)).length}
 function slotRequirements(cost){
  if(cost.price)return [['所持金（G）',progress.gold,cost.price]];
@@ -2104,14 +2107,17 @@ function slotRequirements(cost){
 }
 function canOpenSlot(){
  const cost=slotUnlocks[cardSlots()];
- return Boolean(ownedCardCount()>0&&cost&&(cost.price?progress.gold>=cost.price:globalThis.kijinSlotKeys.ready(progress,cost.keySlot)));
+ return Boolean(ownedCardCount()>0&&cost&&canUseSlotCost(cost)&&(cost.price?progress.gold>=cost.price:globalThis.kijinSlotKeys.ready(progress,cost.keySlot)));
 }
 function openSlot(){
  if(!canOpenSlot())return false;
  const cost=slotUnlocks[cardSlots()];
+ const oldSlots=cardSlots(),gold=progress.gold,keys=progress.slotKeys;
  if(cost.price)progress.gold-=cost.price;
  else if(!globalThis.kijinSlotKeys.consume(progress,cost.keySlot))return false;
- progress.openedCardSlots=cardSlots()+1;save();return true;
+ progress.openedCardSlots=oldSlots+1;
+ if(save())return true;
+ progress.gold=gold;progress.openedCardSlots=oldSlots;progress.slotKeys=keys;return false;
 }
 function keyDropResult(drop){
  const name=drop.name.replace('硝石','晶石');
@@ -2124,8 +2130,8 @@ function extraSlotKeys(current){
  return keys.length?'<section class="slot-key-stock"><h4>持っている鍵</h4><ul class="slot-forge-checks slot-key-list">'+keys.map(key=>'<li class="key-owned">'+slotKeyIcon(key.id)+'<span>'+key.name+'</span><strong>入手済み</strong></li>').join('')+'</ul></section>':'';
 }
 function slotKeyIcon(id){
- const known=[7,12,8,17,18].includes(id);
- return '<img alt="" class="slot-key-icon'+(known?'':' is-mystery')+'" width="44" height="44" src="assets/keys/'+(known?id:7)+'.webp">';
+ const entry=globalThis.kijinSlotKeys?.keyFor.get(id);
+ return '<img alt="" class="slot-key-icon'+(entry?(entry.art?' is-frost-key frost-key-'+id:''):' is-mystery')+'" width="44" height="44" src="assets/keys/'+(entry?.art??entry?.id??7)+'.webp">';
 }
 function slotForgeArt(){
  return '<ol class="slot-forge-grid" aria-label="カード装備枠">'+slotUnlocks.map((_,index)=>{
@@ -2147,8 +2153,9 @@ function cardSlotSigil(state){
 function slotsForge(){
  if(!ownedCardCount())return '';
  const i=cardSlots(),cost=slotUnlocks[i];
- const head='<section class="slot-forge"><h3>カード枠の拡張 <small>'+i+' / 3 枠解放</small></h3>'+slotForgeArt()+extraSlotKeys(cost?.keySlot);
+ const head='<section class="slot-forge"><h3>カード枠の拡張 <small>'+i+' / '+maxCardSlots()+' 枠解放</small></h3>'+slotForgeArt()+extraSlotKeys(cost?.keySlot);
  if(!cost)return head+'<p class="gold">すべての枠を解放済み。</p></section>';
+ if(!canUseSlotCost(cost))return head+'<p class="gold">第4枠は本編の終幕を見たあとに解放できる。</p></section>';
  const [label,cur,need]=slotRequirements(cost)[0];
  const end='<button type="button" data-slot-expand '+(canOpenSlot()?'':'disabled')+'>'+(cost.price?'150 Gで解放':'鍵を使って解放')+'</button></div></section>';
  const intro=head+'<div class="slot-forge-terms"><h4>第'+(i+1)+'枠を開ける</h4>';
@@ -2158,7 +2165,7 @@ function slotsForge(){
  '<ul class="slot-forge-checks slot-key-list" aria-label="鍵の入手状況">'+group.keys.map(key=>{
   const got=state.held[key.id]===true,known=got||progress.trailSeen[key.id]||progress.trailWins[key.id];
   return '<li class="'+(got?'key-owned':'')+'">'+slotKeyIcon(known?key.id:undefined)+'<span>'+(known?key.name:'未遭遇のボスが持つ鍵')+'</span><strong>'+(got?'入手済み':'未入手')+'</strong></li>';
- }).join('')+'</ul><p class="muted">'+(cost.keySlot===2?'洞窟のボスがそれぞれ持つ。冥界クリア後は討伐遠征でも狙える。':'冥界のボス3体がそれぞれ持つ。冥界クリア後は討伐遠征でも狙える。')+
+ }).join('')+'</ul><p class="muted">'+group.region+'のボスが1体につき1種類の鍵を持つ。冥界クリア後は討伐遠征でも狙える。'+
  '</p><small>鍵だけを使用。お金・カード・素材は減らない。</small>'+end;
 }
 function roomArt(id,cls){
