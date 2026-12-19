@@ -46,13 +46,13 @@ check(()=>{assert.equal(catalogEntries('card').filter(x=>x.known).length,5);asse
 check(()=>{progress.hero=0;progress.weapon=5;progress.armor=3;begin(0);g.foe=1;g.nextMove='jab';rootMock.listeners.click({target:{closest:()=>({dataset:{act:'attack'},hasAttribute:()=>false})}});assert.equal(g.end,'win');assert.ok(Array.isArray(g.drops));assert.ok(rootMock.innerHTML.includes('勝利'));assert.equal(g.reward,2)});
 
 const click=(dataset={},...attrs)=>rootMock.listeners.click({target:{closest:()=>({dataset,hasAttribute:k=>attrs.includes(k)})}});
-const startNew=()=>{progress={...progress,xp:0,gold:0,bossTickets:0,rareMisses:{forest:0,cave:0,underworld:0,roam:0},supplies:{heal:0,ki:0,mark:0,incense:0,talisman:0},materialTarget:null,best:{},wildWins:{},seen:{},weapon:0,armor:0,hero:0,heroUnlocks:{},loot:{},breakthroughs:{},breakSeals:0,oddWins:0,trailSeen:{},trailWins:{},duelSeen:{},clears:0,dungeonClears:{forest:0,cave:0,underworld:0},materials:{},cards:{},cardShards:0,cardEquip:[],openedCardSlots:0,slotKeys:{held:{},misses:{}},dropSeen:{}};home()};
+const startNew=()=>{progress={...progress,underworldEntered:false,xp:0,gold:0,bossTickets:0,rareMisses:{forest:0,cave:0,underworld:0,roam:0},supplies:{heal:0,ki:0,mark:0,incense:0,talisman:0},materialTarget:null,best:{},wildWins:{},seen:{},weapon:0,armor:0,hero:0,heroUnlocks:{},loot:{},breakthroughs:{},breakSeals:0,oddWins:0,trailSeen:{},trailWins:{},duelSeen:{},clears:0,dungeonClears:{forest:0,cave:0,underworld:0},materials:{},cards:{},cardShards:0,cardEquip:[],openedCardSlots:0,slotKeys:{held:{},misses:{}},dropSeen:{}};home()};
 const finish=()=>{g.foe=1;g.nextMove='jab';click({act:'attack'});assert.equal(g.end,'win')};
 check(()=>{startNew();assert.equal(dungeonOpen(dungeonById.forest),false);assert.equal(dungeonOpen(dungeonById.cave),false);assert.equal(dungeonOpen(dungeonById.underworld),false);click({},'data-roam');assert.equal(g,null);click({start:'forest'},'data-start');assert.equal(run,null);begin(0);finish();assert.equal(g.modeUnlock,'森・3連戦');assert.equal(campaignNext().key,'forest');click({},'data-roam');assert.equal(g.wild,true);finish();assert.equal(g.modeUnlock,undefined);assert.equal(dungeonOpen(dungeonById.forest),true)});
 check(()=>{for(const def of dungeonData.dungeons){const bossRound=def.rounds-1,pool=new Set();for(let j=0;j<300;j++){const opts=optionsFor(def,bossRound,[],()=>j/300);assert.equal(opts.length,1);pool.add(opts[0]);const regular=optionsFor(def,0,[],()=>j/300);assert.equal(regular.length,2);assert.notEqual(regular[0],regular[1]);assert.ok(regular.every(id=>def.normal.includes(id)));}assert.equal(pool.size,def.bosses.length);assert.ok([...pool].every(i=>isBoss(trail[i])&&dungeonForEnemy(trail[i])===def))}});
 check(()=>{assert.deepEqual(optionsFor(dungeonById.forest,2,[],()=>.9),[9]);assert.ok(optionsFor(dungeonById.forest,1,[0],()=>0).includes(6));assert.ok(!optionsFor(dungeonById.cave,1,[3],()=>.2).includes(3));assert.ok(!optionsFor(dungeonById.underworld,5,[4,13,14,15,16],()=>.2).includes(16))});
 check(()=>{
- for(const [id,after] of [['forest','門前広場に戻る'],['cave','冥界・10連戦'],['underworld','指名遠征']]){
+ for(const [id,after] of [['forest','門前広場に戻る'],['cave','霜の峠・7連戦'],['frost','峠の見張り小屋へ'],['underworld','指名遠征']]){
   const def=dungeonById[id]; click({start:id},'data-start');assert.equal(run.def,def);assert.equal(run.round,0);
   click({},'data-next');assert.equal(run.round,0);
   let last;
@@ -64,7 +64,7 @@ check(()=>{
    if(r<def.rounds-1){assert.equal(progress.clears,before);click({},'data-next')}
    else{assert.equal(progress.clears,before+1);assert.equal(g.modeUnlock,after);assert.equal(dungeonClearCount(id),1);assert.equal(run.history.length,def.rounds);assert.ok(rootMock.innerHTML.includes(def.rounds+'連戦クリア'));click({act:'attack'});assert.equal(dungeonClearCount(id),1)}
   }
-  if(id!=='underworld'){const i=id==='forest'?1:2;assert.ok(duelOpen(i));assert.equal(g.gearReward,dungeonRewards[id].map(key=>itemFor(key).name).join('・'));if(id==='forest')assert.ok(eligibleBlade(0)&&progress.loot.b0);progress.best[i]=1;}
+  if(id!=='underworld'){const i={forest:1,cave:2,frost:3}[id];assert.ok(duelOpen(i));assert.equal(g.gearReward,dungeonRewards[id].map(key=>itemFor(key).name).join('・'));if(id==='forest'){assert.ok(eligibleBlade(0)&&progress.loot.b0);progress.best[1]=1;}if(id==='frost'){assert.ok(!dungeonOpen(dungeonById.underworld));begin(3);finish();assert.equal(g.modeUnlock,'冥界・10連戦');}}
  }
 });
 check(()=>{assert.equal(cardRows[26][0],'骸冠竜の角');assert.equal(allMonsters[15].name,'鉱脈ゴーレム');assert.equal(allMonsters[16].name,'影喰いの王');for(const [f] of dungeonData.additions){assert.ok(art('figures',enemySprites[f.name]).endsWith('.webp">'));assert.equal(monsterDropTable(f).at(-1).rate,cardDropRate(f))}});
@@ -114,11 +114,11 @@ check(()=>{
  assert.equal(foeDamage(combatFoe(g),'heavy'),12);assert.equal(decodeCheckpoint(encodeCheckpoint()).g.depthZone,'cave');
  const legacy={...g,depthZone:null,foe:34};assert.equal(combatFoe(legacy).hp,34);
  finish();assert.ok(eligibleArmor(17));assert.match(dropResult(),/晶洞の穿槍.*晶鳴の胴鎧/);
- progress.best[2]=1;startTrail('underworld');run.round=9;run.options=[18];pickTrail();beginTrail(18);
+ progress.dungeonClears.frost=1;progress.best[3]=1;startTrail('underworld');run.round=9;run.options=[18];pickTrail();beginTrail(18);
  assert.equal(g.foe,57);assert.equal(foeDamage(combatFoe(g),'heavy'),15);assert.equal(foeOf(g).hp,48);
  assert.ok(decodeCheckpoint(encodeCheckpoint()));progress.loot.a17=false;assert.ok(eligibleArmor(17));
 });
-check(()=>{startNew();progress.best[0]=1;assert.ok(!duelOpen(1)&&!dungeonOpen(dungeonById.cave));progress.dungeonClears.forest=1;assert.ok(duelOpen(1)&&!dungeonOpen(dungeonById.cave));progress.best[1]=1;assert.ok(dungeonOpen(dungeonById.cave)&&!duelOpen(2));progress.dungeonClears.cave=1;assert.ok(duelOpen(2)&&dungeonOpen(dungeonById.underworld));assert.ok(!progress.best[2]);assert.equal(campaignNext().key,'underworld')});
+check(()=>{startNew();progress.best[0]=1;assert.ok(!duelOpen(1)&&!dungeonOpen(dungeonById.cave));progress.dungeonClears.forest=1;assert.ok(duelOpen(1)&&!dungeonOpen(dungeonById.cave));progress.best[1]=1;assert.ok(dungeonOpen(dungeonById.cave)&&!duelOpen(2));progress.dungeonClears.cave=1;assert.ok(duelOpen(2)&&!dungeonOpen(dungeonById.underworld));assert.ok(!progress.best[2]);assert.equal(campaignNext().key,'frost');progress.dungeonClears.frost=1;assert.equal(campaignNext().key,'sigul');progress.best[3]=1;assert.equal(campaignNext().key,'underworld')});
 check(()=>{
  startNew();begin(0);const start={...g,nextMove:'jab'};
  const exchange=step(start,'attack',()=>.5);
@@ -186,7 +186,7 @@ check(()=>{
  boss('forest',1,0,5);assert.ok(eligibleHero(2));click({},'data-recruit-open');assert.ok(rootMock.innerHTML.includes('仲間になった')&&rootMock.innerHTML.includes('火術師')&&rootMock.innerHTML.includes('assets/characters/fire-mage.webp'));leaveJoin(2);assert.match(rootMock.innerHTML,/data-forest-card-meet/);
  progress.best[1]=3;
  boss('cave',2,0,5);assert.ok(!eligibleHero(3));boss('cave',2,13,5);assert.ok(eligibleHero(3));leaveJoin(3);
- progress.best[2]=3;
+ progress.dungeonClears.frost=1;progress.best[3]=3;
  boss('underworld',3,0,5);assert.ok(!eligibleHero(4));boss('underworld',3,14,5);assert.ok(eligibleHero(4));click({},'data-recruit-open');assert.ok(rootMock.innerHTML.includes(heroes[4].name));leaveJoin(4);
  assert.equal(slotRead(activeSlot).progress.heroUnlocks[4],true);assert.ok(!recruitHints().includes('冥界の灯'));
  assert.equal(normalProgress({xp:0,clears:3}).heroUnlocks[3],true);assert.equal(normalProgress({xp:0,clears:100,heroUnlocks:{}}).heroUnlocks[3],undefined);
@@ -666,7 +666,7 @@ check(()=>{
  progress.best[0]=1;assert.ok(!adventureHome().includes('lock-glyph'));
  showDungeons();assert.equal((rootMock.innerHTML.match(/lock-glyph/g)||[]).length,2);
  for(const i of [2,3,4]){
-  if(i>2){progress.best[i-2]=1;progress.dungeonClears[i===3?'forest':'cave']=1;}
+  if(i>2){progress.best[i-2]=1;progress.dungeonClears[i===3?'forest':'cave']=1;}if(i===4){progress.dungeonClears.frost=1;progress.best[3]=1;}
   const hint=recruitHints();assert.ok(hint.includes('No. 00'+(i+1)));assert.equal((hint.match(/No\. /g)||[]).length,1);
   progress.heroUnlocks[i]=true;
  }

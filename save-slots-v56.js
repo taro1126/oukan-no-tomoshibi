@@ -27,6 +27,7 @@ function normalProgress(v){
  out.gold=countValue(v.gold);
  out.bossTickets=Math.min(BOSS_TICKET_MAX,countValue(v.bossTickets));
  out.tutorialRead=v.tutorialRead===true;
+ if(v.underworldEntered===true)out.underworldEntered=true;
  out.endlessRecords=rankEndlessRecords(v.endlessRecords);
  for(const zone of Object.keys(out.rareMisses)){
   out.rareMisses[zone]=Math.min(zone==='roam'?ROAM_RARE_LIMIT-1:TRAIL_RARE_LIMIT-1,countValue(v.rareMisses?.[zone]));
@@ -96,6 +97,7 @@ function slotState(i){
   const rec=JSON.parse(raw),p=normalProgress(rec?.progress);
   if(p){
    const checkpoint=rec.checkpoint==null?null:decodeCheckpoint(rec.checkpoint);
+   if(checkpoint?.run?.def.id==='underworld')p.underworldEntered=true;
    if(rec.checkpoint==null||checkpoint)return {kind:'ready',raw,progress:p,checkpoint,at:typeof rec.at==='string'?rec.at:null};
   }
  }catch{}

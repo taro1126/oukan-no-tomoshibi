@@ -12,7 +12,7 @@ progress.best={0:3,1:3};progress.dungeonClears.forest=1;progress.dungeonClears.c
 progress.cards[0]=1;
 assert.ok(dungeonOpen(dungeonById.frost)&&!duelOpen(3)&&!duelOpen(4));
 click({dungeons:'frost'},'data-dungeons');
-assert.match(rootMock.innerHTML,/霜の峠.*7連戦.*frost-pass\.webp.*吹雪で立ち往生した荷車/);
+assert.match(rootMock.innerHTML,/霜の峠.*7連戦.*frost-pass\.webp.*峠の見張り小屋/);
 click({start:'frost'},'data-start');
 assert.equal(run.def.id,'frost');
 assert.equal(decodeCheckpoint(encodeCheckpoint()).run.def.id,'frost');
@@ -64,7 +64,8 @@ assert.ok(eligibleArmor(22));assert.ok(!eligibleBlade(23));
 assert.ok(forge('b23'));assert.equal(progress.materials[37],0);
 assert.ok(eligibleBlade(23));
 assert.ok(g.drops.every(x=>x.kind!=='slotKey'));
-assert.equal(g.modeUnlock,'霜面の剣客シグルとの手合わせ');
+assert.equal(g.modeUnlock,'峠の見張り小屋へ');
+assert.ok(!dungeonOpen(dungeonById.underworld));
 assert.match(rootMock.innerHTML,/霜の峠・7連戦クリア/);
 assert.match(rootMock.innerHTML,/見張り小屋へ/);
 click({start:'frost'},'data-start');
