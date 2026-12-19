@@ -5,14 +5,16 @@ for(const f of ['dungeon-data.js','loot-data.js','slot-keys.js','rta.js','save-s
 vm.runInContext(`
  progress=blankProgress();
  const view=fresh(0);
- assert.match(faceoff(view,foes[0]),/arena-faceoff"/);
+ assert.match(faceoff(view,foes[0]),/arena-faceoff ward-gate/);
  assert.match(faceoff({...view,e:2},foes[2]),/arena-faceoff arena-approach/);
  assert.match(faceoff({...view,e:5},foes[5]),/arena-faceoff arena-threshold.*boss-duelist.*foe-sprite/);
  assert.doesNotMatch(faceoff({...view,e:6,rift:true},foes[6]),/arena-faceoff|trail-faceoff/);
  assert.doesNotMatch(faceoff({...view,e:0,wild:true},wild[0]),/arena-faceoff|trail-faceoff/);
+ for(const [i,place] of duelPlaces.entries()){assert.ok(faceoff({...view,e:i},foes[i]).includes(place.stage));assert.equal(duelPlaceName(i),place.name);}
+ assert.equal(new Set(duelPlaces.map(s=>s.name)).size,6);
  for(const zone of ['forest','cave','underworld']){
   run={def:dungeonById[zone]};assert.match(faceoff({...view,run:true},trail[run.def.bosses[0]]),/trail-faceoff/);
  }
  assert.doesNotMatch(faceoff({...view,endless:{wins:1,foe:trail[9]}},trail[9]),/arena-faceoff|trail-faceoff/);
 `,context);
-console.log('PASS forest, cave, underworld, three arena distances and mode isolation');
+console.log('PASS forest, cave, underworld, six distinct duel locations and mode isolation');

@@ -38,3 +38,38 @@ html.app-cold-start #launch-splash:not(.launch-art-only) .launch-ember{animation
 @media(prefers-reduced-motion:reduce){
  html.app-cold-start #launch-splash.is-ready,#launch-splash *{transition:none!important;animation:none!important}
 }
+
+/* Match the native iPhone portrait PNG's flame, which is measured from the
+   full display (not the web area below the status bar). Both layers use
+   this title image anchor, even when fonts or images are still loading. */
+html.app-standalone{
+ --launch-lift:clamp(94px,calc(8.05vw + 66px),102px);
+ --launch-anchor-y:calc(50vh - var(--launch-lift));
+ --launch-anchor-y:calc(50svh - var(--launch-lift));
+ --title-flame-y:51.77%;
+}
+html.app-standalone body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+html.app-standalone body:has(.opening-screen){padding:0}
+html.app-standalone .opening-screen:has(.launch-aligned) .opening-content,
+html.app-standalone #launch-splash .opening-content{
+ position:absolute;left:50%;top:calc(var(--launch-anchor-y) - var(--title-gate-width)*.5177);
+ transform:translateX(-50%);margin:0;width:min(calc(100% - 28px),540px);
+}
+html.app-standalone #launch-splash .launch-lantern,
+html.app-standalone #launch-splash .launch-glow{top:var(--title-flame-y)}
+html.app-standalone #launch-splash .launch-lantern{transform:translate(-50%,-57.4%)}
+html.app-standalone .opening-settings{top:max(20px,env(safe-area-inset-top));left:calc(20px + env(safe-area-inset-left))}
+html.app-standalone .opening-audio{top:max(20px,env(safe-area-inset-top));right:calc(20px + env(safe-area-inset-right))}
+.title-gate.use-launch-fallback::after{
+ content:"";position:absolute;top:51.77%;left:50%;width:13%;aspect-ratio:1;transform:translate(-50%,-50%);
+ background:radial-gradient(circle,#fff0be 0 6%,#ffa954 10%,#ff9d4555 26%,transparent 68%);pointer-events:none;
+}
+@media(max-height:500px) and (orientation:landscape){
+ html.app-standalone{--launch-lift:clamp(42px,19vh,74px);--title-gate-width:min(28vh,165px)}
+ html.app-standalone .opening-screen .grimoire-wordmark{min-height:54px;font-size:2.6rem}
+ html.app-standalone .opening-screen .opening-reading{margin-bottom:8px}
+ html.app-standalone .opening-screen .opening-rule{margin-bottom:8px}
+ html.app-standalone .opening-screen .opening-start{height:44px;min-height:44px}
+ html.app-standalone .opening-screen:has(.launch-aligned) .opening-content,
+ html.app-standalone #launch-splash .opening-content{width:min(75%,480px)}
+}

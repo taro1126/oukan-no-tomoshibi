@@ -74,6 +74,7 @@
 .dungeon-tile{border-radius:12px;border:1px solid var(--theme-border);padding:12px;background:linear-gradient(130deg,var(--theme-bg),#252228 75%)}
 .theme-forest{--theme-bg:#334635;--theme-border:#607a59;--theme-ink:#cbe8a4}
 .theme-cave{--theme-bg:#313b55;--theme-border:#647ca3;--theme-ink:#bfdeff}
+.theme-frost{--theme-bg:#293849;--theme-border:#80949e;--theme-ink:#d5ebff}
 .theme-underworld{--theme-bg:#503345;--theme-border:#97718d;--theme-ink:#f4c5e7}
 .dungeon-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .dungeon-heading h3{margin:0;color:var(--theme-ink)}
@@ -1123,6 +1124,7 @@ html:not(.rta-display-on) :is(.rta-track,.rta-board),html.rta-guide-answered .rt
 .battle-screen .trail-faceoff::after,.battle-screen .arena-faceoff::after{z-index:-1}
 .theme-forest .trail-faceoff{--fight-art:url("assets/stages/forest.webp");--fight-shade:#10221d}
 .theme-cave .trail-faceoff{--fight-art:url("assets/stages/cave.webp");--fight-shade:#14212b}
+.theme-frost .trail-faceoff{--fight-art:url("assets/stages/duel-pass.svg");--fight-shade:#1c2e42}
 .theme-underworld .trail-faceoff{--fight-art:url("assets/stages/underworld.webp");--fight-shade:#222037}
 .battle-screen .trail-faceoff{border-color:#6e775e}
 .battle-screen .theme-cave .trail-faceoff,.theme-cave.battle-screen .trail-faceoff{border-color:#677789}
@@ -1273,3 +1275,52 @@ img[src*="/characters/shield-warden.webp"]{
 .weapon-sort button{flex:1 1 auto;min-height:38px;padding:.38rem .45rem;font-size:.8rem;white-space:nowrap}
 .weapon-sort button[aria-pressed=true]{border-color:#c7a65e;background:#4a3b31;color:#ffe4a8;box-shadow:inset 0 0 0 1px #866443}
 .weapon-sort-note{margin:-.3rem 0 .55rem;font-size:.76rem;color:var(--quiet)}
+
+/* Encounters along the road share the battle layout, not the same venue. */
+.duel-place-label{display:grid;gap:.25em;text-align:left}
+.duel-place-label small{color:#c7b89e;font-size:.83em;font-weight:500}
+.battle-screen .arena-faceoff.ward-gate{--fight-art:url("assets/ui/okan-title-gate.webp");--fight-y:74%;--fight-zoom:1.01}
+.battle-screen .arena-faceoff.arena-threshold{--fight-art:url("assets/ui/okan-title-gate.webp");--fight-zoom:1.38}
+.battle-screen .arena-faceoff.duel-training{--fight-art:url("assets/stages/duel-training.svg");--fight-zoom:1;--fight-y:60%;border-color:#896546}
+.battle-screen .arena-faceoff.duel-pass{--fight-art:url("assets/stages/duel-pass.svg");--fight-zoom:1;--fight-y:53%;border-color:#788497}
+.battle-screen .arena-faceoff.duel-pass::after{background:linear-gradient(#12182750,#17253822 46%,#121825c0)}
+.battle-screen .arena-faceoff.duel-old-arena{--fight-zoom:1.06;--fight-y:65%}
+.battle-screen .arena-faceoff.duel-old-arena::before{filter:blur(.7px) saturate(.71) brightness(.90)}
+
+.catalog-tile.cat-special{background:linear-gradient(155deg,#51443b,#28242d 78%)}
+.special-catalog-art{display:grid;place-items:center;min-width:0;max-width:100%}
+.special-catalog-art .slot-key-icon{height:auto;width:70%;object-fit:contain}
+.special-catalog-art.catalog-large-art{height:112px;width:112px;margin:0 auto}
+.catalog-tabs.has-special{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:550px){.catalog-tabs.has-special{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.story-end-stamp{margin:1.8rem 0 .9rem;text-align:center;letter-spacing:.38em;color:#edce91;font-weight:700}
+.true-cover{border-inline-start:2px solid #b5e7dd;padding-inline-start:.55rem;color:#c8eee8}
+.true-route .story-note{margin:.65rem 0;text-align:start}
+.true-route .story-leaf>button+button{margin-left:.5rem}
+.true-route.true-complete .kicker{letter-spacing:.24em;color:#efd291}
+
+.rift-resonance{margin:1rem 0;padding:.65rem .9rem;text-align:center;border:1px solid #77608a;border-radius:.85rem;background:radial-gradient(ellipse at 72% 40%,#453557 0%,#242035 52%,#1b1726 95%)}
+.rift-resonance-drawing{display:grid;grid-template-columns:minmax(2.5rem,3.5rem) minmax(2rem,7rem) minmax(2rem,3rem);align-items:center;justify-content:center;gap:.35rem;margin:auto}
+.rift-resonance-drawing svg{display:block;width:100%;height:auto}
+.rift-resonance-item,.rift-resonance-seam{filter:drop-shadow(0 0 .38rem #b9a9fa)}
+.rift-resonance-seam{fill:#d8c9ff;stroke:#faf2ff;stroke-width:.7}
+.rift-resonance-link path{fill:none;stroke-linecap:round}
+.rift-light-track{stroke:#c2a7ef;stroke-width:1.2;opacity:.65}
+.rift-light-flow{stroke:#f1e7ff;stroke-width:3;stroke-dasharray:16 102;animation:rift-clue-flow 3.5s ease-out 2}
+.rift-resonance figcaption{margin:.25rem 0 0;color:#f2e9ff;font-size:.9rem}
+@keyframes rift-clue-flow{from{stroke-dashoffset:116;opacity:.45}to{stroke-dashoffset:0;opacity:1}}
+@media(prefers-reduced-motion:reduce){.rift-light-flow{animation:none}}
+.reduce-effects .rift-light-flow{animation:none}
+
+.true-intent-detail{margin:.2rem 0 0;color:#eee0ef;font-size:.89em}
+.battle-screen .true-faceoff{position:relative;isolation:isolate;overflow:hidden;grid-template-columns:minmax(0,4.2fr) minmax(0,5.8fr);gap:.2rem;background:radial-gradient(ellipse at 31% 48%,#5e4b46aa,transparent 43%),radial-gradient(ellipse at 75% 68%,#66518299,transparent 54%),linear-gradient(#191721,#261c34 63%,#1c1923);border-color:#765893}
+.battle-screen .true-faceoff::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:38%;right:-3%;top:42%;bottom:5%;opacity:.3;background:#d4b7fc;clip-path:polygon(0 83%,34% 57%,50% 51%,56% 42%,77% 36%,85% 25%,99% 20%,85% 28%,78% 38%,58% 46%,53% 55%,34% 61%);filter:drop-shadow(0 0 8px #c5a2ff)}
+.battle-screen .true-faceoff-rupture::before{opacity:.8;scale:1 1.38}
+.battle-screen .true-faceoff .duelist:first-child .duelist-portrait{margin-inline-start:9%;margin-inline-end:auto}
+.battle-screen .true-faceoff .true-raul{position:absolute;display:block;z-index:-1;pointer-events:none;left:57%;bottom:8%;width:88%;filter:drop-shadow(0 0 4px #151322)}
+.battle-screen .true-faceoff .true-raul img{width:100%;height:auto;max-width:100%;object-fit:contain;object-position:bottom}
+.battle-screen .true-faceoff .true-raul-ready{z-index:1;left:66%;filter:drop-shadow(0 0 5px #a4ead855)}
+.battle-screen .true-faceoff .foe-duelist .foe-sprite{display:block;width:clamp(120px,43vw,235px);height:clamp(90px,31vw,174px);max-width:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(1px 2px 4px #121016)}
+.battle-screen .true-faceoff .duelist figcaption{font-size:clamp(.73rem,2.7vw,1rem)}
+@media(max-height:610px){.battle-screen .true-faceoff .foe-duelist .foe-sprite{width:clamp(91px,26vw,140px);height:75px}}
