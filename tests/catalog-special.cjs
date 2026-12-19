@@ -44,7 +44,7 @@ vm.runInContext(`
  showCatalogDetail(3);
  assert.match(boxMock.innerHTML,/所持中/);assert.ok(boxMock.innerHTML.includes('assets/keys/7.webp'));
  progress.openedCardSlots=2;progress.slotKeys.held={};
- showCatalog('special');showCatalogDetail(3);assert.match(boxMock.innerHTML,/使用済み/);
+ showCatalog('special');showCatalogDetail(3);assert.match(boxMock.innerHTML,/使用済み/);assert.ok(boxMock.innerHTML.includes('カード装備の第2枠を開ける鍵。</p>'));assert.doesNotMatch(boxMock.innerHTML,/記録に残る|同じ枠の鍵を揃える/);
  assert.equal(specialCatalogEntries().filter(x=>x.keyId!==undefined).length,2);
  progress.openedCardSlots=3;
  assert.equal(specialCatalogEntries().filter(x=>x.keyId!==undefined).length,5);

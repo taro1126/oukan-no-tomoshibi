@@ -1286,7 +1286,7 @@ function specialCatalogEntries(){
  const keys=globalThis.kijinSlotKeys;
  for(const [slot,group] of Object.entries(keys?.config||{}))for(const key of group.keys){
   const index=id++,used=Number(progress.openedCardSlots||0)>=Number(slot);
-  if(keys.has(progress,key.id))rows.push({id:index,known:true,name:key.name,keyId:key.id,group:used?'使用済み':'所持中',desc:'カード装備の第'+slot+'枠を開ける鍵。'+(used?'工房で使ったあとも記録に残る。':'同じ枠の鍵を揃えると、工房で使える。')});
+  if(keys.has(progress,key.id))rows.push({id:index,known:true,name:key.name,keyId:key.id,group:used?'使用済み':'所持中',desc:'カード装備の第'+slot+'枠を開ける鍵。'+(used?'':'同じ枠の鍵を揃えると、工房で使える。')});
  }
  return rows.filter(x=>x.known);
 }
