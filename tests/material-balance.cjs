@@ -42,7 +42,7 @@ vm.runInContext(`
  assert.equal(progress.materials[29],0);
  assert.equal(progress.supplies.talisman,2);
  assert.equal(craftSupply('talisman',28),false);
- console.log('PASS 38 materials, tuned craft totals, old rates and guaranteed boar tusk, optional talisman and unlock gates');
+ console.log('PASS 39 materials, tuned craft totals, old rates and guaranteed boar tusk, optional talisman and unlock gates');
 `,c);
 const file=process.argv[2];
 if(file){
@@ -54,7 +54,7 @@ if(file){
  }))`,c);
  const summary=`# 『往還の灯火』素材バランス点検
 　
-武器・防具の工房レシピ19件、消耗品レシピ6種、鬼神の刻印、素材38種を現在の実装から確認。図鑑外の装備・素材名が含まれます（ネタバレ注意）。
+武器・防具の工房レシピ19件、消耗品レシピ6種、鬼神の刻印、素材39種を現在の実装から確認。図鑑外の装備・素材名が含まれます（ネタバレ注意）。
 
 ## 偏りと変更
 - **ゴーレムの核：計5→1個。** 影晶の大剣で2→1、影晶の重鎧からは外し、同じ洞窟の大百足の鎧片を1個使う。

@@ -1,0 +1,54 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+process.chdir(path.resolve(__dirname,'..'));
+const db=new Map(),root={innerHTML:'',listeners:{},querySelector(){return null},addEventListener(k,f){const prior=this.listeners[k];this.listeners[k]=e=>{prior?.(e);f(e)}}};
+const context=vm.createContext({assert,console,root,localStorage:{getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v),removeItem:k=>db.delete(k)},document:{getElementById:()=>root}});
+for(const file of ['dungeon-data.js','loot-data.js','slot-keys.js','rta.js','story.js','catalog-lore.js','save-slots-v56.js','battle-result-ui.js','game.js'])vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
+vm.runInContext(String.raw`
+const click=(dataset={},...attrs)=>root.listeners.click({target:{closest:()=>({dataset,hasAttribute:key=>attrs.includes(key)})}});
+openSlotAtTitle(0);
+progress=normalProgress({xp:95,best:{0:3,1:3},cards:{0:1},dungeonClears:{forest:1,cave:1},weapon:0,armor:17,loot:{b0:true,a17:true}});
+const [boar,bear]=frostPass.bosses;
+assert.deepEqual(frostPass.bosses,[25,26]);
+assert.equal(allMonsters[32],foes[ODD_DUEL]);assert.equal(allMonsters[37],trail[boar]);assert.equal(allMonsters[38],trail[bear]);
+assert.equal(frostBossChoice(frostPass,0,()=>.99),boar);
+assert.equal(frostBossChoice(frostPass,1,()=>.499999),boar);
+assert.equal(frostBossChoice(frostPass,1,()=>.5),bear);
+const chooseFinal=()=>{
+ run.round=6;run.options=trailOptionsFor(run,()=>.99);pickTrail();
+};
+const random=Math.random;Math.random=()=>.9;
+try{
+ assert.ok(startTrail('frost'));assert.equal(run.frostBossId,boar);
+ chooseFinal();assert.deepEqual(run.options,[boar]);assert.match(root.innerHTML,/雪崩の大猪/);
+ const previous=encodeCheckpoint();delete previous.run.frostBossId;
+ const restored=decodeCheckpoint(previous);assert.ok(restored);assert.deepEqual(trailOptionsFor(restored.run,()=>.99),[boar]);
+ previous.run.round=2;previous.run.options=frostPass.normal.slice(0,2);
+ const beforeFinal=decodeCheckpoint(previous);assert.ok(beforeFinal);beforeFinal.run.round=6;assert.deepEqual(trailOptionsFor(beforeFinal.run,()=>.99),[boar]);
+ assert.ok(!decodeCheckpoint({...previous,run:{...previous.run,frostBossId:1}}));
+ click({trail:String(boar)});g.foe=1;g.nextMove='jab';click({act:'attack'});assert.equal(g.end,'win');
+ assert.equal(g.gearReward,'雪踏みの外套');assert.equal(dungeonClearCount('frost'),1);
+ assert.ok(!dungeonOpen(dungeonById.underworld));assert.equal(campaignNext().key,'sigul');
+ assert.ok(startTrail('frost'));assert.equal(run.frostBossId,bear);
+ const pinned=decodeCheckpoint(encodeCheckpoint());pinned.run.round=6;assert.deepEqual(trailOptionsFor(pinned.run,()=>0),[bear]);
+ showCatalog('enemy');assert.doesNotMatch(root.innerHTML,/氷殻の山熊/);
+ startTrail('frost');chooseFinal();assert.deepEqual(run.options,[bear]);assert.match(root.innerHTML,/氷殻の山熊/);
+ click({trail:String(bear)});
+ assert.match(root.innerHTML,/氷殻を構える.*次は「氷床砕き」/);
+ assert.equal(g.nextMove,'bearBrace');
+ assert.equal(foeDamage(combatFoe(g),'bearSlam'),17);
+ const testStrike=step(g,'attack',()=>.5);assert.equal(testStrike.turnDamage.dealt,1);
+ click({act:'charge'});assert.equal(g.nextMove,'bearSlam');assert.match(root.innerHTML,/氷床砕き.*16〜18/);
+ const paused=decodeCheckpoint(encodeCheckpoint());assert.equal(paused.g.nextMove,'bearSlam');assert.equal(paused.run.frostBossId,bear);
+ const hurt=step(g,'attack',()=>.5).turnDamage.received;
+ click({act:'guard'});assert.ok(g.turnDamage.received<hurt);assert.equal(g.nextMove,'bearRecover');
+ assert.match(root.innerHTML,/前脚を引き抜く.*通常攻撃を軽減しない/);
+ const hp=g.hp;click({act:'attack'});assert.ok(g.turnDamage.dealt>1);assert.equal(g.hp,hp);
+ g.foe=1;g.nextMove='bearRecover';click({act:'attack'});
+ assert.equal(g.end,'win');assert.equal(g.gearReward,undefined);assert.equal(dungeonClearCount('frost'),2);
+ assert.ok(g.drops.every(x=>x.kind!=='slotKey'));assert.match(catalogEntries('enemy').find(e=>e.monsterId===38).lore,/鍋/);
+ progress.dungeonClears.underworld=1;assert.ok(bossHuntPool('frost').includes(38));
+ assert.equal(supplyMaterialQuantity('talisman',38),2);progress.materials[38]=2;assert.ok(craftSupply('talisman',38));
+ assert.equal(progress.materials[38],0);progress.bossTickets=1;assert.ok(beginBossHunt('frost',()=>.99));assert.equal(foeOf(g),trail[bear]);assert.equal(progress.bossTickets,0);
+}finally{Math.random=random;}
+console.log('PASS frost bear: fixed story boar, 50/50 later, checkpoint pin, stagger window, unchanged old IDs and keys, first-clear rewards, hide recipe and boss expedition');
+`,context,{filename:'frost-bear-check'});
