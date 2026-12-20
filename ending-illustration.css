@@ -39,7 +39,9 @@
 .story-gate .ending-illustration .ending-illustration-portrait-1 { height: 97%; width: 37%; right: 3%; }
 .story-gate .ending-illustration .ending-illustration-portrait-2 { height: 85%; width: 33%; right: auto; left: 2%; object-position: left bottom; opacity: .96; }
 .ending-illustration[data-ending-path=""] .ending-illustration-portrait-1 { height: 86%; }
-.story-aftermath .story-end-stamp { color: #ddc084; margin-top: 1.75rem; }
+.story-dawn .story-end-stamp { color: #ddc084; margin: 2rem 0 1.5rem; font-family: inherit; font-size: 1.2rem; letter-spacing: 0; }
+.story-aftermath .story-leaf { background: linear-gradient(180deg, #201e29 0, #211e25 100%); }
+.story-aftermath .story-gate-illustrated { border-bottom-color: #464052; }
 
 /* Face the returning family member, not the edge of the frame. */
 .ending-illustration[data-ending-scene="arrival"] .ending-illustration-portrait[data-ending-speaker="malena"],
