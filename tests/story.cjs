@@ -51,7 +51,7 @@ vm.runInContext(`
  assert.match(campaignNext().desc,/姉を迎えに/);
  assert.doesNotMatch(campaignNext().desc,/試合|手合わせ|火紋/);
  assert.match(root.innerHTML,/ユアン・ベルン.*姉を迎えに行きたい.*止まれ.*あの日、向こうで仕事.*まず腕を見せて.*門前広場の入口/);
- assert.match(root.innerHTML,/私はロデン・グレイヴ。ここの番兵だ。.*番兵の長/);assert.doesNotMatch(root.innerHTML,/ヴァルド|gate-intro-person/);
+ assert.match(root.innerHTML,/私はロデン・グレイヴ。ここの番兵だ。.*番兵の長.*あの晩のことを知る番兵がいる。そいつがいる詰所の場所なら教えよう/);assert.doesNotMatch(root.innerHTML,/ヴァルド|gate-intro-person/);
  assert.equal(story.recruitPlaces.盾守,'街の番兵詰所');assert.match(story.rumors[1][0],/街の詰所.*ロデン/);assert.doesNotMatch(story.rumors[1][0],/門前広場/);
  assert.match(story.recruits.盾守,/セラでいいよ/);assert.equal(heroNames[1][1],'セラ・ハルト');
  assert.match(story.firstClear.forest[1],/イネス・フェルン/);
