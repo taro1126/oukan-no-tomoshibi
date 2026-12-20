@@ -1329,12 +1329,11 @@ function specialCatalogEntries(){
  }
  return rows.filter(x=>x.known);
 }
-const storyPropArt={pass:'pass',cover:'cover'};
+const storyPropArt={pass:'pass',cover:'cover',lantern:'lantern',claw:'claw'};
 function specialCatalogArt(entry,extra){
  if(Object.hasOwn(storyPropArt,entry.icon))return '<img class="special-catalog-art story-prop-art '+extra+'" src="assets/items/story-'+storyPropArt[entry.icon]+'.webp" alt="" decoding="async">';
  if(entry.keyId!==undefined)return '<span class="special-catalog-art '+extra+'">'+slotKeyIcon(entry.keyId)+'</span>';
- const shape={lantern:'<path d="M19 12v-2a5 5 0 0 1 10 0v2M13 20l6-7h10l6 7-4 19H17z" fill="#b8874e"/><path d="M18 22h12l-2 13h-8z" fill="#633c42"/><path d="M24 33c-6-3 1-7 0-12 6 5 4 9 0 12z" fill="#ffd88a"/><path d="M14 40h20v3H14z" fill="#b8874e"/>',claw:'<path d="m11 39 4-19 15-13 12-2-7 8-9 22-10 9z" fill="#9c83a6"/><path d="m19 39 9-16-1-5 8-9m-18 25 6-10" fill="none"/>'}[entry.icon]||'';
- return '<svg class="special-catalog-art '+extra+'" viewBox="0 0 48 48" fill="none" stroke="#f7d7a2" stroke-width="1.25" stroke-linejoin="round" aria-hidden="true">'+shape+'</svg>';
+ return '';
 }
 
 const rumorForms={memo:'走り書き',letter:'手紙',ledger:'帳面',tag:'荷札',diary:'日記'};

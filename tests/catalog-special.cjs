@@ -29,6 +29,7 @@ vm.runInContext(`
  assert.doesNotMatch(boxMock.innerHTML,/ラウル/);
  progress.story.trueStage='search';showCatalog('special');
  assert.match(rootMock.innerHTML,/マレナのランタン/);
+ assert.ok(rootMock.innerHTML.includes('assets/items/story-lantern.webp'));
  assert.doesNotMatch(rootMock.innerHTML,/爪の欠片/);
  progress.story.trueStage='raul';assert.equal(specialCatalogEntries().some(x=>x.id===2),false);
  progress.story.trueStage='monster';
@@ -37,6 +38,10 @@ vm.runInContext(`
  assert.match(boxMock.innerHTML,/札の持ち主は.*ラウル/);
  assert.equal(catalogNewCounts().special,2);
  assert.equal(specialCatalogEntries().find(x=>x.id===2).name,'爪の欠片');
+ assert.ok(rootMock.innerHTML.includes('assets/items/story-claw.webp'));
+ showCatalogDetail(2);assert.ok(boxMock.innerHTML.includes('assets/items/story-claw.webp'));
+ assert.ok(trueClueArt('monster').includes('assets/items/story-claw.webp'));
+ showCatalogDetail(1);assert.ok(boxMock.innerHTML.includes('assets/items/story-lantern.webp'));
  progress.slotKeys.held[7]=true;
  showCatalog('special');
  assert.match(rootMock.innerHTML,/物語の品.*カード枠の鍵.*晶石の鍵・鉱脈/);
