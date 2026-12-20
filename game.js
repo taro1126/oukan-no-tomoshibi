@@ -288,7 +288,7 @@ function step(g,a,rand=Math.random){
   if(g.e===9&&n.foe>0&&g.foe*2>combatFoe(g).hp&&n.foe*2<=combatFoe(g).hp)msg+=' 巨樹が根を張り、動きが変わった。';
  }
  n.lastGuardedHeavy=a==='guard'&&m==='heavy'&&d>0;n.attackStreak=a==='attack'&&m!=='wall';n.turn++;n.chargeStreak=a==='charge'?(g.chargeStreak||0)+1:0;n.end=n.foe===0?'win':n.hp===0?'loss':null;n.nextMove=n.end?null:planIntent(n,rand);n.lastAction=a;
- if(n.end==='win'&&g.run&&!g.endless){n.cardWinHeal=healHp(perks.winHeal||0);if(n.cardWinHeal)msg+=' 虚ろ灯でHP＋'+n.cardWinHeal+'。';}
+ if(n.end==='win'&&(g.run||g.endless)){n.cardWinHeal=healHp(perks.winHeal||0);if(n.cardWinHeal)msg+=' 虚ろ灯でHP＋'+n.cardWinHeal+'。';}
  n.logs.unshift(msg);return n;
 }
 function medal(g){return g.end==='win'?1+(g.turn<=7?1:0)+(g.hp>=Math.ceil(g.max*.4)?1:0):0}
@@ -2142,7 +2142,7 @@ const specialCardText={
  spellDiscount:n=>'必殺の消費気力−'+n+'（最低1）',
  spellDef:n=>'必殺を使った手の被ダメージ−'+n,
  firstHeavy:n=>'各戦闘で最初に受ける大振りのダメージ−'+n,
- winHeal:n=>'通常の連戦で勝つたびHP＋'+n+'（無限連戦を除く）',
+ winHeal:n=>'連戦・無限連戦で勝利時HP＋'+n+'（無限連戦では侵食で減少）',
  firstCharge:n=>'各戦闘で最初の「ため」の気力＋'+n,
  heavyGuardHeal:n=>'大振りをまもるとHP＋'+n
 };
