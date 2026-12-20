@@ -15,7 +15,7 @@ check(()=>{assert.equal(collectMonsterDrops(foes[0],()=>.99).length,0);assert.eq
 check(()=>{const drops=collectMonsterDrops(foes[0],()=>0);assert.equal(drops.length,1);assert.equal(drops[0].kind,'material');assert.ok(!cardOwned(0));progress.dungeonClears.forest=1;assert.ok(claimForestCard());progress.dungeonClears.forest=0;assert.ok(cardOwned(0));assert.ok(eligibleArmor(11));assert.ok(dropDetails(foes[0]).includes('3.5%'));assert.ok(dropDetails(foes[0]).includes('入手済み'));assert.equal(cardSlots(),0)});
 check(()=>{assert.equal(openSlot(),false);progress.gold=149;assert.equal(openSlot(),false);assert.deepEqual(slotRequirements(slotUnlocks[0]),[['所持金（G）',149,150]]);assert.equal((slotsForge().match(/slot-forge-art/g)||[]).length,4);progress.gold=150;assert.equal(openSlot(),true);assert.equal(progress.gold,0);assert.equal(cardSlots(),1);assert.equal(progress.materials[0],2);progress.gold=1100;assert.ok(cardOwned(0));assert.ok(setCard(0,0));assert.equal(setCard(1,0),false)});
 check(()=>{assert.equal(forge('b5'),false);progress.materials[3]=2;assert.equal(forge('b5'),true);assert.equal(progress.materials[3],0);assert.ok(eligibleBlade(5));assert.equal(forge('b5'),false);assert.ok(cardsHome().includes('カード'))});
-check(()=>{const lo=step({...fresh(0,0,0,1,false,0,[]),nextMove:'jab'},'attack',()=>.5);const hi=step({...fresh(0,5,0,1,false,0,[1]),nextMove:'jab'},'attack',()=>.5);assert.equal(lo.foe-hi.foe,3);const wall=step({...fresh(0,0,0,1,false,0,[15]),nextMove:'wall'},'guard',()=>.5);assert.equal(wall.mp,4)});
+check(()=>{const lo=step({...fresh(0,0,0,1,false,0,[]),nextMove:'jab'},'attack',()=>.5);const hi=step({...fresh(0,5,0,1,false,0,[1]),nextMove:'jab'},'attack',()=>.5);assert.equal(lo.foe-hi.foe,3);const wall=step({...fresh(0,0,0,1,false,0,[15]),nextMove:'wall'},'guard',()=>.5);assert.equal(wall.mp,5)});
 check(()=>{
  progress.cards[1]=1;progress.cards[2]=1;progress.materials[17]=5;progress.materials[10]=5;
  progress.dungeonClears.cave=1;progress.clears=30;
@@ -65,7 +65,7 @@ check(()=>{
   let last;
   for(let r=0;r<def.rounds;r++){
    assert.equal(run.round,r);assert.equal(run.options.length,r===def.rounds-1?1:2);
-   beginTrail(run.options[0]);if(last){assert.equal(g.hp,last.hp);assert.equal(g.mp,last.mp)}
+   beginTrail(run.options[0]);if(last){assert.equal(g.hp,last.hp);assert.equal(g.mp,g.c===0?Math.min(MP_MAX,last.mp+1):last.mp)}
    if(r===0){g.hp-=3;g.mp=4}
    const before=progress.clears;finish();last={hp:g.hp,mp:g.mp};
    if(r<def.rounds-1){assert.equal(progress.clears,before);click({},'data-next')}
@@ -89,8 +89,8 @@ check(()=>{assert.equal(importedProgress('invalid'),null);assert.equal(importedP
 
 check(()=>{startNew();home();const html=rootMock.innerHTML;assert.ok(!html.includes('<select'));assert.ok(html.includes('data-loadout-open'));assert.ok(!html.includes('data-equip-open'));assert.ok(html.includes('assets/characters/traveler.webp'));assert.ok(!html.includes('loadout-hand'));const pane=loadoutContent();for(const kind of ['hero','weapon','armor']){assert.deepEqual(equipmentChoices(kind),[kind==='weapon'?STARTER_BLADE:0]);assert.ok(pane.includes('data-equip-open="'+kind+'"'));}assert.ok(!pane.includes('card-slots'));assert.equal(slotsForge(),'');assert.equal(cardsHome(),'');progress.cards[3]=1;assert.ok(cardsHome().includes('カード装備'));assert.equal((cardsHome().match(/class="altar-tile is-locked"/g)||[]).length,4);assert.ok(slotsForge().includes('第1枠'));progress.openedCardSlots=2;progress.cardEquip=[3,-1];assert.ok(loadoutDoor().includes('loadout-hand-card'));assert.ok(cardsHome().includes('altar-tile is-filled'));assert.ok(cardsHome().includes('altar-tile is-empty'));assert.ok(cardsHome().includes('altar-tile is-locked'));progress.xp=12;progress.best[0]=1;assert.deepEqual(equipmentChoices('hero'),[0,1]);assert.ok(!equipmentChoices('hero').includes(2));});
 check(()=>{assert.equal(level(124),12);assert.equal(level(148),13);assert.equal(level(levels.at(-1)),60);assert.equal(attackGrowth(12),6);assert.equal(attackGrowth(40),13);assert.equal(MP_MAX,12);const start=fresh(0);const charged=step({...start,mp:11,nextMove:'wall'},'charge',()=>.5);assert.equal(charged.mp,12);assert.equal(spellCost(fresh(0,15)),8);assert.ok(trail[0].hp===13&&foeDamage(trail[0],'heavy')===8);assert.equal(foeDamage(trail[12],'heavy'),11);assert.equal(foeDamage(trail[18],'heavy'),12);});
-check(()=>{const S=(b,a,action,opts={})=>step({...fresh(0,b,a),foe:50,nextMove:'jab',...opts},action,()=>.5);
- assert.equal(S(6,0,'attack').mp,4);assert.equal(S(6,0,'attack',{firstAttackProc:true}).mp,3);assert.equal(S(6,0,'attack',{nextMove:'wall'}).mp,2);assert.equal(S(7,0,'guard').foe,47);assert.equal(S(8,0,'attack',{nextMove:'wall'}).foe,45);assert.equal(S(9,0,'guard').mp,4);assert.equal(S(9,0,'guard',{nextMove:'wall'}).mp,2);
+check(()=>{const S=(b,a,action,opts={})=>step({...fresh(0,b,a),mp:2,foe:50,nextMove:'jab',...opts},action,()=>.5);
+ assert.equal(S(6,0,'attack').mp,3);assert.equal(S(6,0,'attack',{firstAttackProc:true}).mp,3);assert.equal(S(6,0,'attack',{nextMove:'wall'}).mp,2);assert.equal(S(7,0,'guard').foe,47);assert.equal(S(8,0,'attack',{nextMove:'wall'}).foe,45);assert.equal(S(9,0,'guard').mp,4);assert.equal(S(9,0,'guard',{nextMove:'wall'}).mp,2);
  assert.equal(S(3,0,'spell',{mp:9}).foe,30);assert.equal(S(3,0,'spell',{mp:8}).foe,35);
  assert.equal(S(14,0,'spell',{mp:4,nextMove:'wall'}).foe,36);assert.equal(S(15,0,'spell',{mp:8,nextMove:'wall'}).foe,27);
  assert.equal(S(10,0,'spell',{mp:5,hp:9,nextMove:'wall',foe:3}).hp,10);
@@ -200,7 +200,7 @@ check(()=>{
  assert.ok(catalogArt(catalogEntries('hero')[4],'x').includes('lantern-knight.webp'));
  const knight={...fresh(0,0,0,1,false,4),nextMove:'jab',foe:50,mp:6,hp:12};
  const powered=step({...knight,edrenEdge:2},'attack',()=>.5),plain=step({...knight,mp:5},'attack',()=>.5);
- assert.equal(knight.max,27);assert.equal(powered.turnDamage.dealt-plain.turnDamage.dealt,2);assert.equal(powered.turnDamage.received,2);
+ assert.equal(knight.max,25);assert.equal(powered.turnDamage.dealt-plain.turnDamage.dealt,2);assert.equal(powered.turnDamage.received,2);
  assert.equal(step({...knight,hp:14},'attack',()=>.5).turnDamage.received,3);
  assert.equal(step({...knight,nextMove:'wall'},'attack',()=>.5).turnDamage.dealt,1);
 });
@@ -423,7 +423,7 @@ check(()=>{
  const earlier={...g,end:'win',mp:4,hp:12};
  assert.equal(rollInvasion(earlier,()=>.06),null);assert.equal(rollInvasion(earlier,()=>0),7);
  assert.equal(rollInvasion({...earlier,wild:false},()=>0),null);
- g={...earlier,intruder:7};assert.ok(acceptInvasion());assert.equal(g.expedition,'invasion');assert.equal(g.hp,12);assert.equal(g.mp,4);assert.equal(foeOf(g).name,'金色の影');
+ g={...earlier,intruder:7};assert.ok(acceptInvasion());assert.equal(g.expedition,'invasion');assert.equal(g.hp,12);assert.equal(g.mp,5);assert.equal(foeOf(g).name,'金色の影');
  assert.equal(rollInvasion({...g,end:'win'},()=>0),null);assert.equal(acceptInvasion(),false);
 });
 check(()=>{

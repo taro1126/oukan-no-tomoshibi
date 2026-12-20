@@ -37,7 +37,7 @@ for(let turn=0;turn<7;turn++){
  assert.equal(decodeCheckpoint(encodeCheckpoint()).g.depthZone,'frost');
  assert.match(rootMock.innerHTML,/theme-frost/);
  assert.match(rootMock.innerHTML,/trail-faceoff/);
- if(carry){assert.equal(g.hp,carry.hp);assert.equal(g.mp,carry.mp);}
+ if(carry){assert.equal(g.hp,carry.hp);assert.equal(g.mp,Math.min(MP_MAX,carry.mp+1));}
  else {g.hp-=2;g.mp=5;}
  if(finish){
   progress.slotKeys.misses[first]=4;
@@ -66,7 +66,7 @@ assert.ok(forge('b23'));assert.equal(progress.materials[37],0);
 assert.ok(eligibleBlade(23));
 const bat=allMonsters.findIndex(f=>f.name==='晶翼コウモリ'),owl=allMonsters.findIndex(f=>f.name==='吹雪梟');
 const base=fresh(0,STARTER_BLADE,0,10,false,1),owlState=fresh(0,STARTER_BLADE,0,10,false,1,[owl]),batState=fresh(0,STARTER_BLADE,0,10,false,1,[bat]);
-assert.equal(owlState.mp,base.mp);assert.equal(batState.mp,base.mp+1);
+assert.equal(owlState.mp,base.mp);assert.equal(batState.mp,0);assert.equal(fresh(0,STARTER_BLADE,0,10,false,0,[bat]).mp,fresh(0,STARTER_BLADE,0,10,false,0).mp+1);
 assert.match(cardRows[owl][3],/大振り.*気力＋1/);
 for(const nextMove of ['jab','wall','heavy']){
  const state={...owlState,nextMove,mp:3},control={...base,nextMove,mp:3};

@@ -47,17 +47,28 @@ const hpGrowth=lv=>2*(Math.min(20,lv)-1)+Math.max(0,lv-20);
 const rageBoost=(f,turn)=>f.pressure&&turn>=f.pressure?2+2*Math.floor((turn-f.pressure)/3):0;
 const foeDamage=(f,m,turn=0)=>f===globalThis.oukanTrueBattle?.foe&&Object.hasOwn(globalThis.oukanTrueBattle.moves,m)?globalThis.oukanTrueBattle.moves[m].damage:Object.hasOwn(forestMoves,m)?forestMoves[m].damage:Object.hasOwn(frostBearMoves,m)?frostBearMoves[m].damage:m==='wall'?0:moves[m].damage+(m==='jab'?(f.jabBonus||0):(f.heavyBonus||0))+rageBoost(f,turn);
 const heroes=[
- {name:'ユアン',hint:'最初から',desc:'各戦闘で最初に通した通常攻撃で気力＋1。盾に弾かれた攻撃は数えない。'},
- {name:'盾守',hint:'決闘で1勝',desc:'最大HP＋4。「まもり」で気力＋1。'},
- {name:'灯り番',desc:'最大HP−4。開始気力＋1、必殺ダメージ＋3。必殺は敵の盾構えで半減されない。連戦の開始気力は最初のみ。'},
- {name:'剣鬼',desc:'最大HP−8。「ため」で気力がさらに＋1、ため中の被ダメージはさらに＋3。気力満タンからの必殺「渾身」はダメージ＋12。'},
- {name:'冥灯の騎士',desc:'最大HP＋4。通常攻撃を通すたび、同じ戦闘中の次の通常攻撃が＋2（最大＋4）。まもっても維持。HP半分以下なら被ダメージ−1。'}
+ {name:'ユアン',hint:'最初から',desc:'戦闘開始時に気力＋1。連戦の2戦目以降は、持ち越した気力に＋1。'},
+ {name:'盾守',hint:'決闘で1勝',desc:'最大HP＋12％。「まもり」で気力がさらに＋1。開始気力は装備に関わらず0。連戦の2戦目以降はそのまま持ち越す。'},
+ {name:'灯り番',desc:'最大HP−4％。開始気力＋1、必殺ダメージ＋20％（最低＋3）。必殺は敵の盾構えで半減されない。連戦の開始気力は最初のみ。'},
+ {name:'剣鬼',desc:'最大HP−15％。「ため」で気力がさらに＋1、ため中は受ける攻撃の20％分だけ追加で被弾（最低＋3）。気力満タンからの必殺「渾身」はダメージ＋50％（最低＋12）。'},
+ {name:'冥灯の騎士',desc:'最大HP＋8％。通常攻撃を通すたび、同じ戦闘中の通常攻撃＋12％（最大2段階、1段階につき最低＋2）。まもっても維持。HP半分以下なら被ダメージ−20％（侵食を除く）。'}
 ];
 const role=g=>heroes[g.c]||heroes[0];
+const HERO_HP_RATES=[0,.12,-.04,-.15,.08];
 const GARETH_FULL_POWER=12,EDREN_EDGE_STEP=2,EDREN_EDGE_MAX=4;
 const edrenEdge=g=>g.c===4&&[EDREN_EDGE_STEP,EDREN_EDGE_MAX].includes(g.edrenEdge)?g.edrenEdge:0;
 const garethFull=g=>g.c===3&&g.mp===MP_MAX;
-const chargeRisk=g=>Math.max(0,armors[g.a].charge+(g.c===3?3:0)-(g.perks?.risk||0)-(blades[g.b]?.chargeCover||0));
+const edrenEdgeUnit=g=>Math.max(2,Math.round((weaponAttack(effectiveWeapon(g.b))+attackGrowth(g.lv))*.12));
+const edrenDamage=g=>edrenEdge(g)/EDREN_EDGE_STEP*edrenEdgeUnit(g);
+function heroSpellBonus(g){
+ const base=effectiveWeapon(g.b).spell+attackGrowth(g.lv);
+ return g.c===2?Math.max(3,Math.round(base*.20)):garethFull(g)?Math.max(GARETH_FULL_POWER,Math.round(base*.50)):0;
+}
+const openingKi=(armor,c,perks)=>c===1?0:Math.min(MP_MAX,armor.mp+((c===0||c===2)?1:0)+(perks.start||0));
+const carryKi=(mp,c)=>Math.min(MP_MAX,mp+(c===0?1:0));
+const chargeRisk=g=>Math.max(0,armors[g.a].charge-(g.perks?.risk||0)-(blades[g.b]?.chargeCover||0));
+const chargeExtra=(g,d)=>chargeRisk(g)+(g.c===3?Math.max(3,Math.round(d*.20)):0);
+const chargeRiskText=g=>'＋'+chargeRisk(g)+(g.c===3?' ＋ 攻撃の20％（最低3）':'');
 function level(xp){return levels.filter(n=>n<=xp).length}
 const ROAM_RARE_CHANCE=.15,ROAM_RARE_LIMIT=7,TRAIL_RARE_LIMIT=5;
 function encounter(lv,rand=Math.random,force=false,perks={}){
@@ -75,8 +86,8 @@ function foeOf(g){return g.trueBoss&&globalThis.oukanTrueBattle?globalThis.oukan
 const combatFoe=g=>g.run&&(g.forestRules||g.depthZone)?trailCombatFoe(g.e,g.forestRules,g.depthZone):foeOf(g);
 function rollDamage(base,rand){return base>0?Math.max(1,base+Math.floor(rand()*3)-1):0}
 function fresh(e,b=0,a=0,lv=1,isWild=false,c=0,cards=[]){
- const armor=armors[a], foe=(isWild?wild:foes)[e];const perks=cardBoost(cards),max=23+hpGrowth(lv)+armor.max+([0,4,-4,-8,4][c]||0)+(perks.hp||0);
- return {e,b,a,lv,c,wild:isWild,turn:0,hp:max,max,foe:foe.hp,mp:Math.min(MP_MAX,armor.mp+(c===2?1:0)+(perks.start||0)),perks,cards,logs:[],end:null};
+ const armor=armors[a], foe=(isWild?wild:foes)[e];const perks=cardBoost(cards),baseHp=23+hpGrowth(lv)+armor.max,max=baseHp+Math.round(baseHp*(HERO_HP_RATES[c]||0))+(perks.hp||0);
+ return {e,b,a,lv,c,wild:isWild,turn:0,hp:max,max,foe:foe.hp,mp:openingKi(armor,c,perks),perks,cards,logs:[],end:null};
 }
 function reacting(g){return foeOf(g).reactive===true&&g.chargeStreak>=2}
 function planIntent(g,rand=Math.random){
@@ -130,7 +141,7 @@ function step(g,a,rand=Math.random){
  };
  if(a==='attack'){
   const openHit=m!=='wall'||blade.attackPierce;
-  const swordEdge=openHit?edrenEdge(g):0;
+  const oldEdge=openHit?edrenEdge(g):0,swordEdge=openHit?edrenDamage(g):0;
   const chain=m!=='wall'&&g.attackStreak?(blade.attackChain||0):0;
   const finish=m!=='wall'&&g.foe*3<=foeOf(g).hp?(blade.finisher||0):0;
   const charged=m!=='wall'&&g.chargeStreak?(blade.afterCharge||0):0;
@@ -141,9 +152,8 @@ function step(g,a,rand=Math.random){
   msg='こうげき：'+hit+'ダメージ。'+(swordEdge?' 剣勢でダメージ＋'+swordEdge+'。':'')+(chain?' 連撃！':'')+(finish?' 追い打ち！':'')+(charged?' ため斬り！':'')+(echo?' 残響斬り！':'')+(counterGap?' 踏み返し！':'');
   if(hit>0){
    if(openHit){
-    if(g.c===0&&!g.firstAttackProc){const gained=addKi(1);if(gained)msg+=' 初撃で気力＋'+gained+'。';}
     n.firstAttackProc=true;
-    if(g.c===4){n.edrenEdge=Math.min(EDREN_EDGE_MAX,swordEdge+EDREN_EDGE_STEP);if(n.edrenEdge>swordEdge&&hit<g.foe)msg+=' 剣勢が上がった（次の通常攻撃＋'+n.edrenEdge+'）。';}
+    if(g.c===4){n.edrenEdge=Math.min(EDREN_EDGE_MAX,oldEdge+EDREN_EDGE_STEP);if(n.edrenEdge>oldEdge&&hit<g.foe)msg+=' 剣勢が上がった（次の通常攻撃＋'+edrenDamage(n)+'）。';}
    }
    if(firstAttack)msg+=' 岩尾のサソリでダメージ＋'+firstAttack+'。';
    if(m==='wall'){
@@ -157,9 +167,9 @@ function step(g,a,rand=Math.random){
   if(blade.attackKi&&m!=='wall'){const gained=addKi(blade.attackKi);if(gained){markProc('chargeHit');msg+=' 気力＋'+gained+'。'}}
  }
  if(a==='charge'){
-  const baseKi=chargeGain(g),gained=addKi(chargeGain(g,m==='wall'));n.firstChargeProc=true;hurt=d?d+chargeRisk(g):0;
+  const baseKi=chargeGain(g),gained=addKi(chargeGain(g,m==='wall'));n.firstChargeProc=true;hurt=d?d+chargeExtra(g,d):0;
   const heal=m==='wall'?healHp(armor.chargeWallHeal||0):0;
-  msg='ため：気力＋'+gained+(gained>baseKi?'（'+perkCardLabel(g,'wallCharge','霞の獣')+' ＋'+(gained-baseKi)+'）':'')+'。'+(d&&!covered?' 無防備で被ダメージ＋'+chargeRisk(g)+'。':'')+(heal?' HP＋'+heal+'。':'');
+  msg='ため：気力＋'+gained+(gained>baseKi?'（'+perkCardLabel(g,'wallCharge','霞の獣')+' ＋'+(gained-baseKi)+'）':'')+'。'+(d&&!covered?' 無防備で被ダメージ＋'+chargeExtra(g,d)+'。':'')+(heal?' HP＋'+heal+'。':'');
  }
  if(a==='guard'){
   hurt=Math.ceil(d/armor.block)-(perks.guard||0);msg='まもり：被ダメージを抑えた。';
@@ -173,7 +183,7 @@ function step(g,a,rand=Math.random){
  }
  if(a==='spell'){
   n.mp-=spellCost(g);
-  const boost=g.c===2?3:garethFull(g)?GARETH_FULL_POWER:0, surge=blade.surge&&g.mp>=blade.surge.at?blade.surge.bonus:0;
+  const boost=heroSpellBonus(g), surge=blade.surge&&g.mp>=blade.surge.at?blade.surge.bonus:0;
   hit=rollDamage(blade.spell+atk+boost+surge+(perks.spell||0),rand);
   const slippedShield=m==='wall'&&g.c===2&&!blade.pierce;
   if(m==='wall'&&!blade.pierce&&!slippedShield)hit=Math.ceil(hit/2);
@@ -188,7 +198,8 @@ function step(g,a,rand=Math.random){
   msg='必殺・'+blade.name+'：'+hit+'ダメージ。'+(garethFull(g)?' 渾身の一撃！':'')+(surge?' 過充電！':'')+(pierced?' 盾を貫通！':slippedShield?' 盾の隙を突いた！':'')+(stopped?' 敵の攻撃を止めた。':'')+(heal?' HP＋'+heal+'。':'');
  }
  const lastStand=g.hp*2<=g.max?(armor.lastStand||0):0;
- hurt=Math.max((a==='charge'&&d&&chargeRisk(g)>0)?1:0,hurt-armor.flat-lastStand-(perks.def||0)-(g.c===4&&g.hp*2<=g.max?1:0));
+ hurt=Math.max((a==='charge'&&d&&chargeRisk(g)>0)?1:0,hurt-armor.flat-lastStand-(perks.def||0));
+ if(g.c===4&&g.hp*2<=g.max&&hurt>0){const relief=Math.min(hurt,Math.max(1,Math.round(hurt*.20)));hurt-=relief;msg+=' 踏ん張りで被ダメージ−'+relief+'。';}
  n.foe=Math.max(0,g.foe-hit);
  if(n.foe&&a==='spell'&&perks.spellDef&&hurt>0){const reduced=Math.min(hurt,perks.spellDef);hurt-=reduced;msg+=' 骸冠の竜で被ダメージ−'+reduced+'。';}
  if(n.foe&&m==='heavy'&&d&&!g.firstHeavyProc){n.firstHeavyProc=true;if(perks.firstHeavy&&hurt>0){const reduced=Math.min(hurt,perks.firstHeavy);hurt-=reduced;msg+=' '+perkCardLabel(g,'firstHeavy','蝕陽の闘王')+'で被ダメージ−'+reduced+'。';}}
@@ -629,7 +640,7 @@ function showLoadout(){
 function showLoadoutStatus(){
  const box=root.querySelector('#loadout-status');if(!box||box.open)return;
  const state=fresh(0,progress.weapon,progress.armor,level(progress.xp),false,progress.hero,loadoutCards());
- const metrics=[['最大HP',state.max],['開始気力',state.mp+' / '+MP_MAX],['ための気力','＋'+chargeGain(state)],['ため中の被弾','＋'+chargeRisk(state)]];
+ const metrics=[['最大HP',state.max],['開始気力',state.mp+' / '+MP_MAX],['ための気力','＋'+chargeGain(state)],['ため中の被弾',chargeRiskText(state)]];
  box.innerHTML='<div class="loadout-status-head"><div><p class="kicker">Lv. '+state.lv+' · '+heroDisplayName(state.c)+'</p><h3 id="loadout-status-title">装備とステータス</h3></div><form method="dialog"><button type="submit" aria-label="閉じる" autofocus>✕</button></form></div>'+
   '<dl class="loadout-metrics">'+metrics.map(([key,value])=>'<div><dt>'+key+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'+battleGear(state,true)+armorHelp(armors[state.a]);
  box.showModal();box.scrollTop=0;
@@ -915,7 +926,7 @@ function leaveChallengeDialog(source){
 }
 function leaveToHome(){const abandoned=encodeCheckpoint();home();if(abandoned)save();root.querySelector('[data-loadout-open]')?.focus()}
 function battleRisk(g){
- return '<p class="battle-risk">ため中の被弾 <strong>＋'+chargeRisk(g)+'</strong>'+(garethFull(g)?' ・ 渾身 <strong>＋'+GARETH_FULL_POWER+'</strong>':'')+'</p>';
+ return '<p class="battle-risk">ため中の被弾 <strong>'+chargeRiskText(g)+'</strong>'+(garethFull(g)?' ・ 渾身 <strong>＋'+heroSpellBonus(g)+'</strong>':'')+'</p>';
 }
 function battleLogPanel(g){
  const f=foeOf(g),recent=g.logs.slice(0,18);
@@ -953,7 +964,7 @@ function turnControls(g,base,hidden){
  const lo=Math.min(...guards),hi=Math.max(...guards),cost=spellCost(g);
  const locked=g.nextMove==='rootJab',move=g.nextMove;
  const chargeMin=cap(chargeGain(g,!hidden&&(move==='wall'||move==='roots'||move==='bearBrace'||!move&&base===0))),chargeMax=hidden?cap(chargeGain(g,true)):chargeMin;
- const detail={spell:(garethFull(g)?'渾身 ・ ':'')+'気力 −'+cost,attack:g.c===4?(edrenEdge(g)?'剣勢 ＋'+edrenEdge(g):'命中で剣勢＋'+EDREN_EDGE_STEP):g.c===0&&!g.firstAttackProc&&room?'初撃で気力＋1':'',guard:locked?'絡み根で使えない':'気力 ＋'+lo+(hi!==lo?'〜'+hi:''),charge:'気力 ＋'+chargeMin+(chargeMax!==chargeMin?'〜'+chargeMax:'')};
+ const detail={spell:(garethFull(g)?'渾身 ・ ':'')+'気力 −'+cost,attack:g.c===4?(edrenEdge(g)?'剣勢 ＋'+edrenDamage(g):'命中で剣勢＋'+edrenEdgeUnit(g)):'',guard:locked?'絡み根で使えない':'気力 ＋'+lo+(hi!==lo?'〜'+hi:''),charge:'気力 ＋'+chargeMin+(chargeMax!==chargeMin?'〜'+chargeMax:'')};
  return '<div class="turn-pad" data-turn-pad role="group" aria-label="4つの技：タップまたはフリック">'+flickCommands.map(([id,dir,arrow,label])=>{
   const disabled=id==='spell'&&g.mp<cost||id==='guard'&&locked, recommended=tutorialMove(g,base)?.[0]===id;
   return '<button type="button" class="turn-command turn-'+id+(recommended?' is-recommended':'')+'" data-act="'+id+'" data-turn-dir="'+dir+'" data-turn-label="'+label+'" '+(disabled?'disabled':'')+'><span class="turn-glyph">'+battleCommandIcon(id)+'</span><span class="turn-label">'+
@@ -1582,7 +1593,7 @@ function startSpecialRoam(i,mode,parent=null){
  const f=allMonsters[i],a=parent||{b:progress.weapon,a:progress.armor,c:progress.hero,lv:level(progress.xp),cards:loadoutCards()};
  run=null;g=fresh(0,a.b,a.a,a.lv,true,a.c,a.cards);
  Object.assign(g,{targeted:true,huntIndex:i,foe:f.hp,expedition:mode});
- if(parent)Object.assign(g,{hp:parent.hp,mp:parent.mp,max:parent.max});
+ if(parent)Object.assign(g,{hp:parent.hp,mp:carryKi(parent.mp,g.c),max:parent.max});
  const wildIndex=wild.indexOf(f);if(wildIndex>=0)progress.seen[wildIndex]=true;
  startIntent(g);save();fight('attack');return true;
 }
@@ -1851,7 +1862,7 @@ function pickTrail(notice='',persist=true){
 }
 function beginTrail(i){
  if(!run||g||!run.options.includes(i))return;
- const forestRules=run.def.id==='forest'&&Object.hasOwn(forestProfiles,i),depthZone=run.depthRules&&Object.hasOwn(depthProfiles,run.def.id)?run.def.id:null,f=trailCombatFoe(i,forestRules,depthZone);run.history.push(i);g={run:true,forestRules,depthZone,e:i,b:run.b,a:run.a,c:run.c,lv:run.lv,cards:run.cards,perks:run.perks,turn:0,hp:run.hp,max:run.max,mp:run.mp,foe:f.hp,logs:[],end:null};
+ const forestRules=run.def.id==='forest'&&Object.hasOwn(forestProfiles,i),depthZone=run.depthRules&&Object.hasOwn(depthProfiles,run.def.id)?run.def.id:null,f=trailCombatFoe(i,forestRules,depthZone);run.history.push(i);g={run:true,forestRules,depthZone,e:i,b:run.b,a:run.a,c:run.c,lv:run.lv,cards:run.cards,perks:run.perks,turn:0,hp:run.hp,max:run.max,mp:run.round>0?carryKi(run.mp,run.c):run.mp,foe:f.hp,logs:[],end:null};
  g.chargeStreak=0;g.talismanReady=!run.talismanUsed&&progress.supplies.talisman>0;startIntent(g);progress.trailSeen[i]=true;save();fight('attack')
 }
 function winTrail(){
@@ -1918,7 +1929,7 @@ function playEndless(player,state){
  const n=state.wins+1;
  const {base,foe}=endlessFoe(n,state.previous,state.previousBoss);
  state.previous=base;if(isBoss(base))state.previousBoss=base;state.foe=foe;
- g={...player,endless:state,e:-1,turn:0,foe:foe.hp,logs:[],end:null,turnDamage:null,chargeStreak:0,attackStreak:false,healRemainder:0,lastAction:null,lastGuardedHeavy:false,edrenEdge:0,firstAttackProc:false,firstChargeProc:false,firstHeavyProc:false,firstGuardProc:false};
+ g={...player,mp:state.wins>0?carryKi(player.mp,player.c):player.mp,endless:state,e:-1,turn:0,foe:foe.hp,logs:[],end:null,turnDamage:null,chargeStreak:0,attackStreak:false,healRemainder:0,lastAction:null,lastGuardedHeavy:false,edrenEdge:0,firstAttackProc:false,firstChargeProc:false,firstHeavyProc:false,firstGuardProc:false};
  startIntent(g);save();fight('attack');
 }
 function startEndless(){
@@ -2332,7 +2343,7 @@ function breakTileContent(i){
 }
 function breakList(){
  return '<p class="muted">対象の所持武器を各1回だけ強化。通常攻撃＋'+BREAK_ATTACK+'、必殺攻撃＋'+BREAK_SPELL+'。1本につき限界突破の印を1個使う。</p><p class="gold" data-break-stock>限界突破の印 '+progress.breakSeals+' 個</p><div class="forge-list">'+
- blades.map((_,i)=>eligibleBlade(i)?'<button class="forge-tile forge-break-tile'+(breakBonus(i)?' is-broken':'')+'" data-break-preview="'+i+'" aria-haspopup="dialog">'+breakTileContent(i)+'</button>':'').join('')+'</div>';
+ weaponCatalogIds().map(i=>eligibleBlade(i)?'<button class="forge-tile forge-break-tile'+(breakBonus(i)?' is-broken':'')+'" data-break-preview="'+i+'" aria-haspopup="dialog">'+breakTileContent(i)+'</button>':'').join('')+'</div>';
 }
 function showBreakDetail(i,notice=''){
  const dialog=root.querySelector('#forge-detail');
