@@ -57,7 +57,7 @@ const role=g=>heroes[g.c]||heroes[0];
 const GARETH_FULL_POWER=12,EDREN_EDGE_STEP=2,EDREN_EDGE_MAX=4;
 const edrenEdge=g=>g.c===4&&[EDREN_EDGE_STEP,EDREN_EDGE_MAX].includes(g.edrenEdge)?g.edrenEdge:0;
 const garethFull=g=>g.c===3&&g.mp===MP_MAX;
-const chargeRisk=g=>Math.max(0,armors[g.a].charge+(g.c===3?3:0)-(g.perks?.risk||0));
+const chargeRisk=g=>Math.max(0,armors[g.a].charge+(g.c===3?3:0)-(g.perks?.risk||0)-(blades[g.b]?.chargeCover||0));
 function level(xp){return levels.filter(n=>n<=xp).length}
 const ROAM_RARE_CHANCE=.15,ROAM_RARE_LIMIT=7,TRAIL_RARE_LIMIT=5;
 function encounter(lv,rand=Math.random,force=false,perks={}){
@@ -314,6 +314,7 @@ function gearStats(type,x){
   x.attackPierce&&'通常攻撃が盾を貫通',x.pierce&&'必殺が盾を貫通',x.interrupt&&'必殺で敵の攻撃を止める',x.heal&&'必殺でHP＋'+x.heal,
   x.drain&&'必殺で与ダメの半分を吸収',x.surge&&'気力'+x.surge.at+'以上で必殺＋'+x.surge.bonus,
   x.attackKi&&'通常攻撃が盾に当たらなければ気力＋'+x.attackKi,
+  x.chargeCover&&'ため中の追加被ダメージ−'+x.chargeCover,
   x.afterHeavyGuard&&'強い攻撃をまもった直後、盾を構えていない敵への通常攻撃＋'+x.afterHeavyGuard,
   x.afterCharge&&'ための直後の通常攻撃＋'+x.afterCharge,x.afterSpell&&'必殺の直後、盾を構えていない敵への通常攻撃＋'+x.afterSpell,
   x.attackChain&&'通常攻撃を連続で当てると＋'+x.attackChain,x.finisher&&'残りHPが1/3以下の敵に通常攻撃＋'+x.finisher,
@@ -1360,7 +1361,7 @@ const monsterSections=[
 ];
 const catalogSections={
  weapon:[['旅立ち・遠征',[STARTER_BLADE,0,5,6]],['森',[1,13]],
-  ['洞窟',[3,17,8,9,14,2,12]],['冥界',[4,10,15]],['街と街道',[11,7,16,18]],['道具屋',[19,20]],['霜の峠',[23]]],
+  ['洞窟',[3,17,8,9,14,2,12]],['冥界',[4,10,15]],['街と街道',[11,7,16,18]],['道具屋',[19,20]],['霜の峠',[23,24]]],
  armor:[['旅立ち',[0,1,11,3]],['森',[5,6,2,16,13]],
   ['洞窟',[7,8,12,17,14]],['冥界',[4,9,10,15]],['街と街道',[18]],['道具屋',[19,20]],['霜の峠',[22]]],
  enemy:monsterSections,card:monsterSections.map(([label,ids])=>[label==='遠征'?'遠征の探索（専用の敵）':label,ids])
@@ -2009,7 +2010,7 @@ for(let j=forgeRecipes.length-1;j>=0;j--){
 blades.push({name:'奇人の残響刀',attack:9,spell:21,cost:4,afterSpell:4,drop:true,completeBlade:true,tip:'必殺の直後に通常攻撃を重ねると残響が走る。'});
 armors.push({name:'奇人の面影衣',mp:2,flat:2,charge:2,block:4,max:6,wallGuardHeal:2,drop:true});
 for(const [id,recipe,price] of [
- ['b22',[[ODD_CATALOG_ID,10],[31,3],[16,2]],1200],
+ ['b22',[[ODD_CATALOG_ID,10],[31,3],[25,2]],1200],
  ['a21',[[ODD_CATALOG_ID,12],[31,3],[26,2]],1500]
 ]){
  itemFor(id).recipe=recipe;
@@ -2021,6 +2022,10 @@ const snowSpearRecipe=[[frostCatalogIds[4],1]];
 blades.push({name:'雪杭の槍',attack:5,spell:12,cost:3,afterHeavyGuard:4,drop:true,recipe:snowSpearRecipe,tip:'敵の強い攻撃をまもり、次の手に踏み返そう。'});
 armors.push({name:'雪踏みの外套',mp:2,flat:1,charge:2,block:4,max:6,guardHeavyHeal:2,drop:true});
 forgeRecipes.push({id:'b23',recipe:snowSpearRecipe,price:48});
+// Optional frost-pass sidegrade: trade the spear's follow-up for safer charging.
+const bearCleaverRecipe=[[frostCatalogIds[5],1],[frostCatalogIds[1],2]];
+blades.push({name:'氷殻の山鉈',attack:4,spell:12,cost:3,chargeCover:2,drop:true,recipe:bearCleaverRecipe,tip:'峰で身をかばい、ため中の追加ダメージを2減らす。'});
+forgeRecipes.push({id:'b24',recipe:bearCleaverRecipe,price:58,after:'frost'});
 const REDRAWN_ARMOR=new Set([0,1,2,3,4,5,6,7,8,9,10,11,13,14,15,18]);
 function breakthroughMark(){return '<span class="break-medal" role="img" aria-label="限界突破済み"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 22 12 12 22 2 12Z" fill="#472827" stroke="#ffdb8c" stroke-width="1.6"/><path d="m12 4 2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#ffe2a0"/><path d="m12 8 4 4-4 4-4-4z" fill="#ff9c6b"/></svg></span>'}
 function gearImagePath(type,i){
@@ -2134,7 +2139,7 @@ function dropResult(state=g){
  }).join('')+'</ul></section>';
 }
 function hasForgeMaterials(entry){return entry.recipe.every(([i,n])=>(progress.materials[i]||0)>=n)}
-const forgeRecipeVisible=entry=>Boolean(entry&&(!entry.odd||progress.best[ODD_DUEL]||progress.loot[entry.id]));
+const forgeRecipeVisible=entry=>Boolean(entry&&(!entry.odd||progress.best[ODD_DUEL]||progress.loot[entry.id])&&(!entry.after||dungeonClearCount(entry.after)||progress.loot[entry.id]));
 function canForge(entry){return Boolean(forgeRecipeVisible(entry)&&!progress.loot[entry.id]&&progress.gold>=entry.price&&hasForgeMaterials(entry))}
 function forge(id){
  const entry=forgeRecipes.find(x=>x.id===id);
@@ -2394,7 +2399,8 @@ function gearSources(type,i){
  else if(item.godReward)rows.push('渡り門の前で初勝利');
  else if(type==='a'&&!item.drop&&item.level)rows.push('Lv.'+item.level+(i===2?' ＋ 森クリア':'')+'で解放');
  for(const [zone,keys] of Object.entries(dungeonRewards))if(keys.includes(id))rows.push(dungeonById[zone].name+'の初クリア');
- if(forgeRecipes.some(r=>r.id===id))rows.push('工房で作成');
+ const recipe=forgeRecipes.find(r=>r.id===id);
+ if(recipe)rows.push('工房で作成'+(recipe.after?'（'+dungeonById[recipe.after].name+'クリア後）':''));
  const shop=goods.find(q=>q.gear&&q.id===id);
  if(shop){const zone=shop.trailUnlock||(shop.cave?'cave':null);rows.push('道具屋で購入'+(zone?'（'+dungeonById[zone].name+'クリア後）':''));}
  for(const f of allMonsters){

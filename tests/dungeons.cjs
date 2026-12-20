@@ -7,7 +7,7 @@ const context=vm.createContext({rootMock:root,document:{getElementById:()=>root}
 const tests=String.raw`
 const check=(assertion)=>{assertion();passed++};let passed=0;
 assert.equal(activeSlot,null);assert.ok(rootMock.innerHTML.includes('data-opening-start'));assert.ok(rootMock.innerHTML.includes('okan-title-gate.webp'));assert.ok(rootMock.innerHTML.includes('往還の灯火'));assert.ok(rootMock.innerHTML.includes('おうかんのともしび'));assert.ok(!rootMock.innerHTML.includes('斬り込むか'));showTitle();assert.ok(rootMock.innerHTML.includes('セーブデータを選ぶ'));assert.equal(openSlotAtTitle(0),true);
-check(()=>{assert.equal(blades.length,24);assert.equal(armors.length,23);assert.equal(forgeRecipes.length,19)});
+check(()=>{assert.equal(blades.length,25);assert.equal(armors.length,23);assert.equal(forgeRecipes.length,20)});
 check(()=>{assert.equal(blankProgress().weapon,STARTER_BLADE);assert.ok(!blades[STARTER_BLADE].pierce&&!blades[STARTER_BLADE].attackPierce);const onShield=step({...fresh(0,STARTER_BLADE),mp:3,nextMove:'wall'},'spell',()=>.5);assert.equal(onShield.turnDamage.dealt,4);const legacy=normalProgress({xp:4,weapon:0});assert.equal(legacy.weapon,0);assert.ok(legacy.loot.b0);assert.equal(normalProgress({xp:0}).weapon,STARTER_BLADE);assert.equal(catalogDisplay('weapon')[0].items[0].id,STARTER_BLADE)});
 check(()=>{assert.equal(allMonsters.length,39);for(const f of allMonsters){const ds=monsterDropTable(f);assert.equal(ds.filter(x=>x.kind==='card'&&x.rate===cardDropRate(f)).length,1);assert.equal(ds.filter(x=>x.kind==='material').length,1)}});
 check(()=>{assert.equal(progress.xp,9);assert.equal(progress.best[0],2);assert.ok(eligibleArmor(3));assert.equal(cardSlots(),0);assert.equal(canOpenSlot(),false);assert.equal(setCard(0,0),false)});
