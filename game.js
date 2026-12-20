@@ -696,8 +696,8 @@ function storyPerson(id,role,name,quote=''){
 }
 function clothMerchantStory(){
  if(!globalThis.kijinStory)return '';
- const line=!dungeonClearCount('cave')?'店の軒先で包み布のほつれを縫う女がいた。「サフィアよ。門の向こうの街で布を売ってるんだ。あの日こっちに布を届けに来て、そのまま帰れなくなっちゃってね。向こうに子どもを待たせてるんだ」':globalThis.kijinStory.merchantLine;
- return '<details class="story-note cloth-merchant"'+(dungeonClearCount('underworld')?'':' open')+'><summary>'+storyPerson('saphia','軒先の布商人','サフィア・ルクス')+'<span class="cloth-merchant-arrow" aria-hidden="true">⌄</span></summary><p>'+line+'</p></details>';
+ const line=!dungeonClearCount('cave')?'店の軒先で、布商人が包み布のほつれを縫っている。「子どもの上着にするはずだったんだ。向こうに帰れたら、仕立ててやらないとな」':globalThis.kijinStory.merchantLine;
+ return '<details class="story-note cloth-merchant"'+(dungeonClearCount('cave')&&!dungeonClearCount('underworld')?' open':'')+'><summary>'+storyPerson('saphia','軒先の布商人','サフィア・ルクス')+'<span class="cloth-merchant-arrow" aria-hidden="true">⌄</span></summary><p>'+line+'</p></details>';
 }
 function bladeOwnedBy(i,state){
  const b=blades[i];if(!b||!state)return false;
@@ -911,7 +911,7 @@ function showCampaignStory(which){
  const controls=menu.length?'<div class="story-decisions" role="group" aria-label="行動を選ぶ">'+menu.map((label,i)=>'<button type="button" data-gate-choice="'+i+'">'+label+'</button>').join('')+'</div>':
   '<button type="button" data-story-continue="'+which+'">'+(s.action||'向こうの門へ進む')+'</button>';
  root.innerHTML='<section class="card campaign-story story-'+s.theme+'" aria-labelledby="campaign-story-title"><div class="story-gate'+(illustrated?' story-gate-illustrated':'')+'"'+(illustrated?'':' aria-hidden="true"')+'>'+art+'</div>'+
-  '<div class="story-leaf"><p class="kicker">'+story.title+(which==='aftermath'?'':' ／ ')+(which==='intro'?'序幕':which==='aftermath'?'':'終幕')+(which==='choice'&&path.length<3?' ・ '+(path.length+1)+' / 3':'')+'</p><h2 id="campaign-story-title" tabindex="-1">'+title+'</h2>' +lines.map((line,i)=>'<p>'+line+'</p>'+(which==='intro'&&i===0?storyPerson('malena','ユアンの姉','マレナ・ベルン','「気をつけてね、ユアン」'):'' )).join('')+(which==='reunion'?'<p class="story-end-stamp">終</p>':'')+controls+'</div></section>';
+  '<div class="story-leaf"><p class="kicker">'+story.title+(which==='aftermath'?'':' ／ ')+(which==='intro'?'序幕':which==='aftermath'?'':'終幕')+(which==='choice'&&path.length<3?' ・ '+(path.length+1)+' / 3':'')+'</p><h2 id="campaign-story-title" tabindex="-1">'+title+'</h2>' +lines.map((line,i)=>'<p>'+line+'</p>'+(which==='intro'&&i===0?storyPerson('malena','ユアンの姉','マレナ・ベルン'):'' )).join('')+(which==='reunion'?'<p class="story-end-stamp">終</p>':'')+controls+'</div></section>';
  if(which==='crossing'&&!replayEnding&&globalThis.kijinRTA?.displayVisible&&progress.rta?.gate!=null){
   root.querySelector('#campaign-story-title')?.insertAdjacentHTML?.('afterend','<p class="gold" role="status">開門RTA：'+globalThis.kijinRTA.format(progress.rta.gate)+'</p>');
  }
