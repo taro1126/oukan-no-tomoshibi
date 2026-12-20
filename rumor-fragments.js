@@ -1,4 +1,5 @@
 'use strict';
+globalThis.oukanRumorDrop=Object.freeze({rate:.08,guaranteedWin:16});
 // Stable IDs are array positions. Never reorder released entries.
 globalThis.oukanRumorFragments=Object.freeze([
  [0,"memo","帳場の走り書き","濡れた外套は炉の左。右は旅人の長靴。\n夜着く者は、宿の名より先に窓の灯りを探す。"],

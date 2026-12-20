@@ -519,10 +519,10 @@ for(const [monster,asset] of [...dungeonData.additions,...frostRoster,...lateUnd
 for(const [i,asset] of [[3,'frost-mask'],[4,'eclipse-champion'],[5,'kijin-god'],[6,'kijin-odd']]){
  enemySprites[foes[i].name]=spriteData.figures.push('assets/enemies/'+asset+'.webp')-1;
 }
-const refinedEnemyArt=new Set(["wind-weasel","whitehorn","frost-mask","grave-hound","weeping-tree","gate-golem","crystal-centipede","shadow-king","ferryman","bone-crown-dragon","ash-guard","mirror-knight"]);
+const refinedEnemyArt=new Set(["wind-weasel","whitehorn","frost-mask","grave-hound","weeping-tree","gate-golem","crystal-centipede","shadow-king","ferryman","bone-crown-dragon","ash-guard","mirror-knight","eclipse-champion","kijin-god","kijin-odd","bone-raven","hollow-lantern","spectral-wheels","skeletal-sentry","rocktail-scorpion","prism-mole","ore-mimic","swamp-slime","armored-beetle","crystal-bat","grassland-charger","howling-wolf","mist-beast","golden-shadow","ghost-fox","stone-guardian","moss-sentinel","forest-veteran"]);
 for(const [i,src] of spriteData.figures.entries()){
  const stem=src.split('/').at(-1).split('.')[0];
- if(src.startsWith('assets/enemies/')&&refinedEnemyArt.has(stem))spriteData.figures[i]=src.split('?')[0]+'?v=20261220b';
+ if(src.startsWith('assets/enemies/')&&refinedEnemyArt.has(stem))spriteData.figures[i]=src.split('?')[0]+'?v=20261220c';
 }
 const lanternKnightSprite=spriteData.figures.push('assets/characters/lantern-knight.webp')-1;
 const heroSprite=i=>i===4?lanternKnightSprite:i;
@@ -1576,7 +1576,8 @@ function awardRumor(state,rand){
  const stage=rumorStage(progress),pool=(globalThis.oukanRumorFragments||[]).flatMap((r,i)=>r.stage<=stage&&!progress.rumorClippings?.[i]?[i]:[]);
  if(!pool.length)return null;
  const misses=progress.rumorMisses||0;
- if(misses<7&&rand()>=.16){progress.rumorMisses=misses+1;return null;}
+ const {rate,guaranteedWin}=globalThis.oukanRumorDrop??{rate:.08,guaranteedWin:16};
+ if(misses<guaranteedWin-1&&rand()>=rate){progress.rumorMisses=misses+1;return null;}
  const id=pool[Math.floor(rand()*pool.length)],row=globalThis.oukanRumorFragments[id];
  baselineCatalogRead();
  progress.rumorClippings={...progress.rumorClippings,[id]:true};progress.rumorMisses=0;
@@ -2774,13 +2775,7 @@ function sealedCardArt(i,extra){
  const [x,y,zoom]=cardPortraits[key]||[50,48,155];
  const focus='--portrait-x:'+(-x)+'%;--portrait-y:'+(-y)+'%;--portrait-scale:'+zoom+'%';
  const emblem=tone==='legend'?'<span class="visually-hidden">✦</span><svg class="legend-glyph" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 .8 12.6 7.4 19.2 10 12.6 12.6 10 19.2 7.4 12.6 .8 10 7.4 7.4Z" fill="currentColor"/><path d="m10 5 1.5 3.5L15 10l-3.5 1.5L10 15l-1.5-3.5L5 10l3.5-1.5z" fill="#fff4df"/></svg>':tone==='royal'&&(extra==='battle-card-icon'||extra==='battle-detail-card')?'<svg class="battle-boss-glyph" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 1l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L1 7.6l6.2-.9Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round" stroke-width=".6"/></svg>':cardRankMarks[cardRank(f)];
- // Legacy detail art uses an enlarged copy; refined sprites are already full resolution.
- // Keep lightweight battle sprites in compact lists and quick-access rows.
- const isLarge=extra==='catalog-large-art'||extra==='rift-card'||extra==='altar-card';
- // Newer creatures without a separate enlarged sprite use their original WebP.
- const portrait=isLarge&&key&&!refinedEnemyArt.has(key)&&![...frostRoster,...lateUnderworldRoster].some(([,asset])=>asset===key)
-  ?'<picture><source srcset="assets/cards/sprites/'+key+'.webp"><img alt="" class="sealed-creature" src="'+source+'"></picture>'
-  :art('figures',enemySprites[f.name],'sealed-creature');
+ const portrait=art('figures',enemySprites[f.name],'sealed-creature');
  return '<span aria-hidden="true" class="sealed-card seal-'+tone+' '+extra+'" style="'+focus+'"><span class="sealed-window">'+
  portrait+'</span><span class="seal-trim"></span><img class="seal-filigree" src="assets/ui/grimoire-frame.svg" alt=""><span class="seal-emblem">'+emblem+'</span></span>';
 }
