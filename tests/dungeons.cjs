@@ -74,7 +74,7 @@ check(()=>{
   if(id!=='underworld'){const i={forest:1,cave:2,frost:3}[id];assert.ok(duelOpen(i));assert.equal(g.gearReward,dungeonRewards[id].map(key=>itemFor(key).name).join('・'));if(id==='forest'){assert.ok(eligibleBlade(0)&&progress.loot.b0);progress.best[1]=1;}if(id==='frost'){assert.ok(!dungeonOpen(dungeonById.underworld));begin(3);finish();assert.equal(g.modeUnlock,'冥界・10連戦');}}
  }
 });
-check(()=>{assert.equal(cardRows[26][0],'骸冠竜の角');assert.equal(allMonsters[15].name,'鉱脈ゴーレム');assert.equal(allMonsters[16].name,'影喰いの王');for(const [f] of dungeonData.additions){assert.ok(art('figures',enemySprites[f.name]).endsWith('.webp">'));assert.equal(monsterDropTable(f).at(-1).rate,cardDropRate(f))}});
+check(()=>{assert.equal(cardRows[26][0],'骸冠竜の角');assert.equal(allMonsters[15].name,'鉱脈ゴーレム');assert.equal(allMonsters[16].name,'影喰いの王');for(const [f] of dungeonData.additions){assert.match(art('figures',enemySprites[f.name]),/\.webp(?:\?v=\w+)?">$/);assert.equal(monsterDropTable(f).at(-1).rate,cardDropRate(f))}});
 check(()=>{progress.materials[17]=2;progress.materials[8]=2;progress.gold=35;assert.ok(!forge('b13'));assert.equal(progress.materials[17],2);assert.equal(progress.gold,35);assert.ok(gearSources('b',13).includes('初クリア'));assert.ok(!gearSources('b',13).includes('工房で作成'));});
 
 check(()=>{const forest=trail[0],cave=trail[10],underworld=trail[14],boss=trail[9],rare=trail[6];progress.cards[0]=1;
