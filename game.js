@@ -2583,7 +2583,9 @@ function forgeList(){
  if(forgeTab==='slots')return slotsForge();
  if(forgeTab==='limit')return breakList();
  if(forgeTab==='supplies')return craftSupplyList();
- return '<div class="forge-list">'+forgeRecipes.filter(e=>e.id.startsWith(forgeTab)&&forgeRecipeVisible(e)).map(e=>{
+ const order=forgeTab==='b'?weaponCatalogIds():armorCatalogIds();
+ const byId=new Map(forgeRecipes.filter(e=>e.id.startsWith(forgeTab)&&forgeRecipeVisible(e)).map(e=>[Number(e.id.slice(1)),e]));
+ return '<div class="forge-list">'+order.filter(i=>byId.has(i)).map(i=>byId.get(i)).map(e=>{
   const item=itemFor(e.id),status=forgeFlags(e),owned=Boolean(progress.loot[e.id]);
   return '<button type="button" class="forge-tile'+(owned?' is-owned':'')+'" data-forge-detail="'+e.id+'" aria-haspopup="dialog">'+
     gearArt(e.id[0],Number(e.id.slice(1)),'forge-icon')+

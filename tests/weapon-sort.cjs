@@ -57,5 +57,7 @@ vm.runInContext(`
  progress.loot.b12=true;assert.equal(save(),false);
  assert.equal(progress.weaponAcquisition.join(),'19');
  assert.equal(slotRead(1).progress.xp,0);
- console.log('PASS weapon picker catalog/strength/acquisition order, owned gear and rewards, legacy fallback, refresh, save conflict');
+ progress=normalProgress({xp:0,best:{[ODD_DUEL]:1},dungeonClears:{forest:1,cave:1,frost:1,underworld:1}});
+ for(const [tab,order] of [['b',weaponCatalogIds()],['a',armorCatalogIds()]]){forgeTab=tab;const ids=[...forgeList().matchAll(/data-forge-detail="[ab]([0-9]+)"/g)].map(m=>+m[1]);assert.deepEqual(ids,order.filter(i=>forgeRecipes.some(e=>e.id===tab+i&&forgeRecipeVisible(e))));if(tab==='b'){for(const snow of [23,24])assert.ok(ids.includes(snow)&&ids.indexOf(snow)<ids.indexOf(15));}}
+ console.log('PASS weapon picker catalog/strength/acquisition order, forge catalog order, owned gear and rewards, legacy fallback, refresh, save conflict');
 `,ctx);
