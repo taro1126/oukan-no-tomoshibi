@@ -49,7 +49,7 @@ const foeDamage=(f,m,turn=0)=>f===globalThis.oukanTrueBattle?.foe&&Object.hasOwn
 const heroes=[
  {name:'旅の剣士',hint:'最初から',desc:'クセのない標準型。'},
  {name:'盾守',hint:'決闘で1勝',desc:'最大HP＋4。「まもり」で気力＋1。'},
- {name:'火術師',desc:'最大HP−4。戦闘開始時の気力＋1、必殺ダメージ＋3。連戦では開始時のみ気力が増える。'},
+ {name:'灯り番',desc:'最大HP−4。戦闘開始時の気力＋1、必殺ダメージ＋3。連戦では開始時のみ気力が増える。'},
  {name:'剣鬼',desc:'最大HP−8。「ため」で気力がさらに＋1、ため中の被ダメージはさらに＋5。気力満タンからの必殺はダメージ＋8。'},
  {name:'冥灯の騎士',desc:'最大HP＋4。気力6以上なら盾構え以外への通常攻撃＋3。ターン開始時にHPが半分以下なら被ダメージ−1。'}
 ];
@@ -327,7 +327,7 @@ function gearStats(type,x){
 }
 
 
-const spriteData={"figures":["assets/characters/traveler.webp","assets/characters/shield-warden.webp","assets/characters/fire-mage.webp","assets/characters/edgeblade.webp","assets/enemies/gate-golem.webp?v=24","assets/enemies/shadow-king.webp","assets/enemies/ghost-fox.webp","assets/enemies/golden-shadow.webp","assets/enemies/ash-guard.webp","assets/enemies/whitehorn.webp","assets/enemies/mirror-knight.webp","assets/enemies/moss-sentinel.webp","assets/enemies/wind-weasel.webp","assets/enemies/howling-wolf.webp","assets/enemies/stone-guardian.webp","assets/enemies/swamp-slime.webp","assets/enemies/grassland-charger.webp","assets/enemies/forest-veteran.webp","assets/enemies/armored-beetle.webp","assets/enemies/mist-beast.webp","assets/enemies/rocktail-scorpion.webp"],"gear":["assets/weapons/fire-rune-sword.webp","assets/weapons/frost-sword.webp","assets/weapons/moon-eater-sword.webp","assets/weapons/thunder-sword.webp","assets/weapons/twilight-sword.webp","assets/armor/traveler-clothes.webp","assets/armor/leather-breastplate.webp","assets/armor/iron-armor.webp","assets/armor/fur-mantle.webp","assets/armor/obsidian-armor.webp"]};
+const spriteData={"figures":["assets/characters/traveler.webp","assets/characters/shield-warden.webp","assets/characters/lamplighter-ines.webp","assets/characters/edgeblade.webp","assets/enemies/gate-golem.webp?v=24","assets/enemies/shadow-king.webp","assets/enemies/ghost-fox.webp","assets/enemies/golden-shadow.webp","assets/enemies/ash-guard.webp","assets/enemies/whitehorn.webp","assets/enemies/mirror-knight.webp","assets/enemies/moss-sentinel.webp","assets/enemies/wind-weasel.webp","assets/enemies/howling-wolf.webp","assets/enemies/stone-guardian.webp","assets/enemies/swamp-slime.webp","assets/enemies/grassland-charger.webp","assets/enemies/forest-veteran.webp","assets/enemies/armored-beetle.webp","assets/enemies/mist-beast.webp","assets/enemies/rocktail-scorpion.webp"],"gear":["assets/weapons/fire-rune-sword.webp","assets/weapons/frost-sword.webp","assets/weapons/moon-eater-sword.webp","assets/weapons/thunder-sword.webp","assets/weapons/twilight-sword.webp","assets/armor/traveler-clothes.webp","assets/armor/leather-breastplate.webp","assets/armor/iron-armor.webp","assets/armor/fur-mantle.webp","assets/armor/obsidian-armor.webp"]};
 const enemySprites={'鉱脈ゴーレム':4,'影喰いの王':5,'幻灯の狐':6,'金色の影':7,'灰盾の番兵':8,'白角の魔獣':9,'鏡の剣士':10,'苔むす番人':11,'風切りイタチ':12,'遠吠えの狼':13,'石の守護者':14,'沼地のスライム':15,'草原の突進獣':16,'森の古兵':17,'洞窟の鎧虫':18,'霞の獣':19,'岩尾のサソリ':20};
 for(const [monster,asset] of [...dungeonData.additions,...frostRoster]){enemySprites[monster.name]=spriteData.figures.length;spriteData.figures.push('assets/enemies/'+asset+'.webp');}
 for(const [i,asset] of [[3,'frost-mask'],[4,'eclipse-champion'],[5,'kijin-god'],[6,'kijin-odd']]){
@@ -1305,7 +1305,7 @@ function specialCatalogEntries(){
  const stage=progress.story?.trueStage;
  const prepared=['search','raul','monster','seal','seen'].includes(stage),revealed=['monster','seal','seen'].includes(stage);
  const rows=[
-  {id:8,known:progress.dungeonClears?.forest>0||prepared,name:'イネスの灯り覆い',icon:'cover',revealed:progress.story?.ending==='seen',desc:'森の休み小屋で見かけた煤けた覆い。イネスが手元で使っている道具で、持ち歩く品ではない。',lore:progress.story?.ending==='seen'?'閉門の夜、イネスは火を消さず、外から見える光をこの覆いで隠した。怪物の足が止まった間に、人々は門へ退いた。':''},
+  {id:8,known:progress.dungeonClears?.forest>0||prepared,name:'イネスの灯り覆い',icon:'cover',revealed:progress.story?.ending==='seen',desc:'イネスが腰に下げている煤けた布。ランタンにかぶせると、火を消さずに光だけを隠せる。',lore:progress.story?.ending==='seen'?'閉門の夜、イネスは火を消さず、外から見える光をこの覆いで隠した。怪物の足が止まった間に、人々は門へ退いた。':''},
   {id:0,known:progress.dungeonClears?.underworld>0||prepared,name:'通行札',revealed,icon:'pass',desc:'冥界の渡し場に落ちていた古い通行札。水に滲んだ印は、渡り門のものと重なる。',lore:revealed?'札の持ち主は、向こうの門を守っていたラウル。ラウルが石の回廊で落とした札。魔獣が現れた裂け目を通って、冥界の渡し場に落ちた。':''},
   {id:1,known:prepared,name:'マレナのランタン',icon:'lantern',desc:'手入れを重ねたランタン。狭間の奥へ進むとき、帰る方角を見失わないために借りた。'},
   {id:2,known:revealed,name:'爪の欠片',icon:'claw',desc:'石の回廊で打ち破られた壁の傷に挟まっていた爪。裂け目にかざすと、通行札と同じ光を放つ。'}
@@ -1485,7 +1485,7 @@ function duelOpen(i){
 }
 function campaignNext(){
  if(!progress.best[0])return {key:'duel1',title:'ヴェルナの閉ざされた門',attr:'data-arena="0"',desc:'門を開けてもらい、向こうの世界へ姉を迎えに行く。'};
- if(!dungeonClearCount('forest'))return {key:'forest',title:'森・3連戦',attr:'data-dungeons="forest"',desc:'閉門の晩に何があったのか、森の休み小屋にいる火術師に聞きに行く。'};
+ if(!dungeonClearCount('forest'))return {key:'forest',title:'森・3連戦',attr:'data-dungeons="forest"',desc:'閉門の晩に何があったのか、森の休み小屋にいる灯り番に聞きに行く。'};
  if(!progress.best[1])return {key:'duel2',title:'門前広場に戻る',attr:'data-arena="1"',desc:'イネスから聞いたことを番兵に伝え、渡り門を守るヴァルドに会う。'};
  if(!dungeonClearCount('cave'))return {key:'cave',title:'旧採掘場の洞窟へ',attr:'data-dungeons="cave"',desc:'オルドに頼まれた弟子のトビンを迎えに行く。先に入った剣鬼ガレスも、まだ戻っていない。'};
  if(!dungeonOpen(dungeonById.underworld)){

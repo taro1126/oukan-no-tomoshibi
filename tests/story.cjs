@@ -33,7 +33,7 @@ vm.runInContext(`
  assert.equal(progress.story.rumorsHeard.join(','),'1');
  assert.match(merchantWelcome('shop','またどうぞ'),/<blockquote>またどうぞ/);
  progress.best[0]=1;
- assert.match(merchantWelcome('shop','またどうぞ'),/<blockquote>いらっしゃい！ 門の灯りを覆った火術師/);
+ assert.match(merchantWelcome('shop','またどうぞ'),/<blockquote>いらっしゃい！ 門の灯りを覆った灯り番/);
  assert.match(recruitHints(),/No. 003.*苔織りの服/);assert.doesNotMatch(recruitHints(),/No. 002|加入済み/);
  assert.doesNotMatch(recruitHints(),/No. 004/);
  assert.equal(recruitRumors.map(r=>[r.i,r.zone,r.hero,r.armor??r.blade].join(':')).join(','),'2:forest:1:5,3:cave:2:13,4:underworld:3:14');

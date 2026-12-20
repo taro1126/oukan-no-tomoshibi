@@ -17,7 +17,7 @@ vm.runInContext(`
  assert.doesNotMatch(rootMock.innerHTML,/通行札|ラウル|マレナのランタン|爪の欠片|カード枠の鍵/);
  assert.doesNotMatch(rootMock.innerHTML,/catalog-tile is-locked/);
  showCatalogDetail(8);
- assert.match(boxMock.innerHTML,/持ち歩く品ではない/);
+ assert.match(boxMock.innerHTML,/ランタンにかぶせると、火を消さずに光だけを隠せる/);
  assert.doesNotMatch(boxMock.innerHTML,/覆いで隠した/);
  assert.equal(catalogNewCounts().special,0);
  progress.story={ending:'seen'};

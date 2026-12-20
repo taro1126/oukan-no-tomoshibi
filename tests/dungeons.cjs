@@ -143,7 +143,7 @@ check(()=>{
 check(()=>{
  startNew();showShop();assert.match(rootMock.innerHTML,/門前にいる大盾.*merchant-rumors.*No. 002/);
  showForge();assert.match(rootMock.innerHTML,/素材があるなら見せてみな.*merchant-rumors.*No. 002/);
- progress.best[0]=1;showShop();assert.match(rootMock.innerHTML,/門の灯りを覆った火術師.*merchant-rumors.*No. 003/);
+ progress.best[0]=1;showShop();assert.match(rootMock.innerHTML,/門の灯りを覆った灯り番.*merchant-rumors.*No. 003/);
  progress.heroUnlocks[2]=true;showForge();assert.doesNotMatch(rootMock.innerHTML,/No. 003.*加入済み/);
  progress.best[1]=1;progress.dungeonClears.forest=1;showForge();assert.match(rootMock.innerHTML,/旧採掘場の柵.*merchant-rumors.*No. 004/);
  progress.heroUnlocks[3]=true;progress.heroUnlocks[4]=true;showShop();assert.doesNotMatch(rootMock.innerHTML,/No. 005|merchant-rumors/);
@@ -190,7 +190,7 @@ check(()=>{
  const boss=(id,c,b,a)=>{startTrail(id);run.c=c;run.b=b;run.a=a;run.round=run.def.rounds-1;run.options=optionsFor(run.def,run.round,[]);beginTrail(run.options[0]);finish();};
  const leaveJoin=(i)=>{const gold=progress.gold,xp=progress.xp;assert.ok(slotRead(activeSlot).checkpoint.g.unlocked.includes(heroes[i].name));click({},'data-recruit-open');assert.ok(rootMock.innerHTML.includes(heroDisplayName(i)));assert.match(rootMock.innerHTML,/拠点へ戻る/);const query=rootMock.querySelector;rootMock.querySelector=sel=>sel==='.recruit-scene'?{}:null;try{click({},'data-recruit-next')}finally{rootMock.querySelector=query}assert.match(rootMock.innerHTML,/campaign-next/);assert.doesNotMatch(rootMock.innerHTML,/battle-screen|recruit-scene/);assert.equal(slotRead(activeSlot).checkpoint,null);assert.equal(progress.gold,gold);assert.equal(progress.xp,xp);assert.ok(eligibleHero(i));};
  boss('forest',1,0,0);assert.equal(eligibleHero(2),false);
- boss('forest',1,0,5);assert.ok(eligibleHero(2));click({},'data-recruit-open');assert.ok(rootMock.innerHTML.includes('仲間になった')&&rootMock.innerHTML.includes('火術師')&&rootMock.innerHTML.includes('assets/characters/fire-mage.webp'));leaveJoin(2);assert.match(rootMock.innerHTML,/data-forest-card-meet/);
+ boss('forest',1,0,5);assert.ok(eligibleHero(2));click({},'data-recruit-open');assert.ok(rootMock.innerHTML.includes('仲間になった')&&rootMock.innerHTML.includes('灯り番')&&rootMock.innerHTML.includes('assets/characters/lamplighter-ines.webp'));leaveJoin(2);assert.match(rootMock.innerHTML,/data-forest-card-meet/);
  progress.best[1]=3;
  boss('cave',2,0,5);assert.ok(!eligibleHero(3));boss('cave',2,13,5);assert.ok(eligibleHero(3));leaveJoin(3);
  progress.dungeonClears.frost=1;progress.best[3]=3;
