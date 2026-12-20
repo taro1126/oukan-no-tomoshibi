@@ -29,7 +29,7 @@ vm.runInContext(`
  const enters=step(g,'attack',()=>.5);assert.ok(oukanTrueBattle.finalPhase(enters));assert.match(enters.logs[0],/爪/);
  g.foe=oukanTrueBattle.foe.hp/2;g.turn=5;g.nextMove='riftHunt';g.hp=g.max;g.mp=6;fight();
  assert.match(root.innerHTML,/灯喰い.*気力−2/);
- assert.equal(step(g,'attack',()=>.5).mp,4);
+ assert.equal(step(g,'attack',()=>.5).mp,5);assert.equal(step({...g,firstAttackProc:true},'attack',()=>.5).mp,4);
  assert.ok(step(g,'guard',()=>.5).mp>=6);
 
  g.hp=1;g.turn=2;g.nextMove='riftCrash';click({act:'charge'});assert.equal(g.end,'loss');assert.equal(slotRead(activeSlot).progress.story.trueStage,'monster');

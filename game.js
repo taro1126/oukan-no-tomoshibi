@@ -47,14 +47,17 @@ const hpGrowth=lv=>2*(Math.min(20,lv)-1)+Math.max(0,lv-20);
 const rageBoost=(f,turn)=>f.pressure&&turn>=f.pressure?2+2*Math.floor((turn-f.pressure)/3):0;
 const foeDamage=(f,m,turn=0)=>f===globalThis.oukanTrueBattle?.foe&&Object.hasOwn(globalThis.oukanTrueBattle.moves,m)?globalThis.oukanTrueBattle.moves[m].damage:Object.hasOwn(forestMoves,m)?forestMoves[m].damage:Object.hasOwn(frostBearMoves,m)?frostBearMoves[m].damage:m==='wall'?0:moves[m].damage+(m==='jab'?(f.jabBonus||0):(f.heavyBonus||0))+rageBoost(f,turn);
 const heroes=[
- {name:'旅の剣士',hint:'最初から',desc:'クセのない標準型。'},
+ {name:'旅の剣士',hint:'最初から',desc:'各戦闘で最初に通した通常攻撃で気力＋1。盾に弾かれた攻撃は数えない。'},
  {name:'盾守',hint:'決闘で1勝',desc:'最大HP＋4。「まもり」で気力＋1。'},
- {name:'灯り番',desc:'最大HP−4。戦闘開始時の気力＋1、必殺ダメージ＋3。連戦では開始時のみ気力が増える。'},
- {name:'剣鬼',desc:'最大HP−8。「ため」で気力がさらに＋1、ため中の被ダメージはさらに＋5。気力満タンからの必殺はダメージ＋8。'},
- {name:'冥灯の騎士',desc:'最大HP＋4。気力6以上なら盾構え以外への通常攻撃＋3。ターン開始時にHPが半分以下なら被ダメージ−1。'}
+ {name:'灯り番',desc:'最大HP−4。開始気力＋1、必殺ダメージ＋3。必殺は敵の盾構えで半減されない。連戦の開始気力は最初のみ。'},
+ {name:'剣鬼',desc:'最大HP−8。「ため」で気力がさらに＋1、ため中の被ダメージはさらに＋3。気力満タンからの必殺「渾身」はダメージ＋12。'},
+ {name:'冥灯の騎士',desc:'最大HP＋4。通常攻撃を通すたび、同じ戦闘中の次の通常攻撃が＋2（最大＋4）。まもっても維持。HP半分以下なら被ダメージ−1。'}
 ];
 const role=g=>heroes[g.c]||heroes[0];
-const chargeRisk=g=>Math.max(0,armors[g.a].charge+(g.c===3?5:0)-(g.perks?.risk||0));
+const GARETH_FULL_POWER=12,EDREN_EDGE_STEP=2,EDREN_EDGE_MAX=4;
+const edrenEdge=g=>g.c===4&&[EDREN_EDGE_STEP,EDREN_EDGE_MAX].includes(g.edrenEdge)?g.edrenEdge:0;
+const garethFull=g=>g.c===3&&g.mp===MP_MAX;
+const chargeRisk=g=>Math.max(0,armors[g.a].charge+(g.c===3?3:0)-(g.perks?.risk||0));
 function level(xp){return levels.filter(n=>n<=xp).length}
 const ROAM_RARE_CHANCE=.15,ROAM_RARE_LIMIT=7,TRAIL_RARE_LIMIT=5;
 function encounter(lv,rand=Math.random,force=false,perks={}){
@@ -126,17 +129,22 @@ function step(g,a,rand=Math.random){
   n.hp=Math.min(g.max,before+amount);return n.hp-before
  };
  if(a==='attack'){
-  const lanternPower=g.c===4&&g.mp>=6&&m!=='wall'?3:0;
+  const openHit=m!=='wall'||blade.attackPierce;
+  const swordEdge=openHit?edrenEdge(g):0;
   const chain=m!=='wall'&&g.attackStreak?(blade.attackChain||0):0;
   const finish=m!=='wall'&&g.foe*3<=foeOf(g).hp?(blade.finisher||0):0;
   const charged=m!=='wall'&&g.chargeStreak?(blade.afterCharge||0):0;
   const echo=m!=='wall'&&g.lastAction==='spell'?(blade.afterSpell||0):0;
   const counterGap=m!=='wall'&&g.lastGuardedHeavy?(blade.afterHeavyGuard||0):0;
-  const firstAttack=(!g.firstAttackProc&&(m!=='wall'||blade.attackPierce))?(perks.firstAtk||0):0;
-  hit=m==='wall'&&!blade.attackPierce?1+(blade.chip||0):rollDamage(weaponAttack(blade)+atk+(perks.atk||0)+lanternPower+chain+finish+charged+echo+counterGap+firstAttack,rand);
-  msg='こうげき：'+hit+'ダメージ。'+(lanternPower?' 冥灯の加護！':'')+(chain?' 連撃！':'')+(finish?' 追い打ち！':'')+(charged?' ため斬り！':'')+(echo?' 残響斬り！':'')+(counterGap?' 踏み返し！':'');
+  const firstAttack=(!g.firstAttackProc&&openHit)?(perks.firstAtk||0):0;
+  hit=m==='wall'&&!blade.attackPierce?1+(blade.chip||0):rollDamage(weaponAttack(blade)+atk+(perks.atk||0)+swordEdge+chain+finish+charged+echo+counterGap+firstAttack,rand);
+  msg='こうげき：'+hit+'ダメージ。'+(swordEdge?' 剣勢でダメージ＋'+swordEdge+'。':'')+(chain?' 連撃！':'')+(finish?' 追い打ち！':'')+(charged?' ため斬り！':'')+(echo?' 残響斬り！':'')+(counterGap?' 踏み返し！':'');
   if(hit>0){
-   if(m!=='wall'||blade.attackPierce)n.firstAttackProc=true;
+   if(openHit){
+    if(g.c===0&&!g.firstAttackProc){const gained=addKi(1);if(gained)msg+=' 初撃で気力＋'+gained+'。';}
+    n.firstAttackProc=true;
+    if(g.c===4){n.edrenEdge=Math.min(EDREN_EDGE_MAX,swordEdge+EDREN_EDGE_STEP);if(n.edrenEdge>swordEdge&&hit<g.foe)msg+=' 剣勢が上がった（次の通常攻撃＋'+n.edrenEdge+'）。';}
+   }
    if(firstAttack)msg+=' 岩尾のサソリでダメージ＋'+firstAttack+'。';
    if(m==='wall'){
     if(blade.attackPierce){markProc('attackPierce');msg+=' 盾を貫通！';}
@@ -165,9 +173,10 @@ function step(g,a,rand=Math.random){
  }
  if(a==='spell'){
   n.mp-=spellCost(g);
-  const boost=g.c===2?3:g.c===3&&g.mp===MP_MAX?8:0, surge=blade.surge&&g.mp>=blade.surge.at?blade.surge.bonus:0;
+  const boost=g.c===2?3:garethFull(g)?GARETH_FULL_POWER:0, surge=blade.surge&&g.mp>=blade.surge.at?blade.surge.bonus:0;
   hit=rollDamage(blade.spell+atk+boost+surge+(perks.spell||0),rand);
-  if(m==='wall'&&!blade.pierce)hit=Math.ceil(hit/2);
+  const slippedShield=m==='wall'&&g.c===2&&!blade.pierce;
+  if(m==='wall'&&!blade.pierce&&!slippedShield)hit=Math.ceil(hit/2);
   const stopped=Boolean(blade.interrupt&&d&&hit<g.foe);
   if(blade.interrupt)hurt=0;
   if(stopped&&blade.interruptFx)n.gearProc=blade.interruptFx;
@@ -176,7 +185,7 @@ function step(g,a,rand=Math.random){
   if(pierced)markProc('spellPierce');
   if(surge&&hit>0)markProc('surge');
   if(weaponHeal>0&&heal>0)markProc('heal');
-  msg='必殺・'+blade.name+'：'+hit+'ダメージ。'+(g.c===3&&boost?' 満タンの一撃！':'')+(surge?' 過充電！':'')+(pierced?' 盾を貫通！':'')+(stopped?' 敵の攻撃を止めた。':'')+(heal?' HP＋'+heal+'。':'');
+  msg='必殺・'+blade.name+'：'+hit+'ダメージ。'+(garethFull(g)?' 渾身の一撃！':'')+(surge?' 過充電！':'')+(pierced?' 盾を貫通！':slippedShield?' 盾の隙を突いた！':'')+(stopped?' 敵の攻撃を止めた。':'')+(heal?' HP＋'+heal+'。':'');
  }
  const lastStand=g.hp*2<=g.max?(armor.lastStand||0):0;
  hurt=Math.max((a==='charge'&&d&&chargeRisk(g)>0)?1:0,hurt-armor.flat-lastStand-(perks.def||0)-(g.c===4&&g.hp*2<=g.max?1:0));
@@ -441,6 +450,7 @@ function decodeCheckpoint(record){
    (battle.drops!==undefined&&(!Array.isArray(battle.drops)||battle.drops.some(x=>!x||typeof x.name!=='string')))||
    (battle.unlocked!==undefined&&(!Array.isArray(battle.unlocked)||battle.unlocked.some(x=>typeof x!=='string'))))return null;
   battle.perks=cardBoost(battle.cards);
+  battle.edrenEdge=edrenEdge(battle);
   if(battle.endless){
    const x=battle.endless,base=allMonsters[x.previous];
    if(!integer(x.wins,0,10000)||!integer(x.previous,0,allMonsters.length-1)||!integer(x.previousBoss,-1,allMonsters.length-1))return null;
@@ -858,7 +868,7 @@ function leaveChallengeDialog(source){
 }
 function leaveToHome(){const abandoned=encodeCheckpoint();home();if(abandoned)save();root.querySelector('[data-loadout-open]')?.focus()}
 function battleRisk(g){
- return '<p class="battle-risk">ため中の被弾 <strong>＋'+chargeRisk(g)+'</strong>'+(g.c===3&&g.mp===MP_MAX?' ・ 満タンの必殺 <strong>＋8</strong>':'')+'</p>';
+ return '<p class="battle-risk">ため中の被弾 <strong>＋'+chargeRisk(g)+'</strong>'+(garethFull(g)?' ・ 渾身 <strong>＋'+GARETH_FULL_POWER+'</strong>':'')+'</p>';
 }
 function battleLogPanel(g){
  const f=foeOf(g),recent=g.logs.slice(0,18);
@@ -896,7 +906,7 @@ function turnControls(g,base,hidden){
  const lo=Math.min(...guards),hi=Math.max(...guards),cost=spellCost(g);
  const locked=g.nextMove==='rootJab',move=g.nextMove;
  const chargeMin=cap(chargeGain(g,!hidden&&(move==='wall'||move==='roots'||move==='bearBrace'||!move&&base===0))),chargeMax=hidden?cap(chargeGain(g,true)):chargeMin;
- const detail={spell:'気力 −'+cost,guard:locked?'絡み根で使えない':'気力 ＋'+lo+(hi!==lo?'〜'+hi:''),charge:'気力 ＋'+chargeMin+(chargeMax!==chargeMin?'〜'+chargeMax:'')};
+ const detail={spell:(garethFull(g)?'渾身 ・ ':'')+'気力 −'+cost,attack:g.c===4?(edrenEdge(g)?'剣勢 ＋'+edrenEdge(g):'命中で剣勢＋'+EDREN_EDGE_STEP):g.c===0&&!g.firstAttackProc&&room?'初撃で気力＋1':'',guard:locked?'絡み根で使えない':'気力 ＋'+lo+(hi!==lo?'〜'+hi:''),charge:'気力 ＋'+chargeMin+(chargeMax!==chargeMin?'〜'+chargeMax:'')};
  return '<div class="turn-pad" data-turn-pad role="group" aria-label="4つの技：タップまたはフリック">'+flickCommands.map(([id,dir,arrow,label])=>{
   const disabled=id==='spell'&&g.mp<cost||id==='guard'&&locked, recommended=tutorialMove(g,base)?.[0]===id;
   return '<button type="button" class="turn-command turn-'+id+(recommended?' is-recommended':'')+'" data-act="'+id+'" data-turn-dir="'+dir+'" data-turn-label="'+label+'" '+(disabled?'disabled':'')+'><span class="turn-glyph">'+battleCommandIcon(id)+'</span><span class="turn-label">'+
@@ -1841,7 +1851,7 @@ function playEndless(player,state){
  const n=state.wins+1;
  const {base,foe}=endlessFoe(n,state.previous,state.previousBoss);
  state.previous=base;if(isBoss(base))state.previousBoss=base;state.foe=foe;
- g={...player,endless:state,e:-1,turn:0,foe:foe.hp,logs:[],end:null,turnDamage:null,chargeStreak:0,attackStreak:false,healRemainder:0,lastAction:null,lastGuardedHeavy:false,firstAttackProc:false,firstChargeProc:false,firstHeavyProc:false,firstGuardProc:false};
+ g={...player,endless:state,e:-1,turn:0,foe:foe.hp,logs:[],end:null,turnDamage:null,chargeStreak:0,attackStreak:false,healRemainder:0,lastAction:null,lastGuardedHeavy:false,edrenEdge:0,firstAttackProc:false,firstChargeProc:false,firstHeavyProc:false,firstGuardProc:false};
  startIntent(g);save();fight('attack');
 }
 function startEndless(){

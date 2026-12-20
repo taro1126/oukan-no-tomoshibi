@@ -90,7 +90,7 @@ check(()=>{assert.equal(importedProgress('invalid'),null);assert.equal(importedP
 check(()=>{startNew();home();const html=rootMock.innerHTML;assert.ok(!html.includes('<select'));assert.ok(html.includes('data-loadout-open'));assert.ok(!html.includes('data-equip-open'));assert.ok(html.includes('assets/characters/traveler.webp'));assert.ok(!html.includes('loadout-hand'));const pane=loadoutContent();for(const kind of ['hero','weapon','armor']){assert.deepEqual(equipmentChoices(kind),[kind==='weapon'?STARTER_BLADE:0]);assert.ok(pane.includes('data-equip-open="'+kind+'"'));}assert.ok(!pane.includes('card-slots'));assert.equal(slotsForge(),'');assert.equal(cardsHome(),'');progress.cards[3]=1;assert.ok(cardsHome().includes('カード装備'));assert.equal((cardsHome().match(/class="altar-tile is-locked"/g)||[]).length,4);assert.ok(slotsForge().includes('第1枠'));progress.openedCardSlots=2;progress.cardEquip=[3,-1];assert.ok(loadoutDoor().includes('loadout-hand-card'));assert.ok(cardsHome().includes('altar-tile is-filled'));assert.ok(cardsHome().includes('altar-tile is-empty'));assert.ok(cardsHome().includes('altar-tile is-locked'));progress.xp=12;progress.best[0]=1;assert.deepEqual(equipmentChoices('hero'),[0,1]);assert.ok(!equipmentChoices('hero').includes(2));});
 check(()=>{assert.equal(level(124),12);assert.equal(level(148),13);assert.equal(level(levels.at(-1)),60);assert.equal(attackGrowth(12),6);assert.equal(attackGrowth(40),13);assert.equal(MP_MAX,12);const start=fresh(0);const charged=step({...start,mp:11,nextMove:'wall'},'charge',()=>.5);assert.equal(charged.mp,12);assert.equal(spellCost(fresh(0,15)),8);assert.ok(trail[0].hp===13&&foeDamage(trail[0],'heavy')===8);assert.equal(foeDamage(trail[12],'heavy'),11);assert.equal(foeDamage(trail[18],'heavy'),12);});
 check(()=>{const S=(b,a,action,opts={})=>step({...fresh(0,b,a),foe:50,nextMove:'jab',...opts},action,()=>.5);
- assert.equal(S(6,0,'attack').mp,3);assert.equal(S(6,0,'attack',{nextMove:'wall'}).mp,2);assert.equal(S(7,0,'guard').foe,47);assert.equal(S(8,0,'attack',{nextMove:'wall'}).foe,45);assert.equal(S(9,0,'guard').mp,4);assert.equal(S(9,0,'guard',{nextMove:'wall'}).mp,2);
+ assert.equal(S(6,0,'attack').mp,4);assert.equal(S(6,0,'attack',{firstAttackProc:true}).mp,3);assert.equal(S(6,0,'attack',{nextMove:'wall'}).mp,2);assert.equal(S(7,0,'guard').foe,47);assert.equal(S(8,0,'attack',{nextMove:'wall'}).foe,45);assert.equal(S(9,0,'guard').mp,4);assert.equal(S(9,0,'guard',{nextMove:'wall'}).mp,2);
  assert.equal(S(3,0,'spell',{mp:9}).foe,30);assert.equal(S(3,0,'spell',{mp:8}).foe,35);
  assert.equal(S(14,0,'spell',{mp:4,nextMove:'wall'}).foe,36);assert.equal(S(15,0,'spell',{mp:8,nextMove:'wall'}).foe,27);
  assert.equal(S(10,0,'spell',{mp:5,hp:9,nextMove:'wall',foe:3}).hp,10);
@@ -108,7 +108,7 @@ check(()=>{
 check(()=>{startNew();assert.equal(buyFromShop('heal'),null);begin(0);finish();assert.equal(progress.gold,16);assert.ok(rootMock.innerHTML.includes('<dd>16 G</dd>')&&rootMock.innerHTML.includes('result-amount-coin'));assert.equal(buyFromShop('heal'),'傷薬');assert.equal(progress.gold,0);assert.equal(progress.supplies.heal,1);
  progress.gold=110;assert.equal(buyFromShop('b12'),null);progress.dungeonClears.cave=1;assert.equal(buyFromShop('b12'),null);assert.equal(progress.gold,110);assert.ok(!eligibleBlade(12));assert.ok(monsterDropTable(wild[4]).some(x=>x.key==='b12'&&!x.locked));
  progress.supplies.ki=1;startTrail('forest');assert.equal(useSupply('heal'),false);beginTrail(run.options[0]);g.hp=12;finish();click({},'data-next');assert.equal(run.hp,12);assert.equal(useSupply('heal'),true);assert.equal(run.hp,20);assert.equal(progress.supplies.heal,0);assert.equal(useSupply('ki'),false);
- beginTrail(run.options[0]);assert.equal(g.hp,20);g.mp=11;finish();click({},'data-next');assert.equal(useSupply('ki'),true);assert.equal(run.mp,12);assert.equal(progress.supplies.ki,0);
+ beginTrail(run.options[0]);assert.equal(g.hp,20);g.mp=10;finish();click({},'data-next');assert.equal(useSupply('ki'),true);assert.equal(run.mp,12);assert.equal(progress.supplies.ki,0);
  const loaded=slotRead(activeSlot).progress;assert.equal(loaded.gold,progress.gold);assert.equal(loaded.supplies.ki,0);assert.equal(normalProgress({xp:0,gold:-1,supplies:{heal:99,ki:-3}}).supplies.heal,5);
 });
 
@@ -199,8 +199,8 @@ check(()=>{
  assert.equal(normalProgress({xp:0,clears:3}).heroUnlocks[3],true);assert.equal(normalProgress({xp:0,clears:100,heroUnlocks:{}}).heroUnlocks[3],undefined);
  assert.ok(catalogArt(catalogEntries('hero')[4],'x').includes('lantern-knight.webp'));
  const knight={...fresh(0,0,0,1,false,4),nextMove:'jab',foe:50,mp:6,hp:12};
- const powered=step(knight,'attack',()=>.5),plain=step({...knight,mp:5},'attack',()=>.5);
- assert.equal(knight.max,27);assert.equal(powered.turnDamage.dealt-plain.turnDamage.dealt,3);assert.equal(powered.turnDamage.received,2);
+ const powered=step({...knight,edrenEdge:2},'attack',()=>.5),plain=step({...knight,mp:5},'attack',()=>.5);
+ assert.equal(knight.max,27);assert.equal(powered.turnDamage.dealt-plain.turnDamage.dealt,2);assert.equal(powered.turnDamage.received,2);
  assert.equal(step({...knight,hp:14},'attack',()=>.5).turnDamage.received,3);
  assert.equal(step({...knight,nextMove:'wall'},'attack',()=>.5).turnDamage.dealt,1);
 });
@@ -555,7 +555,7 @@ check(()=>{
   g.hp=11;g.mp=7;finish();assert.equal(g.endless.wins,i);
   click({act:'attack'});assert.equal(g.endless.wins,i);
   if(i===5)boss=g.endless.previousBoss;
-  click({},'data-endless-next');assert.equal(g.hp,11);assert.equal(g.mp,7);assert.equal(g.turn,0);
+  click({},'data-endless-next');assert.equal(g.hp,11);assert.equal(g.mp,8);assert.equal(g.turn,0);
  }
  assert.equal(JSON.stringify(progress),before);
  assert.ok(!isBoss(foeOf(g)));
