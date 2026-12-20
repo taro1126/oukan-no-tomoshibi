@@ -456,7 +456,7 @@ const ODD_CATALOG_ID=32;
 const frostCatalogIds=frostRoster.map((_,i)=>ODD_CATALOG_ID+1+i);
 const frostTrailIds=frostRoster.map((_,i)=>legacyTrailLength+i);
 const lateUnderworldCatalogIds=lateUnderworldRoster.map((_,i)=>ODD_CATALOG_ID+1+frostRoster.length+i);
-const frostPass={...legacyFrostPass,text:'街道宿へ向かう雪道。見張り小屋の先には、冥界の渡し場へ下る古い道がある。',revision:2,normal:[...frostTrailIds.slice(0,3),...frostTrailIds.slice(6)],rare:[frostTrailIds[3]],bosses:frostTrailIds.slice(4,6)};
+const frostPass={...legacyFrostPass,text:'街道宿へ向かう雪道。見張り小屋を越えた峠の奥に、冥界の渡し場へ下る古い道がある。',revision:2,normal:[...frostTrailIds.slice(0,3),...frostTrailIds.slice(6)],rare:[frostTrailIds[3]],bosses:frostTrailIds.slice(4,6)};
 depthProfiles.frost=Object.fromEntries([...legacyFrostPass.normal,...legacyFrostPass.rare,...legacyFrostPass.bosses,...frostTrailIds].map(i=>{
  const f=trail[i];
  if(i>=legacyTrailLength)return [i,f];
@@ -1418,7 +1418,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.di
     if(g.e===3&&!progress.loot.b16){progress.loot.b16=true;g.gearReward=blades[16].name;}
     if(g.e===3&&!rematchWin){
      g.storyDescent=true;
-     g.finale=globalThis.kijinStory?.sigulDescent||'見張り小屋の裏に古い道がある。そこを下りれば冥界の渡し場だ。';
+     g.finale=globalThis.kijinStory?.sigulDescent||'見張り小屋を越えた峠の奥に古い道がある。そこを下りれば冥界の渡し場だ。';
      if(g.gearReward&&globalThis.kijinStory?.sigulReward)g.finale+=' '+globalThis.kijinStory.sigulReward;
      g.storySpeaker='霜面の剣客 シグル';
     }
@@ -1559,7 +1559,7 @@ function specialCatalogEntries(){
  const stage=progress.story?.trueStage;
  const prepared=['search','raul','monster','seal','seen'].includes(stage),revealed=['monster','seal','seen'].includes(stage);
  const rows=[
-  {id:8,known:progress.dungeonClears?.forest>0||prepared,name:'イネスの灯り覆い',icon:'cover',revealed:progress.story?.ending==='seen',desc:'イネスが腰に下げている煤けた布。ランタンにかぶせると、火を消さずに光だけを隠せる。',lore:progress.story?.ending==='seen'?'閉門の夜、イネスは火を消さず、外から見える光をこの覆いで隠した。怪物の足が止まった間に、人々は門へ退いた。':''},
+  {id:8,known:progress.dungeonClears?.forest>0||prepared,name:'イネスの覆い布',icon:'cover',revealed:progress.story?.ending==='seen',desc:'イネスが腰に下げている煤けた布。ランタンにかぶせると、火を消さずに光だけを隠せる。',lore:progress.story?.ending==='seen'?'閉門の夜、イネスは火を消さず、外から見える光をこの布で隠した。怪物の足が止まった間に、人々は門へ退いた。':''},
   {id:0,known:progress.dungeonClears?.underworld>0||prepared,name:'通行札',revealed,icon:'pass',desc:'冥界の渡し場に落ちていた古い通行札。水に滲んだ印は、渡り門のものと重なる。',lore:revealed?'札の持ち主は、向こうの門を守っていたラウル。ラウルが石の回廊で落とした札。魔獣が現れた裂け目を通って、冥界の渡し場に落ちた。':''},
   {id:1,known:prepared,name:'マレナのランタン',icon:'lantern',desc:'手入れを重ねたランタン。狭間の奥へ進むとき、帰る方角を見失わないために借りた。'},
   {id:2,known:revealed,name:'爪の欠片',icon:'claw',desc:'石の回廊で打ち破られた壁の傷に挟まっていた爪。裂け目にかざすと、通行札と同じ光を放つ。'}

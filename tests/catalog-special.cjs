@@ -6,23 +6,23 @@ for(const f of ['dungeon-data.js','loot-data.js','slot-keys.js','rta.js','story.
 vm.runInContext(`
  progress=normalProgress(blankProgress());
  showCatalog('hero');
- assert.doesNotMatch(rootMock.innerHTML,/大切なもの|爪の欠片|灯り覆い|通行札/);
+ assert.doesNotMatch(rootMock.innerHTML,/大切なもの|爪の欠片|覆い布|通行札/);
  assert.equal(adjacentCatalogTab('card',1),undefined);
  assert.equal(catalogKeys.includes('special'),false);
  progress.dungeonClears.forest=1;
  assert.equal(adjacentCatalogTab('card',1),'special');
  assert.equal(catalogNewCounts().special,1);
  showCatalog('special');
- assert.match(rootMock.innerHTML,/物語の品.*イネスの灯り覆い/);
+ assert.match(rootMock.innerHTML,/物語の品.*イネスの覆い布/);
  assert.doesNotMatch(rootMock.innerHTML,/通行札|ラウル|マレナのランタン|爪の欠片|カード枠の鍵/);
  assert.doesNotMatch(rootMock.innerHTML,/catalog-tile is-locked/);
  showCatalogDetail(8);
  assert.match(boxMock.innerHTML,/ランタンにかぶせると、火を消さずに光だけを隠せる/);
- assert.doesNotMatch(boxMock.innerHTML,/覆いで隠した/);
+ assert.doesNotMatch(boxMock.innerHTML,/布で隠した/);
  assert.equal(catalogNewCounts().special,0);
  progress.story={ending:'seen'};
  assert.equal(catalogNewCounts().special,1);
- showCatalogDetail(8);assert.match(boxMock.innerHTML,/覆いで隠した/);
+ showCatalogDetail(8);assert.match(boxMock.innerHTML,/布で隠した/);
  progress.dungeonClears.underworld=1;
  showCatalog('special');showCatalogDetail(0);
  assert.match(boxMock.innerHTML,/冥界の渡し場に落ちていた/);

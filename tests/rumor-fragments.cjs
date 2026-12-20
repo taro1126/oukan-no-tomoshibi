@@ -11,6 +11,9 @@ assert.equal(heroDisplayName(0),'護衛剣士 ユアン');
 assert.equal(catalogEntries('hero')[0].name,'護衛剣士 ユアン');
 assert.match(catalogEntries('hero')[0].lore,/リュノ村.*荷馬車の護衛.*初めてのヴェルナ/);
 const rows=oukanRumorFragments;
+assert.match(rows[1].text,/マレナは南のヴェルナへ、ユアンは北の街道へ/);
+assert.match(rows[7].text,/渡し場の石段に落ちていた通行札/);
+assert.doesNotMatch(rows.map(x=>x.text).join(" "),/姉さんは北街道ばかり|冥界の川からアステラへ渡れる/);
 for(const form of ['memo','letter','ledger','tag','diary'])for(const cls of ['catalog-art','catalog-large-art','battle-loot-material']){
  const html=rumorArt(form,cls);
  assert.ok(html.startsWith('<img ')&&html.includes(cls)&&html.includes('assets/items/rumor-'+form+'.webp'));
