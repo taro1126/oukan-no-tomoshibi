@@ -55,7 +55,7 @@ vm.runInContext(`
    shown++;
   }
  }
- assert.equal(shown,133);
+ assert.equal(shown,134);
  showRift();
  assert.match(root.innerHTML,/ラウル・セヴラン/);
  assert.doesNotMatch(root.innerHTML,/試し斬りの跡|日焼けしなかった四角い跡|旅人に下げた手/);
@@ -63,8 +63,10 @@ vm.runInContext(`
  showRift();
  assert.doesNotMatch(root.innerHTML,/ラウル・セヴラン/);
  progress.best[ODD_DUEL]=1;progress.cards[ODD_CATALOG_ID]=1;progress.loot['b'+ODD_BLADE]=true;progress.loot['a'+ODD_ARMOR]=true;
- showRift();
- for(const line of [data.weapon[blades[ODD_BLADE].name],data.armor[armors[ODD_ARMOR].name],data.card[foes[ODD_DUEL].name]])assert.ok(root.innerHTML.includes(line));
+ for(const [tab,id,line] of [['weapon',ODD_BLADE,data.weapon[blades[ODD_BLADE].name]],['armor',ODD_ARMOR,data.armor[armors[ODD_ARMOR].name]],['card',ODD_CATALOG_ID,data.card[foes[ODD_DUEL].name]]]){
+  showCatalog(tab);showCatalogDetail(id);assert.ok(root.querySelector('#catalog-detail').innerHTML.includes(line));
+  assert.doesNotMatch(root.innerHTML,/data-rift-enter|data-rift-battle/);
+ }
  const addenda=oukanCatalogAddenda;
  const notes=Object.entries(addenda).flatMap(([kind,rows])=>Object.entries(rows).map(([name,[milestone,line]])=>({kind,name,milestone,line})));
  assert.equal(notes.length,10);assert.equal(new Set(notes.map(n=>n.line)).size,10);
@@ -136,7 +138,7 @@ vm.runInContext(`
  assert.deepEqual(imported.catalogRead,{'hero:0':3});
  assert.equal(normalProgress({xp:0,catalogRead:null}).catalogRead,null);
  console.log('Per-save NEW: fresh, legacy, locked, multiple milestones, one item count, saved reload, rumor archive');
- console.log('137 unique fragments; 133 catalog detail screens and four spoiler-gated rift records passed');
+ console.log('137 unique fragments; 134 catalog detail screens and spoiler-gated encounter records passed');
 `,c);
 const out=process.argv[2];
 if(out){

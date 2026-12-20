@@ -14,9 +14,10 @@ vm.runInContext(`
  progress.cards[0]=1;progress.xp=levels.at(-1);
  assert.equal(catalogComplete(),false);assert.equal(progress.best[FINAL_DUEL],1);
  assert.equal(eligibleHero(2),false);assert.equal(riftOpen(),false);assert.equal(trueAvailable(),true);
- home();tap('data-true-route');assert.equal(slotRead(activeSlot).progress.story.trueStage,'lesson');assert.equal(riftOpen(),false);
+ home();assert.match(root.innerHTML,/石の回廊へ/);assert.doesNotMatch(root.innerHTML,/data-rift-enter/);tap('data-true-route');assert.equal(slotRead(activeSlot).progress.story.trueStage,'lesson');assert.equal(riftOpen(),false);
  click({trueStep:'lesson'});assert.equal(slotRead(activeSlot).progress.story.trueStage,'practice');assert.equal(riftOpen(),false);assert.match(root.innerHTML,/縄を通して帰り道/);
  click({trueStep:'practice'});assert.equal(slotRead(activeSlot).progress.story.trueStage,'search');assert.equal(riftOpen(),true);assert.equal(catalogComplete(),false);
+ showCatalog('enemy');assert.doesNotMatch(root.innerHTML,/data-rift-enter|data-rift-battle/);home();tap('data-true-route');
  assert.match(root.innerHTML,/通行札.*ランタン/);assert.match(root.innerHTML,/通行札が裂け目と同じ光を放つ/);click({trueStep:'search'});assert.equal(trueStage(),'raul');
  click({trueStep:'raul'});assert.equal(foeOf(g),foes[ODD_DUEL]);assert.equal(g.trueRaul,true);
  g.foe=1;g.nextMove='jab';click({act:'attack'});assert.equal(trueStage(),'monster');assert.ok(progress.best[ODD_DUEL]);
@@ -38,7 +39,8 @@ vm.runInContext(`
  g.foe=1;g.nextMove='riftClaw';click({act:'attack'});assert.equal(trueStage(),'seal');assert.equal(g.gold,0);assert.equal(progress.oddWins,before.oddWins);assert.equal(progress.best[ODD_DUEL],before.best);assert.equal(progress.gold,before.gold);
  tap('data-true-route');assert.match(root.innerHTML,/裂け目だけを閉じる/);assert.doesNotMatch(root.innerHTML,/TRUE END/);
  click({trueStep:'seal'});assert.equal(slotRead(activeSlot).progress.story.trueStage,'seen');assert.match(root.innerHTML,/TRUE END/);
- tap('data-home');tap('data-true-route');assert.match(root.innerHTML,/TRUE END/);
+ tap('data-home');assert.match(root.innerHTML,/狭間の記憶/);tap('data-rift-enter');assert.match(root.innerHTML,/裂け目はもう閉じている.*奇人に再挑戦/);
+ assert.doesNotMatch(root.innerHTML,/図鑑外|存在しない頁/);tap('data-home');tap('data-true-route');assert.match(root.innerHTML,/TRUE END/);
  assert.equal(allMonsters.includes(oukanTrueBattle.foe),false);
  `,c,{filename:'true-route-check'});
  console.log('PASS TRUE END: old save, ordinary catalog, Raul duel, monster checkpoint/loss/retry, co-op forecast, intact catalog/RTA, seal, replay');

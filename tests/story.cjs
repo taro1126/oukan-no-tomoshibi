@@ -57,7 +57,7 @@ vm.runInContext(`
  assert.equal(campaignEncounterLine({e:0},foes[0]),foes[0].quote);
  assert.match(root.innerHTML,/旧採掘場への坂道.*森クリアで解放/);
  assert.doesNotMatch(root.innerHTML,/板張りの稽古場|洞窟クリアで解放|40%|7手以内/);
- assert.equal((root.innerHTML.match(/？？？/g)||[]).length,4);
+ assert.equal((root.innerHTML.match(/？？？/g)||[]).length,3);
  progress.best[0]=1;progress.dungeonClears.forest=1;showArena();
  assert.match(root.innerHTML,/板張りの稽古場.*洞窟クリアで解放/);
  assert.doesNotMatch(root.innerHTML,/霜の峠|冥界クリアで解放/);

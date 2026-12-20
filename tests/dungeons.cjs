@@ -167,7 +167,7 @@ check(()=>{
 });
 check(()=>{
  startNew();assert.ok(rootMock.innerHTML.includes('data-arena'));assert.ok(rootMock.innerHTML.includes('data-roam-open'));assert.ok(rootMock.innerHTML.includes('data-dungeons'));assert.ok(!rootMock.innerHTML.includes('data-enemy'));assert.ok(!rootMock.innerHTML.includes('data-start'));assert.ok(!rootMock.innerHTML.includes(foes[0].name));
- click({},'data-arena');assert.ok(rootMock.innerHTML.includes('門前広場の入口'));assert.ok(rootMock.innerHTML.includes('assets/locations/arena.webp'));assert.ok(!rootMock.innerHTML.includes(foes[0].name));assert.ok(rootMock.innerHTML.includes('data-enemy="1" class="challenge venue-choice" disabled'));
+ click({},'data-arena');assert.ok(rootMock.innerHTML.includes('門前広場の入口'));assert.ok(rootMock.innerHTML.includes('assets/locations/arena.webp'));assert.ok(!rootMock.innerHTML.includes(foes[0].name));assert.ok(rootMock.innerHTML.includes('data-arena="1" class="challenge venue-choice" disabled'));
  click({enemy:'0'});assert.ok(rootMock.innerHTML.includes(foes[0].name));assert.ok(rootMock.innerHTML.includes('class="battle-player-level">Lv. '+g.lv));finish();
  const report=rootMock.innerHTML;
  assert.match(report,/result-amounts.*ゴールド.*経験値.*result-level-up.*戦利品.*火紋の剣.*攻略報酬.*result-unlocks.*森・3連戦.*data-recruit-open/);
@@ -473,7 +473,9 @@ check(()=>{
 });
 
 check(()=>{
- startNew(); progress.dungeonClears.underworld=1;progress.best[3]=3; showArena();
+ startNew(); progress.dungeonClears.underworld=1;progress.dungeonClears.frost=1;progress.best[3]=3; showArena();
+ assert.doesNotMatch(rootMock.innerHTML,/data-arena="3"|data-enemy=/);showDungeons('frost');assert.match(rootMock.innerHTML,/theme-frost.*data-arena="3".*theme-underworld/);
+ showArena(3);assert.match(rootMock.innerHTML,/峠の見張り小屋.*data-enemy="3"/);showArena();
  assert.ok(duelOpen(4));assert.ok(!duelOpen(5)&&!duelOpen(6));
  assert.ok(rootMock.innerHTML.includes('旧闘技場で勝利すると解放')&&!rootMock.innerHTML.includes('data-enemy="6"'));
  progress.best[4]=1;showArena();assert.ok(duelOpen(5)&&!duelOpen(6));
@@ -488,6 +490,10 @@ check(()=>{
  assert.equal(monsterDropTable(foes[5],cardRateMultiplier({b:18,a:0})).at(-1).rate,.015);
  assert.equal(monsterDropTable(foes[5],cardRateMultiplier({b:0,a:18})).at(-1).rate,.015);
  assert.equal(monsterDropTable(foes[5],cardRateMultiplier({b:18,a:18})).at(-1).rate,.03);
+ const previousGear=[progress.weapon,progress.armor];progress.cards[0]=1;
+ progress.weapon=0;progress.armor=0;const baselinePanel=dropDetails(foes[5]);
+ progress.weapon=18;progress.armor=18;assert.equal(dropDetails(foes[5]),baselinePanel);assert.ok(baselinePanel.includes('基本 0.75%'));
+ [progress.weapon,progress.armor]=previousGear;
  progress.cards[0]=1;
  assert.ok(!collectMonsterDrops(foes[0],()=>.3,{b:0,a:0}).some(x=>x.kind==='card'));
  assert.ok(collectMonsterDrops(foes[0],()=>cardDropRate(foes[0])*2,{b:18,a:18}).some(x=>x.kind==='card'));
@@ -507,8 +513,8 @@ check(()=>{
  progress.best[FINAL_DUEL]=2;assert.ok(!riftOpen());assert.ok(endlessOpen());
  progress.best[FINAL_DUEL]=3;
  delete progress.cards[31];assert.ok(!riftOpen());progress.cards[31]=1;assert.equal(cardSlots(),0);assert.ok(riftOpen());
- showCatalog('enemy');assert.ok(rootMock.innerHTML.includes('data-rift-enter'));assert.ok(!rootMock.innerHTML.includes('奇人'));
- click({},'data-rift-enter');assert.ok(rootMock.innerHTML.includes('No. 000'));assert.ok(!rootMock.innerHTML.includes('奇人'));assert.ok(!rootMock.innerHTML.includes('data-rift-gear'));
+ showCatalog('enemy');assert.ok(!rootMock.innerHTML.includes('data-rift-enter'));assert.ok(!rootMock.innerHTML.includes('奇人'));
+ progress.story={ending:'seen'};home();assert.ok(rootMock.innerHTML.includes('data-rift-enter'));click({},'data-rift-enter');assert.ok(rootMock.innerHTML.includes('空間の狭間'));assert.ok(!rootMock.innerHTML.includes('奇人'));assert.ok(!rootMock.innerHTML.includes('data-rift-gear'));
  click({},'data-rift-battle');assert.equal(foeOf(g).name,'奇人');assert.ok(rootMock.innerHTML.includes('kijin-odd.webp'));
  assert.equal(planIntent({...g,chargeStreak:0},()=>.8),'heavy');
  assert.equal(isHidden({...g,turn:1}),true);
@@ -535,7 +541,7 @@ check(()=>{
  assert.ok(!catalogEntries('card').some(x=>x.name.includes('奇人')));
  assert.ok(!catalogEntries('weapon').some(x=>x.sprite===ODD_BLADE));assert.ok(!catalogEntries('armor').some(x=>x.sprite===ODD_ARMOR));
  assert.ok(!catalogDisplay('weapon').some(x=>x.label==='その他'));assert.ok(!catalogDisplay('armor').some(x=>x.label==='その他'));
- const sources=new Set([...forgeRecipes.map(e=>e.id),...goods.filter(x=>x.gear).map(x=>x.id),...Object.values(dungeonRewards).flat(),'b16',...bookMonsters().flatMap(f=>monsterDropTable(f).filter(x=>x.kind==='gear').map(x=>x.key))]);
+ const sources=new Set([...forgeRecipes.map(e=>e.id),...goods.filter(x=>x.gear).map(x=>x.id),...Object.values(dungeonRewards).flat(),'b16',...allMonsters.flatMap(f=>monsterDropTable(f).filter(x=>x.kind==='gear').map(x=>x.key))]);
  for(const [type,items] of [['b',blades],['a',armors]])items.forEach((x,i)=>{if(x.drop&&!x.godReward)assert.ok(sources.has(type+i),x.name)});
 
  assert.equal(monsterDropTable(foes[5]).at(-1).key,31);assert.equal(monsterDropTable(foes[6]).at(-1).key,32);
@@ -960,20 +966,18 @@ check(()=>{
  assert.equal(step({...g,lastAction:'spell'},'attack',()=>.5).turnDamage.dealt,18);
 });
 check(()=>{
- startNew();assert.equal(riftArchive(false),'');
- progress.duelSeen[ODD_DUEL]=true;assert.ok(riftArchive(true).includes('rift-shadow-card'));assert.ok(!riftArchive(true).includes('奇人のカード'));assert.ok(!riftArchive(true).includes('rift-shadow-b'));
- progress.best[ODD_DUEL]=1;progress.loot.b22=true;
- assert.ok(riftArchive(true).includes('奇人の残響刀')&&!riftArchive(true).includes('奇人の面影衣'));
- assert.ok(riftArchive(true).includes('b22.webp')&&!riftArchive(true).includes('a21.webp'));
- assert.ok(riftArchive(true).includes('武器 ・ 入手済み')&&riftArchive(true).includes('aria-label="未入手の防具"'));
- delete progress.loot.b22;
- const hidden=riftArchive(true);assert.equal((hidden.match(/role="img" aria-label="未入手の/g)||[]).length,3);
- assert.ok(!hidden.includes('奇人')&&!hidden.includes('gear-stats')&&!hidden.includes('レジェンド'));
- progress.cards[ODD_CATALOG_ID]=1;progress.loot.b22=true;progress.loot.a21=true;
- const revealed=riftArchive(true);assert.ok(revealed.includes('奇人のカード')&&revealed.includes('奇人の残響刀')&&revealed.includes('奇人の面影衣'));
- assert.ok(!revealed.includes('rift-shadow-ink'));
- showCatalog('weapon');assert.ok(!rootMock.innerHTML.includes('奇人の残響刀'));
- showCatalog('armor');assert.ok(!rootMock.innerHTML.includes('奇人の面影衣'));
+ startNew();
+ for(const [tab,key,id] of [['weapon','sprite',ODD_BLADE],['armor','sprite',ODD_ARMOR],['card','cardId',ODD_CATALOG_ID],['enemy','monsterId',ODD_CATALOG_ID]])
+  assert.ok(!catalogEntries(tab).some(e=>e[key]===id));
+ progress.duelSeen[ODD_DUEL]=true;progress.best[ODD_DUEL]=1;progress.loot.b22=true;
+ showCatalog('enemy');assert.match(rootMock.innerHTML,/奇人/);assert.doesNotMatch(rootMock.innerHTML,/data-rift-enter|data-rift-battle/);
+ showCatalog('weapon');assert.match(rootMock.innerHTML,/奇人の残響刀/);
+ showCatalog('armor');assert.doesNotMatch(rootMock.innerHTML,/奇人の面影衣/);
+ showCatalog('card');assert.ok(!catalogEntries('card').some(e=>e.cardId===ODD_CATALOG_ID));
+ progress.cards[ODD_CATALOG_ID]=1;progress.loot.a21=true;
+ for(const [tab,key,id] of [['weapon','sprite',ODD_BLADE],['armor','sprite',ODD_ARMOR],['card','cardId',ODD_CATALOG_ID]]){
+  const section=catalogDisplay(tab).find(x=>x.label==='空間の狭間');assert.ok(section?.items.some(e=>e.id===id&&e[key]===id&&e.known));
+ }
 });
 check(()=>{
  startNew();const ice={...fresh(0,ABSOLUTE_FROST_BLADE),foe:99,mp:12,nextMove:'heavy'};

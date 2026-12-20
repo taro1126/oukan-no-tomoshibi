@@ -815,7 +815,7 @@ function beginTrueBoss(){
 }
 function trueHomeDoor(){
  if(!trueAvailable())return '';
- const label=trueStage()==='seen'?'真の終幕を読み返す':!trueStage()?'石の回廊の傷を調べる':'裂け目の調査を続ける';
+ const label=trueStage()==='seen'?'真の終幕を読み返す':!trueStage()?'石の回廊へ':'狭間の調査を続ける';
  return '<button class="story-replay" type="button" data-true-route>'+label+'</button>';
 }
 function campaignStoryNote(heading,line){
@@ -839,7 +839,7 @@ function home({afterRecruit=false}={}){
  if(forestCardPending()&&!afterRecruit){showForestCard();return}
  root.innerHTML=homeNavigation()+(afterRecruit&&forestCardPending()?'<section class="card campaign-next"><div><p class="kicker">工房からの呼び出し</p><h2>オルドが待っている</h2><p>森から戻ったら渡したいものがあるそうだ。</p></div><button data-forest-card-meet>工房へ</button></section>':campaignHome())+(globalThis.kijinRTA?.guide(progress,duelOpen(FINAL_DUEL)&&!progress.best[FINAL_DUEL])||'')+loadoutDoor()+
  '<nav class="hub-tools" aria-label="冒険の支度">'+roomButton('shop','道具屋','回復・買い物')+roomButton('forge','工房','作成・カード枠')+'</nav>'+materialMarkPanel('home')+
- adventureHome()+catalogHome()+trueHomeDoor()+(globalThis.kijinStory&&progress.best[FINAL_DUEL]?'<button class="story-replay" type="button" data-story-ending>終幕を読み返す</button>'+(progress.story?.ending==='seen'?'<button class="story-replay" type="button" data-story-journal>渡り門の記録</button>':'')+'':'');
+ adventureHome()+catalogHome()+trueHomeDoor()+((trueStage()==='seen'||!trueAvailable())&&riftOpen()?riftDoor():'')+(globalThis.kijinStory&&progress.best[FINAL_DUEL]?'<button class="story-replay" type="button" data-story-ending>終幕を読み返す</button>'+(progress.story?.ending==='seen'?'<button class="story-replay" type="button" data-story-journal>渡り門の記録</button>':'')+'':'');
 }
 function forestCardPending(){return dungeonClearCount('forest')>0&&!ownedCardCount()}
 function merchantScene(venue,quote,{gift=false}={}){
@@ -1063,7 +1063,7 @@ function duelResultControls(state){
  if(state.storyRoad&&state.end==='win'){
   return globalThis.kijinResultUI.actions([{...resultAction('data-start','洞窟の救出へ',true,'cave'),icon:'arrow'},resultAction('data-home','拠点で準備する')]);
  }
- const rows=[resultAction('data-retry','もう一戦'),state.rift?resultAction('data-rift-enter','狭間へ戻る'):resultAction('data-arena','街と街道へ')];
+ const rows=[resultAction('data-retry','もう一戦'),state.rift?resultAction('data-rift-enter','狭間へ戻る'):resultAction('data-arena',state.e===3?'見張り小屋へ戻る':'現地へ戻る',false,state.e)];
  if(state.end==='win'&&state.rift)rows.push(resultAction('data-forge-limit','限界突破へ'));
  else if(state.end==='win'&&state.e===FINAL_DUEL)rows.push(resultAction('data-endless','無限連戦へ'));
  rows.push(resultAction('data-home',progress.story?.ending==='pending'&&state.e===FINAL_DUEL&&!state.rift?'門を見届ける':'拠点へ',true));
@@ -1411,12 +1411,12 @@ function catalogEntries(kind){
  if(kind==='special')return specialCatalogEntries();
  const equip=(set,type,eligible)=>set.map((x,i)=>({...x,lore:catalogLore(kind,x.name),known:eligible(i),gear:type,sprite:i}));
  if(kind==='hero')return heroes.map((x,i)=>({...x,name:typeof heroDisplayName==='function'?heroDisplayName(i):x.name,originalName:x.name,lore:catalogLore(kind,x.name),known:eligibleHero(i),set:'figures',sprite:heroSprite(i)}));
- if(kind==='weapon')return equip(blades,'b',eligibleBlade).filter(x=>x.sprite!==ODD_BLADE);
- if(kind==='armor')return equip(armors,'a',eligibleArmor).filter(x=>x.sprite!==ODD_ARMOR);
- if(kind==='card')return bookMonsters().map(f=>{const i=allMonsters.indexOf(f);return {name:cardName(i),lore:catalogLore('card',f.name),known:cardOwned(i),cardId:i,group:cardRankNames[cardRank(f)],desc:cardRows[i][3]+(i===0?" ／ 入手：森の初クリア後、工房 ／ "+duelPlaceName(0):" ／ 入手："+(dungeonForEnemy(f)?.name||(wild.includes(f)?"遠征の探索":duelPlaceName(foes.indexOf(f)))))}});
+ if(kind==='weapon')return equip(blades,'b',eligibleBlade).filter(x=>x.sprite!==ODD_BLADE||x.known);
+ if(kind==='armor')return equip(armors,'a',eligibleArmor).filter(x=>x.sprite!==ODD_ARMOR||x.known);
+ if(kind==='card')return allMonsters.filter((_,i)=>i!==ODD_CATALOG_ID||cardOwned(i)).map(f=>{const i=allMonsters.indexOf(f);return {name:cardName(i),lore:catalogLore('card',f.name),known:cardOwned(i),cardId:i,group:cardRankNames[cardRank(f)],desc:cardRows[i][3]+(i===0?" ／ 入手：森の初クリア後、工房 ／ "+duelPlaceName(0):" ／ 入手："+(i===ODD_CATALOG_ID?'空間の狭間':dungeonForEnemy(f)?.name||(wild.includes(f)?"遠征の探索":duelPlaceName(foes.indexOf(f)))))}});
  const enemy=(f,known,group,record)=>({f,monsterId:allMonsters.indexOf(f),name:f.name,known,group:isLegend(f)?'レジェンド':isBoss(f)?'ボス':isRare(f)?'レア':group,
-   lore:catalogLore('enemy',f.name),desc:(f.quote||((progress.trailWins[trail.indexOf(f)]||0)>0?f.style:'')||'')+' HP '+f.hp+' ・'+record+(dungeonForEnemy(f)?' ／ 出現：'+dungeonForEnemy(f).name:wild.includes(f)?' ／ 出現：遠征':foes.includes(f)?' ／ 出現：'+duelPlaceName(foes.indexOf(f)):''),set:'figures',sprite:enemySprites[f.name]});
- return bookMonsters().map(f=>{
+   lore:catalogLore('enemy',f.name),desc:(f.quote||((progress.trailWins[trail.indexOf(f)]||0)>0?f.style:'')||'')+' HP '+f.hp+' ・'+record+(f===foes[ODD_DUEL]?' ／ 出現：空間の狭間':dungeonForEnemy(f)?' ／ 出現：'+dungeonForEnemy(f).name:wild.includes(f)?' ／ 出現：遠征':foes.includes(f)?' ／ 出現：'+duelPlaceName(foes.indexOf(f)):''),set:'figures',sprite:enemySprites[f.name]});
+ return allMonsters.filter((_,i)=>i!==ODD_CATALOG_ID||Boolean(progress.best[ODD_DUEL])).map(f=>{
   let i=foes.indexOf(f);
   if(i>=0)return enemy(f,duelKnown(i),'決闘',progress.best[i]?stars(progress.best[i]):'遭遇済み');
   i=wild.indexOf(f);
@@ -1433,10 +1433,10 @@ const monsterSections=[
 ];
 const catalogSections={
  weapon:[['旅立ち・遠征',[STARTER_BLADE,0,5,6]],['森',[1,13]],
-  ['洞窟',[3,17,8,9,14,2,12]],['霜の峠',[23,24]],['冥界',[4,10,15]],['街と街道',[11,7,16,18]],['道具屋',[19,20]]],
+  ['洞窟',[3,17,8,9,14,2,12]],['霜の峠',[23,24]],['冥界',[4,10,15]],['街と街道',[11,7,16,18]],['道具屋',[19,20]],['空間の狭間',[ODD_BLADE]]],
  armor:[['旅立ち',[0,1,11,3]],['森',[5,6,2,16,13]],
-  ['洞窟',[7,8,12,17,14]],['霜の峠',[22]],['冥界',[4,9,10,15]],['街と街道',[18]],['道具屋',[19,20]]],
- enemy:monsterSections,card:monsterSections.map(([label,ids])=>[label==='遠征'?'遠征の探索（専用の敵）':label,ids])
+  ['洞窟',[7,8,12,17,14]],['霜の峠',[22]],['冥界',[4,9,10,15]],['街と街道',[18]],['道具屋',[19,20]],['空間の狭間',[ODD_ARMOR]]],
+ enemy:[...monsterSections,['空間の狭間',[ODD_CATALOG_ID]]],card:[...monsterSections.map(([label,ids])=>[label==='遠征'?'遠征の探索（専用の敵）':label,ids]),['空間の狭間',[ODD_CATALOG_ID]]]
 };
 function catalogDisplay(kind,entries=catalogEntries(kind)){
  if(kind==='special')return [['物語の品',false],['カード枠の鍵',true]].map(([label,key])=>({label,items:entries.filter(x=>(x.keyId!==undefined)===key).map(x=>({...x,number:catalogNumber(x.id)}))})).filter(x=>x.items.length);
@@ -1469,46 +1469,23 @@ function riftOpen(){
  return progress.best[FINAL_DUEL]===3&&(duelKnown(ODD_DUEL)||catalogComplete());
 }
 function riftDoor(){
- return '<button type="button" class="rift-door" data-rift-enter><img src="assets/ui/rift-book.svg" width="800" height="248" alt="">'+
-  '<span class="rift-door-label"><small>存在しない頁 · No. 000</small><strong>空間の狭間</strong><span>頁をめくる　›</span></span></button>';
-}
-function unknownRiftRelic(kind,label){
- return '<div class="rift-relic-hidden" role="img" aria-label="未入手の'+label+'"><div class="rift-relic-shadow"><span class="rift-shadow-ink rift-shadow-'+kind+'"></span></div></div>';
-}
-function oddCardRecord(seen){
- const owned=cardOwned(ODD_CATALOG_ID);
- if(!owned)return seen?unknownRiftRelic('card','カード'):'';
- return '<aside class="rift-relic"><div class="rift-relic-art">'+sealedCardArt(ODD_CATALOG_ID,'rift-card')+'</div>'+
-  '<div><p class="kicker">図鑑外のカード</p><h3>奇人のカード</h3>'+
-  '<span class="rift-legend">レジェンド</span><p>'+cardRows[ODD_CATALOG_ID][3]+'</p>'+catalogFragment('card',foes[ODD_DUEL].name)+'</div></aside>';
-}
-function oddGearRecords(){
- if(!progress.best[ODD_DUEL])return '';
- return [['b',ODD_BLADE,'武器'],['a',ODD_ARMOR,'防具']].map(([type,i,label])=>{
-  const owned=type==='b'?eligibleBlade(i):eligibleArmor(i);
-  if(!owned)return unknownRiftRelic(type,label);
-  const item=type==='b'?effectiveWeapon(i):armors[i];
-  return '<article class="rift-relic rift-gear-record" data-rift-gear="'+type+i+'"><div class="rift-relic-art">'+gearArt(type,i,'rift-gear-image')+'</div>'+
-   '<div><p class="kicker">'+label+' ・ 入手済み</p><h3>'+item.name+'</h3>'+gearStats(type,item)+'<p>入手：工房で作成</p>'+catalogFragment(type==='b'?'weapon':'armor',item.name)+'</div></article>';
- }).join('');
-}
-function riftArchive(seen){
- const records=oddCardRecord(seen)+oddGearRecords();
- return records?'<section class="rift-archive" aria-labelledby="rift-archive-title"><h3 id="rift-archive-title">図鑑外</h3><div class="rift-archive-items">'+records+'</div></section>':'';
+ const replay=trueStage()==='seen';
+ return '<button type="button" class="story-replay" data-rift-enter>'+(replay?'狭間の記憶（奇人に再挑戦）':'空間の狭間へ')+'</button>';
 }
 function showRift(reveal=false){
  if(!riftOpen())return;
+ if(trueAvailable()&&trueStage()!=='seen'){openTrueRoute();return}
  g=null;run=null;
  const seen=duelKnown(ODD_DUEL),f=foes[ODD_DUEL];
- root.innerHTML='<section class="card rift-battle rift-chamber'+(reveal?' rift-arrival':'')+'"><div class="catalog-top"><button data-catalog-open>← 図鑑</button><h2>空間の狭間</h2><span></span></div>'+
+ root.innerHTML='<section class="card rift-battle rift-chamber'+(reveal?' rift-arrival':'')+'"><div class="catalog-top"><button data-home>← 拠点</button><h2>空間の狭間</h2><span></span></div>'+
  '<div class="rift-tableau"><img class="rift-landscape" src="assets/ui/rift-space.svg" width="900" height="510" alt="">'+
- '<strong class="rift-number">No. 000</strong>'+art('figures',enemySprites[f.name],'rift-figure'+(seen?'':' is-unknown'))+
- '<div class="rift-inscription"><p class="kicker">存在しない頁</p><h3>'+(seen?f.name:'登録なし')+'</h3></div></div>'+
- '<p class="rift-flavor">閉じたはずの図鑑に、まだ一頁だけ残っている。</p>'+
+ '<strong class="rift-number">石の回廊の向こう</strong>'+art('figures',enemySprites[f.name],'rift-figure'+(seen?'':' is-unknown'))+
+ '<div class="rift-inscription"><p class="kicker">'+(trueStage()==='seen'?'狭間の記憶':'空間の狭間')+'</p><h3>'+(seen?f.name:'誰かがいる')+'</h3></div></div>'+
+ '<p class="rift-flavor">'+(trueStage()==='seen'?'裂け目はもう閉じている。ラウルと向き合った戦いを思い返す。':'灯りの届かない場所に、人の気配がある。')+'</p>'+
  (progress.best[ODD_DUEL]?catalogFragment('enemy',f.name):'')+
  (progress.best[ODD_DUEL]&&globalThis.kijinStory&&(!trueAvailable()||['monster','seal','seen'].includes(trueStage()))?campaignStoryNote('名のない通行札',globalThis.kijinStory.riftRecord):'')+
  (progress.oddWins?'<p class="rift-odds gold">次の勝利で限界突破の印：'+percent.format(breakSealRate(breakSealsEarned(progress)))+'</p>':'')+
- '<button type="button" class="rift-challenge" data-rift-battle>'+(trueAvailable()&&trueStage()!=='seen'?(trueStage()?'裂け目の調査を続ける':'頁をめくる'):seen?'奇人に挑む':'頁をめくる')+'</button>'+riftArchive(seen)+'</section>';
+ '<button type="button" class="rift-challenge" data-rift-battle>'+(seen?'奇人に再挑戦':'気配の方へ進む')+'</button></section>';
  const button=root.querySelector('[data-rift-battle]');
  if(reveal)button?.closest('.rift-chamber')?.scrollIntoView({block:'start',behavior:'instant'});
  button?.focus({preventScroll:true});
@@ -1527,7 +1504,7 @@ function showCatalog(kind=catalogTab,focus=true){
  const entering=!root.querySelector('.catalog');
  root.innerHTML='<section class="card catalog"><div class="catalog-top"><button type="button" data-home>← 拠点</button><h2>図鑑</h2><span class="gold" role="status">'+known+' / '+core.length+(frost.length&&dungeonOpen(frostPass)?' <small>峠 '+frost.filter(x=>x.known).length+' / '+frost.length+'</small>':'')+'</span></div>'+roomArt('archive','room-banner')+
   '<nav class="catalog-tabs'+(Object.hasOwn(tabs,'special')?' has-special':'')+(Object.hasOwn(tabs,'rumor')?' has-rumors':'')+'" aria-label="図鑑カテゴリ">'+Object.entries(tabs).map(([k,text])=>'<button type="button" data-catalog-tab="'+k+'" aria-pressed="'+(k===kind)+'">'+text+'<small class="catalog-tab-new" data-catalog-tab-new="'+k+'"'+(fresh[k]?'':' hidden')+'>'+(fresh[k]?'新着 '+fresh[k]+'件':'')+'</small></button>').join('')+'</nav>'+
-  '<p class="catalog-swipe-hint">‹　左右にスワイプでカテゴリ切替　›</p>'+(riftOpen()?riftDoor():'')+(kind==='rumor'?'<p class="muted">旅の途中で拾った、名もない書き残し。どの断片からでも読める。</p>':'')+catalogGrids(kind,entries)+
+  '<p class="catalog-swipe-hint">‹　左右にスワイプでカテゴリ切替　›</p>'+(kind==='rumor'?'<p class="muted">旅の途中で拾った、名もない書き残し。どの断片からでも読める。</p>':'')+catalogGrids(kind,entries)+
   '<dialog id="catalog-detail" class="catalog-detail" aria-labelledby="catalog-detail-title"></dialog></section>';
  if(focus)(root.querySelector(entering?'[data-home]':'[data-catalog-tab="'+kind+'"]'))?.focus();
 }
@@ -1555,6 +1532,8 @@ const duelPlaces=[
  {name:'旧闘技場',activity:'闘技場を預かるドラガンに会う',stage:'duel-old-arena'},
  {name:'渡り門の前',activity:'門を預かる者に会う',stage:'arena-threshold'}
 ];
+const townDuelPlaces=[0,1,2,4,5];
+const duelVenueArt=['assets/locations/arena.webp','assets/stages/forest.webp','assets/stages/duel-training.svg','assets/stages/frost-pass.webp','assets/locations/arena.webp','assets/ui/okan-title-gate.webp'];
 const duelPlaceName=i=>duelPlaces[i]?.name||(i===ODD_DUEL?'空間の狭間':'決闘');
 const duelKnown=i=>Boolean(progress.duelSeen[i]||progress.best[i]);
 function duelRequirement(i){return ['','森クリアで解放','洞窟クリアで解放','霜の峠・7連戦をクリアすると解放','冥界クリアで解放','旧闘技場で勝利すると解放'][i]||''}
@@ -1674,9 +1653,13 @@ function adventureHome(){
 function venueHeader(title,id){
  return '<div class="catalog-top"><button data-home>← 拠点</button><h2>'+title+'</h2><span></span></div>'+roomArt(id,'room-banner');
 }
-function duelStoryScene(attr,title,lines,actions){
+function duelVenueHeader(i){
+ const pass=i===3,label=pass?'← 霜の峠':'← 街と街道',back=pass?'data-dungeons="frost"':'data-arena',title=pass?'峠の見張り小屋':duelPlaceName(i);
+ return '<div class="catalog-top"><button '+back+'>'+label+'</button><h2>'+title+'</h2><span></span></div><img class="room-banner" src="'+duelVenueArt[i]+'" alt="" width="720" height="230">';
+}
+function duelStoryScene(attr,title,lines,actions,i){
  g=null;run=null;
- root.innerHTML='<section class="card venue arena" '+attr+'>'+venueHeader(title,'arena')+
+ root.innerHTML='<section class="card venue arena" '+attr+'>'+duelVenueHeader(i)+
   lines.map(entry=>{const [speaker,line]=Array.isArray(entry)?entry:['鏡の剣士 セドリク',entry];return campaignStoryNote(speaker,line)}).join('')+
   globalThis.kijinResultUI.actions(actions)+'</section>';
  globalThis.scrollTo?.(0,0);
@@ -1685,29 +1668,39 @@ function duelStoryScene(attr,title,lines,actions){
 function showCedricLead(){
  const lines=globalThis.kijinStory?.cedricLead;
  if(!duelOpen(2)||!lines?.length)return;
- duelStoryScene('data-cedric-scene','板張りの稽古場',lines,[resultAction('data-cedric-return','話を胸に留める',true)]);
+ duelStoryScene('data-cedric-scene','板張りの稽古場',lines,[resultAction('data-cedric-return','話を胸に留める',true)],2);
 }
 function showGateDuelPrelude(){
  const lines=globalThis.kijinStory?.beforeGateDuel;
  if(!duelOpen(FINAL_DUEL)||!lines?.length)return;
- duelStoryScene('data-gate-prelude','渡り門の前',lines,[resultAction('data-gate-duel-start','ヴァルドに挑む',true),resultAction('data-arena','街と街道へ')]);
+ duelStoryScene('data-gate-prelude','渡り門の前',lines,[resultAction('data-gate-duel-start','ヴァルドに挑む',true),resultAction('data-arena','渡り門の前へ',false,FINAL_DUEL)],FINAL_DUEL);
 }
 function showArena(goal){
  g=null;run=null;
- const nextLocked=duelPlaces.findLastIndex((_,i)=>duelOpen(i))+1;
  const gate=!duelKnown(0)&&globalThis.kijinStory?.atTheGate;
  const returned=Boolean(progress.best[0]&&dungeonClearCount('forest')&&!progress.best[1]);
  const meeting=returned&&globalThis.kijinStory;
  const introduction=meeting?'<aside class="story-note"><p class="kicker">'+meeting.gateReturnTitle+'</p>'+meeting.gateReturn.map(line=>'<p>'+line+'</p>').join('')+'</aside>':gate?'<aside class="story-note"><p class="kicker">閉ざされた門</p>'+gate.map(line=>'<p>'+line+'</p>').join('')+'</aside>':'<p>ヴェルナと街道で、訪ねる場所を選ぶ。</p>';
  const cedric=duelOpen(2)&&globalThis.kijinStory?.cedricLead?.length?'<div class="story-note"><p>オルドに教わった稽古場。渡り門に詳しい元門番のことを、セドリクなら知っているかもしれない。</p><button type="button" data-cedric-lead>'+(!progress.story?.cedricLeadSeen?'セドリクに話を聞く':'セドリクとの話を読み返す')+'</button></div>':'';
- const frost=dungeonOpen(dungeonById.frost)&&!dungeonClearCount('frost')?'<div class="story-note"><p>冥界へ下る古い道を知る人が、峠の見張り小屋にいる。</p><button type="button" data-dungeons="frost">霜の峠・7連戦を見に行く</button></div>':Number(goal)===3&&!progress.best[3]?campaignStoryNote('峠の見張り小屋',globalThis.kijinStory?.sigulVisit):'';
- root.innerHTML='<section class="card venue arena">'+venueHeader(meeting?'門前広場':'街と街道','arena')+introduction+cedric+frost+'<div class="stack">'+foes.slice(0,ODD_DUEL).map((f,i)=>{
-  if(!duelOpen(i)&&i!==nextLocked&&!(i===3&&dungeonOpen(dungeonById.frost)))return '<button type="button" class="challenge venue-choice" disabled><strong>？？？</strong></button>';
-  const p=duelPlaces[i]; const opponent=duelKnown(i)?'<span class="enemy-option">'+art('figures',enemySprites[f.name])+'<span><small>'+p.name+'</small><strong>'+f.name+'</strong></span></span>':'<span class="duel-place-label"><strong>'+p.name+'</strong>'+(duelOpen(i)?'<small>'+p.activity+'</small>':'')+'</span>';
-  return '<button data-enemy="'+i+'" class="challenge venue-choice" '+(duelOpen(i)?'':'disabled')+'>'+opponent+
-  '<span class="gold">'+(duelOpen(i)?stars(progress.best[i]||0):duelRequirement(i))+'</span></button>';
+ const i=String(goal??'').match(/^[0-5]$/)?Number(goal):-1;
+ const f=foes[i],p=duelPlaces[i],nextLocked=duelPlaces.findLastIndex((_,i)=>duelOpen(i))+1;
+ if(p&&duelOpen(i)){
+  const firstVisit=!progress.best[i];
+  const detail=i===3?(firstVisit?campaignStoryNote('峠の見張り小屋',globalThis.kijinStory?.sigulVisit):'<p>峠を預かるシグルが、いつもの場所で稽古を続けている。</p>'):i===2?cedric:i<=1?introduction:'<p>'+p.activity+'。</p>';
+  const title=duelKnown(i)?f.name:i===3?'シグルと手合わせする':p.activity;
+  const portrait=duelKnown(i)?art('figures',enemySprites[f.name]):'';
+  root.innerHTML='<section class="card venue arena duel-location" data-duel-location="'+i+'">'+duelVenueHeader(i)+detail+'<div class="stack"><button data-enemy="'+i+'" class="challenge venue-choice"><span class="enemy-option">'+portrait+'<strong>'+title+'</strong></span><span class="gold">'+stars(progress.best[i]||0)+'</span></button></div>'+(!saved?'<p class="muted">このブラウザでは記録を保存できません。</p>':'')+'</section>';
+  globalThis.scrollTo?.(0,0);
+  ((i===2&&!progress.story?.cedricLeadSeen&&root.querySelector('[data-cedric-lead]'))||root.querySelector('[data-enemy="'+i+'"]'))?.focus({preventScroll:true});return;
+ }
+ root.innerHTML='<section class="card venue arena">'+venueHeader(meeting?'門前広場':'街と街道','arena')+introduction+'<div class="stack">'+townDuelPlaces.map(j=>{
+  if(!duelOpen(j)&&j!==nextLocked)return '<button type="button" class="challenge venue-choice" disabled><strong>？？？</strong></button>';
+  const place=duelPlaces[j],person=foes[j];
+  const portrait=duelKnown(j)?art('figures',enemySprites[person.name]):'';
+  const label=duelKnown(j)?person.name:place.activity;
+  return '<button data-arena="'+j+'" class="challenge venue-choice" '+(duelOpen(j)?'':'disabled')+'><span class="enemy-option">'+portrait+'<span><strong>'+place.name+'</strong>'+(duelOpen(j)?'<small>'+label+'</small>':'')+'</span></span><span class="gold">'+(duelOpen(j)?'›':duelRequirement(j))+'</span></button>';
  }).join('')+'</div>'+(!saved?'<p class="muted">このブラウザでは記録を保存できません。</p>':'')+'</section>';
- ((Number(goal)===2&&!progress.story?.cedricLeadSeen&&root.querySelector('[data-cedric-lead]'))||root.querySelector('[data-enemy="'+(goal??'')+'"]:not(:disabled)')||root.querySelector('[data-home]'))?.focus();
+ globalThis.scrollTo?.(0,0);root.querySelector('[data-arena]:not(:disabled),[data-home]')?.focus({preventScroll:true});
 }
 function directedHuntGroups(){
  return monsterSections.flatMap(([label,ids])=>{
@@ -1829,7 +1822,7 @@ function showDungeons(goal){
  const intro=d.id==='frost'&&!clear?'冥界への古い道を知る人が、峠の見張り小屋にいる。雪を踏み、灯りを目指す。':d.id==='underworld'&&!opened?'峠の見張り小屋に、渡し場へ下る古い道を知る者がいる。':d.text;
  const lockedRoad=d.id==='cave'&&!opened&&dungeonClearCount('forest');
  const key={forest:'門前広場の番兵に勝つと解放',cave:lockedRoad?'旧採掘場への坂道を通れるようになると解放':'森をクリアすると解放',underworld:dungeonClearCount('frost')?'見張り小屋でシグルに勝つと解放':'霜の峠を越え、見張り小屋を訪ねると道が分かる'}[d.id];
- return '<article class="dungeon-tile theme-'+d.id+'"><div class="dungeon-heading"><h3>'+(!opened?lockGlyph():'')+d.title+'</h3><strong>'+d.rounds+'連戦</strong></div>'+stageArt(d.id,!opened)+'<p>'+intro+'</p><small>'+(opened?'目安 Lv.'+d.level+' ・ クリア '+clear+'回':key)+'</small><div class="dungeon-actions"><button data-start="'+d.id+'" '+(opened?'':'disabled')+'>'+(opened?(d.id==='frost'?'峠':d.name)+'へ':'未解放')+'</button>'+(lockedRoad?'<button data-arena="1">旧採掘場への坂道を訪ねる</button>':d.id==='underworld'&&!opened&&dungeonClearCount('frost')?'<button data-arena="3">シグルを訪ねる</button>':'')+(opened&&progress.supplies.incense?'<button class="trail-incense" data-incense-start="'+d.id+'">誘い香を使って出発（'+progress.supplies.incense+'個）</button>':'')+'</div></article>';
+ return '<article class="dungeon-tile theme-'+d.id+'"><div class="dungeon-heading"><h3>'+(!opened?lockGlyph():'')+d.title+'</h3><strong>'+d.rounds+'連戦</strong></div>'+stageArt(d.id,!opened)+'<p>'+intro+'</p><small>'+(opened?'目安 Lv.'+d.level+' ・ クリア '+clear+'回':key)+'</small><div class="dungeon-actions"><button data-start="'+d.id+'" '+(opened?'':'disabled')+'>'+(opened?(d.id==='frost'?'峠':d.name)+'へ':'未解放')+'</button>'+(lockedRoad?'<button data-arena="1">旧採掘場への坂道を訪ねる</button>':'')+(opened&&progress.supplies.incense?'<button class="trail-incense" data-incense-start="'+d.id+'">誘い香を使って出発（'+progress.supplies.incense+'個）</button>':'')+'</div>'+(d.id==='frost'&&duelOpen(3)?'<aside class="story-note"><p class="kicker">峠の見張り小屋</p><p>峠を越えた先に、シグルがいる。</p><button type="button" data-arena="3">見張り小屋へ</button></aside>':'')+'</article>';
  }).join('')+(endlessOpen()?endlessTile():'')+'</div></section>';
  (root.querySelector('[data-start="'+(goal??'')+'"]:not(:disabled)')||root.querySelector('[data-home]'))?.focus();
 }
@@ -1951,7 +1944,6 @@ function endlessResult(state){
 // Monsters/cards/materials use persistent IDs; append new rivals after existing records.
 const PRE_RARE_TRAIL=19,PRE_RARE_ADDITIONS=10;
 const allMonsters=[...foes.slice(0,CORE_DUELS),...wild,...trail.slice(0,PRE_RARE_TRAIL),...foes.slice(CORE_DUELS,5),...trail.slice(PRE_RARE_TRAIL,legacyTrailLength),...foes.slice(5),...trail.slice(legacyTrailLength)];
-const bookMonsters=()=>allMonsters.filter((_,i)=>i!==ODD_CATALOG_ID);
 const cardSourceRows=[...lootData.rows,...dungeonData.additions.slice(0,PRE_RARE_ADDITIONS).map(row=>row[2]),
  ['霜面の欠片','start',2,'開始時の気力＋2'],
  ['蝕陽の徽章','def',2,'受けるダメージ−2'],
@@ -2189,7 +2181,7 @@ function dropWasSeen(item){
  (item.kind==='gear'&&progress.loot[item.key]&&!itemFor(item.key).recipe));
 }
 function dropDetails(f){
- return f?'<div class="drop-panel"><h3>ドロップアイテム</h3><ul>' +monsterDropTable(f,cardRateMultiplier({b:progress.weapon,a:progress.armor})).map(item=>'<li><span>'+item.name+'</span> <small>'+({material:'素材',gear:'装備',card:'カード'}[item.kind])+' ・ '+(item.kind==='gear'&&progress.loot[item.key]?'入手済み・再ドロップなし':(item.locked?'洞窟クリア後に解放':item.kind==='card'&&!ownedCardCount()?'森の初クリア後、工房で解放':percent.format(item.rate))+' ・ '+(item.kind==='gear'?'未入手・初回のみ':dropWasSeen(item)?'入手済み':'未入手'))+'</small></li>').join('')+'</ul></div>':'';
+ return f?'<div class="drop-panel"><h3>ドロップアイテム</h3><ul>' +monsterDropTable(f).map(item=>'<li><span>'+item.name+'</span> <small>'+({material:'素材',gear:'装備',card:'カード'}[item.kind])+' ・ '+(item.kind==='gear'&&progress.loot[item.key]?'入手済み・再ドロップなし':(item.locked?'洞窟クリア後に解放':item.kind==='card'&&!ownedCardCount()?'森の初クリア後、工房で解放':(item.kind==='card'?'基本 ':'')+percent.format(item.rate))+' ・ '+(item.kind==='gear'?'未入手・初回のみ':dropWasSeen(item)?'入手済み':'未入手'))+'</small></li>').join('')+'</ul></div>':'';
 }
 // The categories follow stable material/drop IDs, not display names.
 const materialArtKinds=Object.freeze([
