@@ -49,7 +49,7 @@ vm.runInContext(`
  assert.match(campaignNext().desc,/姉を迎えに/);
  assert.doesNotMatch(campaignNext().desc,/試合|手合わせ|火紋/);
  assert.match(root.innerHTML,/ユアン・ベルン.*姉を迎えに行きたい.*止まれ.*あの日、向こうで仕事.*まず腕を見せて.*門前広場の入口/);
- assert.match(root.innerHTML,/ロデン・グレイヴ/);
+ assert.match(root.innerHTML,/ロデン・グレイヴ.*番兵の長/);assert.doesNotMatch(root.innerHTML,/ヴァルド|gate-intro-person/);
  assert.match(story.recruits.盾守,/セラでいいよ/);assert.equal(heroNames[1][1],'セラ・ハルト');
  assert.match(story.firstClear.forest[1],/イネス・フェルン/);
  assert.match(story.recruits.冥灯の騎士,/エドレン・ノルド/);
@@ -63,7 +63,8 @@ vm.runInContext(`
  progress.best[0]=1;progress.dungeonClears.forest=1;showArena();
  assert.match(root.innerHTML,/板張りの稽古場.*洞窟クリアで解放/);
  assert.doesNotMatch(root.innerHTML,/霜の峠|冥界クリアで解放/);
- assert.match(root.innerHTML,/ロデン.*ヴァルド.*オルド.*旧採掘場/);
+ assert.match(root.innerHTML,/ロデン.*gate-intro-person.*kijin-god.*渡り門の金剛神.*ヴァルド・アイゼル.*オルド.*旧採掘場/);assert.doesNotMatch(root.innerHTML,/ガレス/);
+ assert.doesNotMatch(campaignNext().desc,/ヴァルド/);progress.best[1]=1;assert.doesNotMatch(campaignNext().desc,/ガレス/);delete progress.best[1];
  assert.match(story.firstClear.cave[1],/ユアン.*弟子を抱えて外へ/);
  assert.equal(medal({end:'win',turn:7,hp:4,max:10}),3);
 

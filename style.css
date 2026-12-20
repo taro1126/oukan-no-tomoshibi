@@ -1346,3 +1346,9 @@ img.slot-key-icon.is-frost-key.frost-key-26{filter:hue-rotate(258deg) saturate(.
 .battle-screen .true-faceoff .foe-duelist .foe-sprite{display:block;width:clamp(120px,43vw,235px);height:clamp(90px,31vw,174px);max-width:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(1px 2px 4px #121016)}
 .battle-screen .true-faceoff .duelist figcaption{font-size:clamp(.73rem,2.7vw,1rem)}
 @media(max-height:610px){.battle-screen .true-faceoff .foe-duelist .foe-sprite{width:clamp(91px,26vw,140px);height:75px}}
+
+.gate-intro-person{margin:1rem 0;padding:.7rem .6rem .85rem;text-align:center;border:1px solid #79634c;border-radius:.65rem;background:radial-gradient(ellipse at 50% 55%,#563b33 0%,#2b252d 67%,#221e26 100%)}
+.gate-intro-portrait{display:block;width:min(100%,14rem);height:auto;aspect-ratio:1;object-fit:contain;margin:0 auto .15rem;filter:drop-shadow(0 .38rem .45rem #140e12aa)}
+.gate-intro-person figcaption{display:grid;gap:.15rem;color:#f4e4c4}
+.gate-intro-person figcaption span{color:#dbc08b;font-size:.78rem;letter-spacing:.1em}
+.gate-intro-person figcaption strong{font-size:1.15rem}

@@ -8,10 +8,14 @@ assert.match(s.scenes.intro.lines[2],/初めてヴェルナに来た.*門前広�
 assert.doesNotMatch(s.scenes.intro.lines.join(''),/アステラ|冥界|奇人/);
 assert.match(s.merchantLine,/サフィア・ルクス.*アステラ.*門の向こう.*リオ.*冥界の渡し場/);
 assert.match(s.scenes.bells.lines.join(''),/二つ鳴った.*サフィア.*アステラ/);
-assert.match(s.gateReturn.join(''),/ヴァルド.*オルド.*トビン・リード.*ガレス.*旧採掘場へ向かう坂道/);
+assert.match(s.atTheGate.join(''),/俺たち番兵の長/);
+assert.doesNotMatch(s.atTheGate.join(''),/ヴァルド/);
+assert.match(s.gateReturn.join(''),/ロデン.*俺たちの長.*ヴァルド・アイゼル.*オルド.*トビン・リード.*腕の立つやつ.*戻らねえ.*旧採掘場へ向かう坂道/);
+assert.doesNotMatch(s.gateReturn.join(''),/ガレス/);
 assert.match(s.whiteHornLine,/落石.*白角の魔獣が旧採掘場/);
 assert.doesNotMatch(s.whiteHornLine,/（|しろつの|びゃっかく/);
-assert.match(s.caveRoadWin,/トビンとガレス.*坑道/);
+assert.match(s.caveRoadWin,/救助の呼び声.*坑道/);
+assert.doesNotMatch(s.caveRoadWin,/ガレス/);
 assert.match(s.firstClear.cave[1],/俺はガレス.*弟子を抱えて外へ.*ユアンか。覚えとく.*サフィア.*霜の峠.*セドリク/);
 assert.match(s.cedricLead.flat().join(''),/オルド.*街道宿.*本人を連れてこなくても/);
 assert.equal(s.normalize({cedricLeadSeen:true}).cedricLeadSeen,true);

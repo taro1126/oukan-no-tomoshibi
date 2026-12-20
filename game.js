@@ -1408,7 +1408,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.di
      g.storySpeaker='霜面の剣客 シグル';
     }
     if(!rematchWin&&g.e===1){
-      g.storyRoad=true;g.finale=globalThis.kijinStory?.caveRoadWin||'坂道が空いた。トビンとガレスを捜しに、急いで坑道へ向かおう。';
+      g.storyRoad=true;g.finale=globalThis.kijinStory?.caveRoadWin||'坂道が空いた。救助の声がする坑道へ急ごう。';
       g.storySpeaker='旧採掘場への坂道';
      }
      if(!rematchWin&&g.e===FINAL_DUEL-1){
@@ -1730,8 +1730,8 @@ function duelOpen(i){
 function campaignNext(){
  if(!progress.best[0])return {key:'duel1',title:'ヴェルナの閉ざされた門',attr:'data-arena="0"',desc:'門を開けてもらい、向こうの世界へ姉を迎えに行く。'};
  if(!dungeonClearCount('forest'))return {key:'forest',title:'森・3連戦',attr:'data-dungeons="forest"',desc:'閉門の晩に何があったのか、森の休み小屋にいる灯り番に聞きに行く。'};
- if(!progress.best[1])return {key:'duel2',title:'門前広場に戻る',attr:'data-arena="1"',desc:'イネスから聞いたことを番兵に伝え、渡り門を守るヴァルドに会う。'};
- if(!dungeonClearCount('cave'))return {key:'cave',title:'旧採掘場の洞窟へ',attr:'data-dungeons="cave"',desc:'オルドに頼まれた弟子のトビンを迎えに行く。先に入った剣鬼ガレスも、まだ戻っていない。'};
+ if(!progress.best[1])return {key:'duel2',title:'門前広場に戻る',attr:'data-arena="1"',desc:'イネスから聞いたことをロデンに伝え、渡り門を預かる番兵の長に会う。'};
+ if(!dungeonClearCount('cave'))return {key:'cave',title:'旧採掘場の洞窟へ',attr:'data-dungeons="cave"',desc:'オルドに頼まれた弟子のトビンを迎えに行く。救助に入った腕利きも、まだ戻っていない。'};
  if(!dungeonOpen(dungeonById.underworld)){
   if(!dungeonClearCount('frost'))return {key:'frost',title:'霜の峠・7連戦',attr:'data-dungeons="frost"',desc:'閉門の晩、冥界の渡し場に荷が流れ着いたらしい。そこへ下る古い道を知る人が、霜の峠の見張り小屋にいる。'};
   return {key:'sigul',title:'峠の見張り小屋へ',attr:'data-arena="3"',desc:'雪に取り残された荷主と馬を小屋へ送り届けた。小屋番のシグルに、冥界へ下る古い道を聞く。'};
@@ -1857,12 +1857,19 @@ function showGateDuelPrelude(){
  if(!duelOpen(FINAL_DUEL)||!lines?.length)return;
  duelStoryScene('data-gate-prelude','渡り門の前',lines,[resultAction('data-gate-duel-start','ヴァルドに挑む',true),resultAction('data-arena','渡り門の前へ',false,FINAL_DUEL)],FINAL_DUEL);
 }
+const gateReturnIntro=story=>{
+ const [roden,vald,...road]=story.gateReturn;
+ const portrait=art('figures',enemySprites[foes[FINAL_DUEL].name],'gate-intro-portrait');
+ return '<aside class="story-note" data-gate-return><p class="kicker">'+story.gateReturnTitle+'</p><p>'+roden+'</p>'+
+ '<figure class="gate-intro-person">'+portrait+'<figcaption><span>渡り門の金剛神</span><strong>ヴァルド・アイゼル</strong></figcaption></figure>'+
+ '<p>'+vald+'</p>'+road.map(line=>'<p>'+line+'</p>').join('')+'</aside>';
+};
 function showArena(goal){
  g=null;run=null;
  const gate=!duelKnown(0)&&globalThis.kijinStory?.atTheGate;
  const returned=Boolean(progress.best[0]&&dungeonClearCount('forest')&&!progress.best[1]);
  const meeting=returned&&globalThis.kijinStory;
- const introduction=meeting?'<aside class="story-note"><p class="kicker">'+meeting.gateReturnTitle+'</p>'+meeting.gateReturn.map(line=>'<p>'+line+'</p>').join('')+'</aside>':gate?'<aside class="story-note"><p class="kicker">閉ざされた門</p>'+gate.map(line=>'<p>'+line+'</p>').join('')+'</aside>':'<p>ヴェルナと街道で、訪ねる場所を選ぶ。</p>';
+ const introduction=meeting?gateReturnIntro(meeting):gate?'<aside class="story-note"><p class="kicker">閉ざされた門</p>'+gate.map(line=>'<p>'+line+'</p>').join('')+'</aside>':'<p>ヴェルナと街道で、訪ねる場所を選ぶ。</p>';
  const cedric=duelOpen(2)&&globalThis.kijinStory?.cedricLead?.length?'<div class="story-note"><p>オルドに教わった稽古場。渡り門に詳しい元門番のことを、セドリクなら知っているかもしれない。</p><button type="button" data-cedric-lead>'+(!progress.story?.cedricLeadSeen?'セドリクに話を聞く':'セドリクとの話を読み返す')+'</button></div>':'';
  const i=String(goal??'').match(/^[0-5]$/)?Number(goal):-1;
  const f=foes[i],p=duelPlaces[i],nextLocked=duelPlaces.findLastIndex((_,i)=>duelOpen(i))+1;
