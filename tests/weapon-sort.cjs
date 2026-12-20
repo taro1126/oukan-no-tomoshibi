@@ -23,7 +23,11 @@ vm.runInContext(`
  progress=reloaded.progress;activeRaw=reloaded.raw;
  assert.equal(progress.weaponAcquisition.join(),[STARTER_BLADE,20,5,0,1,GOD_BLADE].join());
  assert.equal(equipmentChoices('weapon').join(),[STARTER_BLADE,0,5,1,GOD_BLADE,20].join());
- assert.deepEqual([...breakList().matchAll(/data-break-preview="([0-9]+)"/g)].map(m=>+m[1]),equipmentChoices('weapon'));
+ assert.doesNotMatch(breakList(),/data-break-preview=/);
+ progress.best[ODD_DUEL]=1;
+ assert.deepEqual([...breakList().matchAll(/data-break-preview="([0-9]+)"/g)].map(m=>+m[1]),equipmentChoices('weapon').filter(i=>i!==GOD_BLADE));
+ assert.match(breakList(),/data-engrave-preview="b18"/);
+ delete progress.best[ODD_DUEL];
  openEquip('weapon',20);
  assert.match(box.innerHTML,/data-weapon-sort="catalog" aria-pressed="true"/);
  assert.match(box.innerHTML,/is-trade-gear" data-equip-choice="20"/);

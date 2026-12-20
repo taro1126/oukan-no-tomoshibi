@@ -1,0 +1,42 @@
+/* Gate finale: wide painterly plates with fixed portraits at the edge of the shot. */
+.ending-illustration {
+  --shot-x: 50%; --shot-y: 50%; --shot-scale: 1;
+  position: absolute; inset: 0; margin: 0; overflow: hidden; isolation: isolate;
+  background: #17151c url("assets/ui/gate-corridor.webp?v=1") center / cover no-repeat;
+  animation: ending-illustration-in 260ms ease-out both;
+}
+.ending-illustration[data-ending-frame="wall"] { --shot-x: 68%; --shot-y: 46%; --shot-scale: 1.17; }
+.ending-illustration[data-ending-frame="edge"] { --shot-x: 66%; --shot-y: 64%; --shot-scale: 1.13; }
+.ending-illustration[data-ending-frame="steel"] { --shot-x: 50%; --shot-y: 56%; --shot-scale: 1.11; }
+.ending-illustration[data-ending-frame="side"] { --shot-x: 38%; --shot-y: 48%; --shot-scale: 1.11; }
+.ending-illustration[data-ending-frame="close"] { --shot-x: 54%; --shot-y: 50%; --shot-scale: 1.24; }
+.ending-illustration[data-ending-frame="lamp"] { --shot-x: 57%; --shot-y: 36%; --shot-scale: 1.18; }
+.ending-illustration[data-ending-frame="low"] { --shot-x: 48%; --shot-y: 81%; --shot-scale: 1.17; }
+.ending-illustration[data-ending-frame="distance"] { --shot-x: 51%; --shot-y: 40%; --shot-scale: 1.055; }
+.story-gate .ending-illustration .ending-illustration-plate {
+  width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover;
+  object-position: var(--shot-x) var(--shot-y);
+  transform: scale(var(--shot-scale)); transform-origin: var(--shot-x) var(--shot-y);
+}
+.ending-illustration::after {
+  position: absolute; inset: 0; z-index: 3; content: "";
+  background: linear-gradient(0deg,#15121e78,transparent 43%); pointer-events: none;
+}
+.story-gate .ending-illustration .ending-illustration-portrait {
+  position: absolute; bottom: 0; right: 3%; z-index: 2;
+  width: 28%; height: 76%; object-fit: contain; object-position: right bottom;
+  filter: drop-shadow(0 3px 9px #0c0911bc);
+}
+.story-gate .ending-illustration .ending-illustration-portrait-2 {
+  z-index: 1; right: 21%; width: 23%; height: 62%; opacity: .88;
+}
+.ending-illustration[data-ending-scene="reunion"] .ending-illustration-portrait-2 { right: 23%; }
+@keyframes ending-illustration-in { from { opacity: .76; } to { opacity: 1; } }
+.reduce-effects .ending-illustration { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ending-illustration { animation: none; } }
+
+.story-gate.story-gate-illustrated { aspect-ratio: 1.95; }
+.story-gate .ending-illustration .ending-illustration-portrait-1 { height: 97%; width: 37%; right: 3%; }
+.story-gate .ending-illustration .ending-illustration-portrait-2 { height: 85%; width: 33%; right: auto; left: 2%; object-position: left bottom; opacity: .96; }
+.ending-illustration[data-ending-path=""] .ending-illustration-portrait-1 { height: 86%; }
+.story-aftermath .story-end-stamp { color: #ddc084; margin-top: 1.75rem; }

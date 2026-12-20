@@ -525,6 +525,8 @@ for(const [i,src] of spriteData.figures.entries()){
  if(src.startsWith('assets/enemies/')&&refinedEnemyArt.has(stem))spriteData.figures[i]=src.split('?')[0]+'?v=20261220c';
 }
 const lanternKnightSprite=spriteData.figures.push('assets/characters/lantern-knight.webp')-1;
+const refinedHeroArt=new Set(["traveler","shield-warden","edgeblade","lantern-knight"]);
+for(const [i,src] of spriteData.figures.entries())if(src.startsWith('assets/characters/')&&refinedHeroArt.has(src.split('/').at(-1).split('.')[0]))spriteData.figures[i]=src+'?v=20261221a';
 const heroSprite=i=>i===4?lanternKnightSprite:i;
 function art(set,i,extra='',suffix=''){
  const asset=spriteData[set][i];
@@ -893,17 +895,19 @@ function showCampaignStory(which){
   lines.push(...(path.length===0?['ヴァルドは剣を抜いたまま、足音を忍ばせて歩く。壁が崩れたところまで、あと少しだ。']:memory.at==='choice'?memory.lines:['向こうの門が近い。人の気配がする。']));
  }else if(which==='arrival'&&memory.at==='arrival')lines.splice(2,0,...memory.lines);
  else if(which==='reunion'&&memory.at==='reunion')lines.splice(2,0,...memory.lines);
+ const actorArt=(i)=>spriteData.figures[heroSprite(i)];
+ const illustrated=globalThis.oukanEndingIllustration?.art(which,path,{...party,ines:party.inesPresent},{yuan:actorArt(0),sera:actorArt(1),ines:actorArt(2),gareth:actorArt(3),edren:actorArt(4),vald:spriteData.figures[enemySprites[foes[FINAL_DUEL].name]],malena:'assets/story/finale/malena.webp',saphia:'assets/story/finale/saphia.webp'})||'';
  const filmPath='assets/ui/gate-opening';
  const still=which==='crossing'&&(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches||globalThis.document?.documentElement?.classList.contains('reduce-effects'));
  const film=which!=='crossing'?'':still?'<img class="gate-film-still" src="'+filmPath+'-poster.webp?v=7" alt="">':
   '<video class="gate-film" src="'+filmPath+'.mp4?v=8" preload="auto" muted autoplay playsinline webkit-playsinline disablepictureinpicture tabindex="-1"></video>';
- const art=which==='intro'?'<img src="assets/locations/arena.webp" alt=""><span class="story-light"></span>':
+ const art=illustrated||(which==='intro'?'<img src="assets/locations/arena.webp" alt=""><span class="story-light"></span>':
   ['choice','returning'].includes(which)?'<img class="story-corridor-still" src="assets/ui/gate-corridor.webp?v=1" alt="">':
-  '<div class="story-crossing'+(which==='crossing'?' gate-reveal':'')+'"><span class="story-near-halo"></span><span class="story-stone-span"></span><span class="story-rail story-rail-left"></span><span class="story-rail story-rail-right"></span><img src="assets/ui/okan-title-gate.webp" alt=""><span class="story-light"></span><span class="story-travelers"></span>'+film+'</div>';
+  '<div class="story-crossing'+(which==='crossing'?' gate-reveal':'')+'"><span class="story-near-halo"></span><span class="story-stone-span"></span><span class="story-rail story-rail-left"></span><span class="story-rail story-rail-right"></span><img src="assets/ui/okan-title-gate.webp" alt=""><span class="story-light"></span><span class="story-travelers"></span>'+film+'</div>');
  const controls=menu.length?'<div class="story-decisions" role="group" aria-label="行動を選ぶ">'+menu.map((label,i)=>'<button type="button" data-gate-choice="'+i+'">'+label+'</button>').join('')+'</div>':
   '<button type="button" data-story-continue="'+which+'">'+(s.action||'向こうの門へ進む')+'</button>';
- root.innerHTML='<section class="card campaign-story story-'+s.theme+'" aria-labelledby="campaign-story-title"><div class="story-gate" aria-hidden="true">'+art+'</div>'+
-  '<div class="story-leaf"><p class="kicker">'+story.title+' ／ '+(which==='intro'?'序幕':'終幕')+(which==='choice'&&path.length<3?' ・ '+(path.length+1)+' / 3':'')+'</p><h2 id="campaign-story-title" tabindex="-1">'+title+'</h2>' +lines.map(line=>'<p>'+line+'</p>').join('')+(which==='reunion'?'<p class="story-end-stamp">END</p>':'')+controls+'</div></section>';
+ root.innerHTML='<section class="card campaign-story story-'+s.theme+'" aria-labelledby="campaign-story-title"><div class="story-gate'+(illustrated?' story-gate-illustrated':'')+'"'+(illustrated?'':' aria-hidden="true"')+'>'+art+'</div>'+
+  '<div class="story-leaf"><p class="kicker">'+story.title+' ／ '+(which==='intro'?'序幕':'終幕')+(which==='choice'&&path.length<3?' ・ '+(path.length+1)+' / 3':'')+'</p><h2 id="campaign-story-title" tabindex="-1">'+title+'</h2>' +lines.map(line=>'<p>'+line+'</p>').join('')+(which==='aftermath'?'<p class="story-end-stamp">つづく</p>':'')+controls+'</div></section>';
  if(which==='crossing'&&!replayEnding&&globalThis.kijinRTA?.displayVisible&&progress.rta?.gate!=null){
   root.querySelector('#campaign-story-title')?.insertAdjacentHTML?.('afterend','<p class="gold" role="status">開門RTA：'+globalThis.kijinRTA.format(progress.rta.gate)+'</p>');
  }
@@ -1392,7 +1396,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.di
    if(g.end==='loss')finishEndless(g);
    save();fight(b.dataset.act,true);return;
  }if(g.end==='win'){
-   g.gold=earnGold(g)+(g.perks?.gold||0);
+   g.gold=earnGold(g);
    const before=heroes.map((_,i)=>eligibleHero(i));const beforeStep=campaignNext().key;let xp;if(g.run){xp=winTrail()}else if(g.targeted){xp=foeOf(g).xp||2}else if(g.wild){progress.wildWins[g.e]=(progress.wildWins[g.e]||0)+1;xp=wild[g.e].xp}
    else {
     const rematchWin=Boolean(progress.best[g.e]);xp=rematchWin?(foeOf(g).repeatXp||2):(foeOf(g).xp||3);
@@ -2150,14 +2154,14 @@ const cardEquipRanks=['legend','boss','rare','uncommon','common'];
 // Card rarity is independent of the monster's encounter and material classifications.
 const cardRank=f=>f===trail[3]?'uncommon':f.rank;
 const cardRebalances=Object.freeze({
- 3:['hp',2],5:['atk',1],10:['spell',1],11:['guard',2],13:['firstAtk',4],19:['gold',3],
+ 3:['hp',2],5:['atk',1],10:['spell',1],11:['guard',2],13:['firstAtk',4],19:['gold',2],
  21:['firstGuardHeal',2],22:['materialExtra',25],23:['spell',3],25:['spellDiscount',1],26:['spellDef',3],
  28:['firstHeavy',5],30:['winHeal',3],33:['firstCharge',1],34:['atk',3],37:['heavyGuardHeal',2],
  [frostCatalogIds[7]]:['firstHeavy',2],[lateUnderworldCatalogIds[0]]:['wallCharge',2]
 });
 const specialCardText={
  firstAtk:n=>'各戦闘で最初に通した通常攻撃のダメージ＋'+n,
- gold:n=>'勝利時のゴールド＋'+n+'（無限連戦を除く）',
+ gold:n=>'通常連戦と通常・指名遠征の勝利ゴールド×'+n+'（連戦クリアボーナス・討伐遠征・レア乱入は対象外）',
  firstGuardHeal:n=>'各戦闘で最初に敵の攻撃をまもるとHP＋'+n,
  materialExtra:n=>'遠征で素材を拾うと'+n+'%でもう1個（鍵・装備・カードは対象外）',
  spellDiscount:n=>'必殺の消費気力−'+n+'（最低1）',
@@ -2496,8 +2500,10 @@ function roomButton(id,title,detail,action=id,locked=false){
  return '<button type="button" data-'+action+(locked?' class="room-locked"':'')+'>'+roomArt(id,'room-thumb')+
   (locked?'<span class="room-lock">'+lockGlyph()+'</span>':'')+'<span class="room-caption"><strong>'+title+'</strong><small>'+(locked?'未開放':detail)+'</small></span></button>';
 }
-const forgeTabs={b:'武器',a:'防具',supplies:'道具作成',engrave:'鬼神の刻印',slots:'カード枠',exchange:'カード交換',limit:'限界突破'};
-const forgeTabOpen=tab=>tab==='slots'?Boolean(ownedCardCount()):tab==='exchange'?Boolean(ownedCardCount()||progress.cardShards):tab==='limit'?Boolean(progress.best[ODD_DUEL]):tab==='engrave'?Boolean(progress.best[FINAL_DUEL]):true;
+const forgeTabs={b:'武器',a:'防具',supplies:'道具作成',slots:'カード枠',exchange:'カード交換',limit:'限界突破'};
+const regularBreakOpen=()=>Boolean(progress.best[ODD_DUEL]);
+const godEngravingOpen=()=>Boolean(progress.best[FINAL_DUEL]);
+const forgeTabOpen=tab=>tab==='slots'?Boolean(ownedCardCount()):tab==='exchange'?Boolean(ownedCardCount()||progress.cardShards):tab==='limit'?godEngravingOpen()||regularBreakOpen():true;
 let forgeTab='b';
 function forgeFlags(entry){
  if(progress.loot[entry.id])return '入手済み';
@@ -2515,7 +2521,7 @@ function rollBreakSeal(state,rand=Math.random){
 }
 function breakAllowed(i){return i!==GOD_BLADE&&i!==ODD_BLADE}
 function breakWeapon(i){
- if(!forgeTabOpen('limit')||!Number.isInteger(i)||!eligibleBlade(i)||!breakAllowed(i)||breakBonus(i)||!progress.breakSeals)return false;
+ if(!regularBreakOpen()||!Number.isInteger(i)||!eligibleBlade(i)||!breakAllowed(i)||breakBonus(i)||!progress.breakSeals)return false;
  progress.breakthroughs[i]=true;progress.breakSeals--;save();return true;
 }
 function breakTileContent(i){
@@ -2524,16 +2530,17 @@ function breakTileContent(i){
   '<span class="forge-tile-text"><strong>'+blades[i].name+'</strong><small class="forge-break-status">'+(done?(!breakAllowed(i)?'旧仕様で突破済み':'突破済み'):!breakAllowed(i)?'限界突破不可':progress.breakSeals?'強化可能':'印が必要')+'</small></span>';
 }
 function breakList(){
- return '<p class="muted">対象の所持武器を各1回だけ強化。通常攻撃＋'+BREAK_ATTACK+'、必殺攻撃＋'+BREAK_SPELL+'。1本につき限界突破の印を1個使う。</p><p class="gold" data-break-stock>限界突破の印 '+progress.breakSeals+' 個</p><div class="forge-list">'+
- weaponCatalogIds().map(i=>eligibleBlade(i)?'<button class="forge-tile forge-break-tile'+(breakBonus(i)?' is-broken':'')+'" data-break-preview="'+i+'" aria-haspopup="dialog">'+breakTileContent(i)+'</button>':'').join('')+'</div>';
+ const regular=regularBreakOpen()?'<section><h3>武器</h3><p class="muted">対象の武器を各1回だけ強化。通常攻撃＋'+BREAK_ATTACK+'、必殺攻撃＋'+BREAK_SPELL+'。1本につき限界突破の印を1個使う。</p><p class="gold" data-break-stock>限界突破の印 '+progress.breakSeals+' 個</p><div class="forge-list">'+
+ weaponCatalogIds().map(i=>i!==GOD_BLADE&&eligibleBlade(i)?'<button class="forge-tile forge-break-tile'+(breakBonus(i)?' is-broken':'')+'" data-break-preview="'+i+'" aria-haspopup="dialog">'+breakTileContent(i)+'</button>':'').join('')+'</div></section>':'';
+ return (godEngravingOpen()?engravingList():'')+regular;
 }
 function showBreakDetail(i,notice=''){
  const dialog=root.querySelector('#forge-detail');
- if(!dialog||!forgeTabOpen('limit')||!eligibleBlade(i))return;
+ if(!dialog||!regularBreakOpen()||i===GOD_BLADE||!eligibleBlade(i))return;
  const weapon=effectiveWeapon(i),done=breakBonus(i);
  dialog.innerHTML='<button type="button" data-forge-close aria-label="閉じる" autofocus>✕</button>'+gearArt('b',i,'catalog-large-art')+
  '<h3 id="forge-detail-title">'+weapon.name+'</h3>'+gearStats('b',weapon)+
- '<p class="gold" role="status">'+notice+'</p>'+(done?'<p>'+(!breakAllowed(i)?'旧仕様の強化は維持されます。':'限界突破済み')+'</p>':!breakAllowed(i)?(i===ODD_BLADE?'<p>奇人の残響刀は作成時点で完成品です。限界突破できません。</p>':'<p>鬼神の封剣は限界突破できません。工房の「鬼神の刻印」で強化できます。</p>'):'<p>通常攻撃 '+weaponAttack(weapon)+' → '+(weaponAttack(weapon)+BREAK_ATTACK)+'<br>必殺攻撃 '+weapon.spell+' → '+(weapon.spell+BREAK_SPELL)+'</p><button data-break-weapon="'+i+'" '+(progress.breakSeals?'':'disabled')+'>'+(progress.breakSeals?'印を1個使って限界突破':'限界突破の印が必要')+'</button>');
+ '<p class="gold" role="status">'+notice+'</p>'+(done?'<p>'+(!breakAllowed(i)?'旧仕様の強化は維持されます。':'限界突破済み')+'</p>':!breakAllowed(i)?'<p>奇人の残響刀は作成時点で完成品です。限界突破できません。</p>':'<p>通常攻撃 '+weaponAttack(weapon)+' → '+(weaponAttack(weapon)+BREAK_ATTACK)+'<br>必殺攻撃 '+weapon.spell+' → '+(weapon.spell+BREAK_SPELL)+'</p><button data-break-weapon="'+i+'" '+(progress.breakSeals?'':'disabled')+'>'+(progress.breakSeals?'印を1個使って限界突破':'限界突破の印が必要')+'</button>');
  if(!dialog.open)dialog.showModal();else dialog.querySelector('[data-forge-close]')?.focus({preventScroll:true});
 }
 const cardShardCosts={common:5,uncommon:8,rare:12,boss:18,legend:25};
@@ -2572,7 +2579,6 @@ function forgeList(){
  if(forgeTab==='slots')return slotsForge();
  if(forgeTab==='limit')return breakList();
  if(forgeTab==='supplies')return craftSupplyList();
- if(forgeTab==='engrave')return engravingList();
  return '<div class="forge-list">'+forgeRecipes.filter(e=>e.id.startsWith(forgeTab)&&forgeRecipeVisible(e)).map(e=>{
   const item=itemFor(e.id),status=forgeFlags(e),owned=Boolean(progress.loot[e.id]);
   return '<button type="button" class="forge-tile'+(owned?' is-owned':'')+'" data-forge-detail="'+e.id+'" aria-haspopup="dialog">'+
@@ -2622,18 +2628,21 @@ function showSupplyRecipe(id,notice=''){
 const godMaterialId=31;
 const godEngravingGear=['b18','a18'];
 function hasGodEngraving(id){return progress.godEngravings?.[id]===true&&godEngravingGear.includes(id)}
-function canEngraveGodGear(id){return forgeTabOpen('engrave')&&godEngravingGear.includes(id)&&!hasGodEngraving(id)&&(progress.materials[godMaterialId]||0)>=3}
+function canEngraveGodGear(id){return godEngravingOpen()&&godEngravingGear.includes(id)&&!hasGodEngraving(id)&&(progress.materials[godMaterialId]||0)>=3}
 function engraveGodGear(id){
  if(!canEngraveGodGear(id))return false;
- progress.materials[godMaterialId]-=3;progress.godEngravings??={};progress.godEngravings[id]=true;save();return true;
+ const qty=progress.materials[godMaterialId],prior=progress.godEngravings;
+ progress.materials[godMaterialId]=qty-3;progress.godEngravings={...prior,[id]:true};
+ if(!save()){progress.materials[godMaterialId]=qty;progress.godEngravings=prior;return false}
+ return true;
 }
 function engravingList(){
- return '<p class="muted">鬼神の角片を装備1つにつき3個使用。その装備のカードドロップ率が2倍から4倍になる。戦闘で刻印が発光し、封剣は攻撃も強くなる。</p><div class="forge-list">'+godEngravingGear.map(id=>
-  '<button type="button" class="forge-tile" data-engrave-preview="'+id+'">'+gearArt(id[0],18,'forge-icon')+'<span class="forge-tile-text"><strong>'+itemFor(id).name+'</strong><small>'+(hasGodEngraving(id)?'刻印済み ・ カード率 ×4':'カード率 ×2 → ×4 ・ 角片 ×3')+'</small></span></button>').join('')+'</div>';
+ return '<section><h3>鬼神装備</h3><p class="gold">鬼神の角片 '+(progress.materials[godMaterialId]||0)+' 個</p><div class="forge-list">'+godEngravingGear.map(id=>
+  '<button type="button" class="forge-tile'+(hasGodEngraving(id)?' is-broken':'')+'" data-engrave-preview="'+id+'" aria-haspopup="dialog">'+gearArt(id[0],18,'forge-icon')+'<span class="forge-tile-text"><strong>'+itemFor(id).name+'</strong><small>'+(hasGodEngraving(id)?'刻印済み ・ カード率 ×4':'カード率 ×2 → ×4 ・ 角片 ×3')+'</small></span></button>').join('')+'</div></section>';
 }
 function showEngraving(id,notice=''){
  const box=root.querySelector('#forge-detail');
- if(!box||!forgeTabOpen('engrave')||!godEngravingGear.includes(id))return false;
+ if(!box||!godEngravingOpen()||!godEngravingGear.includes(id))return false;
  const done=hasGodEngraving(id),isSword=id==='b18';
  const perk=!isSword?'防御力と最大HPは変わらない。':breakBonus(GOD_BLADE)?'旧仕様の限界突破済みのため、刻印による攻撃強化は重複しない。':'通常攻撃＋'+GOD_ENGRAVE_ATTACK+'、必殺攻撃＋'+GOD_ENGRAVE_SPELL+'。';
  box.innerHTML='<button data-forge-close aria-label="閉じる" autofocus>✕</button>'+gearArt(id[0],18,'catalog-large-art')+'<h3 id="forge-detail-title">'+itemFor(id).name+'：鬼神の刻印</h3>'+
@@ -2678,7 +2687,7 @@ function materialList(){
   if(i===ODD_CATALOG_ID&&!progress.duelSeen[ODD_DUEL]&&!progress.best[ODD_DUEL])return '';
   const uses=forgeRecipes.filter(entry=>forgeRecipeVisible(entry)&&entry.recipe.some(([material])=>material===i)).map(entry=>itemFor(entry.id).name);
   const consumables=Object.keys(supplyRecipes).filter(id=>supplyUnlocked(id)&&supplyMaterialFits(id,i)).map(id=>supplyFor(id).name);
-  if(i===godMaterialId&&forgeTabOpen('engrave'))uses.push('鬼神の刻印');
+  if(i===godMaterialId&&godEngravingOpen())uses.push('鬼神装備の限界突破');
   return '<li>'+materialSource(i)+'<small class="material-use">'+([...uses,...consumables].join('・')||'現在使えるレシピなし')+'</small></li>';
  }).join('');
 }
@@ -2713,16 +2722,7 @@ function refreshForge(){
   }
   return;
  }
- if(['supplies','engrave'].includes(forgeTab)){pane.innerHTML=forgeList();return}
- if(forgeTab==='slots'||forgeTab==='limit'){
-  if(forgeTab==='limit'){
-   pane.querySelector('[data-break-stock]').textContent='限界突破の印 '+progress.breakSeals+' 個';
-   for(const b of pane.querySelectorAll('[data-break-preview]')){
-    const i=Number(b.dataset.breakPreview);b.classList.toggle('is-broken',Boolean(breakBonus(i)));b.innerHTML=breakTileContent(i);
-   }
-  }
-  else pane.innerHTML=forgeList();return
- }
+ if(['supplies','slots','limit'].includes(forgeTab)){pane.innerHTML=forgeList();return}
  pane.querySelectorAll('[data-forge-detail]').forEach(button=>{
   const status=forgeFlags(forgeRecipes.find(e=>e.id===button.dataset.forgeDetail)),label=button.querySelector('[data-forge-state]');
   const owned=Boolean(progress.loot[button.dataset.forgeDetail]);
@@ -2777,6 +2777,7 @@ function showForgeDetail(id,notice=''){
 
 const cardRankMarks={common:'●',uncommon:'■',rare:'◆',boss:'★',legend:'✦'};
 // Focal point (x, y) and scale for each square enemy sprite; card framing never changes battle art.
+const detailedCardArt=new Set(["wind-weasel","whitehorn","frost-mask","grave-hound","weeping-tree","gate-golem","crystal-centipede","shadow-king","ferryman","bone-crown-dragon","ash-guard","mirror-knight","eclipse-champion","kijin-god","kijin-odd","bone-raven","hollow-lantern","spectral-wheels","skeletal-sentry","rocktail-scorpion","prism-mole","ore-mimic","swamp-slime","armored-beetle","crystal-bat","grassland-charger","howling-wolf","mist-beast","golden-shadow","ghost-fox","stone-guardian","moss-sentinel","forest-veteran","frost-bear"]);
 const cardPortraits={"armored-beetle":[30,43,155],"ash-guard":[53,19,195],"bone-crown-dragon":[15,37,161],"bone-raven":[39,53,122],"crystal-bat":[33,69,152],"crystal-centipede":[17,66,156],"eclipse-champion":[53,28,205],"ferryman":[47,29,189],"forest-veteran":[47,28,183],"frost-bear":[24,27,165],"frost-boar":[44,51,119],"frost-hare":[23,59,161],"frost-mask":[50,23,175],"frost-owl":[37,55,127],"frost-stag":[41,48,126],"frost-wolf":[43,51,128],"frost-ibex":[45,49,116],"frost-skink":[45,52,116],"chain-haunt":[47,44,124],"gate-golem":[47,27,174],"ghost-fox":[16,49,152],"golden-shadow":[40,47,116],"grassland-charger":[22,57,160],"grave-hound":[23,55,140],"hollow-lantern":[47,43,162],"howling-wolf":[16,27,168],"kijin-god":[54,16,197],"kijin-odd":[47,15,211],"mirror-knight":[59,17,192],"mist-beast":[43,51,116],"moss-sentinel":[42,42,164],"ore-mimic":[46,47,128],"prism-mole":[27,53,164],"rocktail-scorpion":[39,61,157],"shadow-king":[46,27,183],"skeletal-sentry":[43,23,186],"spectral-wheels":[28,29,157],"stone-guardian":[53,33,177],"swamp-slime":[45,54,155],"weeping-tree":[44,52,157],"whitehorn":[39,35,147],"wind-weasel":[40,51,130]};
 const cardSealTone=f=>isLegend(f)?'legend':isBoss(f)?'royal':cardRank(f);
 function sealedCardArt(i,extra){
@@ -2786,7 +2787,9 @@ function sealedCardArt(i,extra){
  const [x,y,zoom]=cardPortraits[key]||[50,48,155];
  const focus='--portrait-x:'+(-x)+'%;--portrait-y:'+(-y)+'%;--portrait-scale:'+zoom+'%';
  const emblem=tone==='legend'?'<span class="visually-hidden">✦</span><svg class="legend-glyph" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 .8 12.6 7.4 19.2 10 12.6 12.6 10 19.2 7.4 12.6 .8 10 7.4 7.4Z" fill="currentColor"/><path d="m10 5 1.5 3.5L15 10l-3.5 1.5L10 15l-1.5-3.5L5 10l3.5-1.5z" fill="#fff4df"/></svg>':tone==='royal'&&(extra==='battle-card-icon'||extra==='battle-detail-card')?'<svg class="battle-boss-glyph" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 1l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L1 7.6l6.2-.9Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round" stroke-width=".6"/></svg>':cardRankMarks[cardRank(f)];
- const portrait=art('figures',enemySprites[f.name],'sealed-creature');
+ const portrait=(extra==='catalog-large-art'||extra==='rift-card')&&detailedCardArt.has(key)
+  ?'<img alt="" class="sealed-creature" decoding="async" src="assets/cards/sprites/'+key+'.webp?v=20261221a">'
+  :art('figures',enemySprites[f.name],'sealed-creature');
  return '<span aria-hidden="true" class="sealed-card seal-'+tone+' '+extra+'" style="'+focus+'"><span class="sealed-window">'+
  portrait+'</span><span class="seal-trim"></span><img class="seal-filigree" src="assets/ui/grimoire-frame.svg" alt=""><span class="seal-emblem">'+emblem+'</span></span>';
 }
@@ -2813,9 +2816,14 @@ function earnGold(state){
  const f=state.run?combatFoe(state):foeOf(state);
  if(!state.run&&!state.wild)return progress.best[state.e]?([4,4,4,12,20,24,32][state.e]||4):([16,24,36,70,110,160,220][state.e]||16);
  const zone=(state.run?run.def:dungeonForEnemy(f))?.id;
- if(!zone)return isRare(f)?18:6+(f.xp||0);
+ const standardExpedition=state.wild&&((!state.targeted&&!state.expedition)||state.expedition==='direct');
+ const eligible=!state.endless&&!state.rift&&!state.trueBoss&&(state.run||standardExpedition);
+ const multiplier=eligible?(state.perks?.gold||1):1;
+ if(!zone)return (isRare(f)?18:6+(f.xp||0))*multiplier;
  const rates={forest:[8,20],cave:[13,35],underworld:[18,55],frost:[14,44]}[zone];
- return rates[isBoss(f)?1:0]+(isRare(f)?6:0)+(state.run&&isBoss(f)?{forest:10,cave:20,underworld:35,frost:24}[zone]:0);
+ const base=rates[isBoss(f)?1:0]+(isRare(f)?6:0);
+ const clearBonus=state.run&&isBoss(f)?{forest:10,cave:20,underworld:35,frost:24}[zone]:0;
+ return base*multiplier+clearBonus;
 }
 function shopVisible(item){const zone=item.trailUnlock||(item.cave?'cave':null);return !zone||dungeonClearCount(zone)>0}
 function shopOwned(item){return item.gear?Number(Boolean(progress.loot[item.id])):(progress.supplies[item.id]||0)}

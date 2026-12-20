@@ -439,6 +439,22 @@ check(()=>{
 });
 check(()=>{
  startNew();
+ assert.equal(cardName(19),'鉱箱ミミックのカード');
+ assert.match(cardRows[19][3],/通常連戦.*通常・指名遠征.*×2.*連戦クリアボーナス・討伐遠征・レア乱入は対象外/);
+ progress.best[0]=1;progress.cards[19]=1;progress.openedCardSlots=1;progress.cardEquip=[19];
+ const settle=expected=>{const before=progress.gold;finish();assert.equal(g.gold,expected);assert.equal(progress.gold,before+expected);assert.equal(slotRead(activeSlot).progress.gold,before+expected);assert.ok(rootMock.innerHTML.includes(expected+' G'));};
+ begin(0,true);const normal=6+wild[0].xp;settle(normal*2);
+ progress.dungeonClears.underworld=1;progress.seen[0]=true;
+ assert.ok(beginHunt(allMonsters.indexOf(wild[0])));settle(normal*2);
+ startSpecialRoam(allMonsters.indexOf(wild[4]),'invasion',g);settle(18);
+ progress.trailSeen[9]=true;progress.bossTickets=1;assert.ok(beginBossHunt('forest',()=>0));settle(20);
+ begin(0);settle(4);
+ assert.ok(startTrail('forest'));assert.ok(run);beginTrail(run.options[0]);settle(16);
+ run.round=run.def.rounds-1;run.options=[run.def.bosses[0]];g=null;beginTrail(run.options[0]);settle(50);
+ assert.equal(progress.dungeonClears.forest,1);
+});
+check(()=>{
+ startNew();
  assert.equal(cardName(4),'風切りイタチのカード');
  assert.equal(cardDropRate(allMonsters[4]),.035);
  assert.equal(cardBoost([4]).rareFind,7);
@@ -497,7 +513,7 @@ check(()=>{
  progress.cards[0]=1;
  assert.ok(!collectMonsterDrops(foes[0],()=>.3,{b:0,a:0}).some(x=>x.kind==='card'));
  assert.ok(collectMonsterDrops(foes[0],()=>cardDropRate(foes[0])*2,{b:18,a:18}).some(x=>x.kind==='card'));
- assert.ok(!forgeTabOpen('limit'));assert.ok(!breakWeapon(0));
+ assert.ok(forgeTabOpen('limit'));assert.ok(!regularBreakOpen());assert.ok(!breakWeapon(0));
  for(let i=0;i<foes.length-1;i++)progress.best[i]=3;
  for(let i=0;i<wild.length;i++)progress.seen[i]=true;
  for(let i=0;i<trail.length;i++)progress.trailSeen[i]=true;
@@ -856,12 +872,20 @@ check(()=>{
 });
 
 check(()=>{
- startNew();progress.best[FINAL_DUEL]=3;progress.best[ODD_DUEL]=1;progress.breakSeals=2;progress.materials[31]=6;
+ startNew();assert.equal(forgeTabOpen('limit'),false);
+ progress.best[FINAL_DUEL]=3;progress.breakSeals=2;progress.materials[31]=6;
+ assert.equal(forgeTabOpen('limit'),true);assert.ok(!Object.hasOwn(forgeTabs,'engrave'));
+ assert.match(breakList(),/data-engrave-preview="b18".*data-engrave-preview="a18"/);
+ assert.doesNotMatch(breakList(),/限界突破の印|data-break-preview/);
+ assert.equal(breakWeapon(STARTER_BLADE),false);
  const before=effectiveWeapon(GOD_BLADE),armorBefore={...armors[GOD_ARMOR]},armorOnly={b:0,a:GOD_ARMOR},swordOnly={b:GOD_BLADE,a:0},both={b:GOD_BLADE,a:GOD_ARMOR};
  assert.equal(cardRateMultiplier(both),4);assert.match(gearStats('a',armorBefore),/カードドロップ率 ×2/);
  const plainBattle={...fresh(0,GOD_BLADE),mp:12,foe:999,nextMove:'jab'};
  const plainAtk=step(plainBattle,'attack',()=>.5).turnDamage.dealt,plainSpell=step(plainBattle,'spell',()=>.5).turnDamage.dealt;
  assert.equal(breakWeapon(GOD_BLADE),false);assert.equal(progress.breakSeals,2);
+ const writer=localStorage.setItem;
+ try{localStorage.setItem=()=>{throw Error('blocked')};assert.equal(engraveGodGear('b18'),false);assert.equal(progress.materials[31],6);assert.equal(hasGodEngraving('b18'),false);}
+ finally{localStorage.setItem=writer}
  assert.ok(engraveGodGear('b18'));assert.equal(progress.materials[31],3);assert.equal(engraveGodGear('b18'),false);
  assert.equal(cardRateMultiplier(swordOnly),4);assert.equal(cardRateMultiplier(armorOnly),2);assert.equal(cardRateMultiplier(both),8);
  assert.ok(engraveGodGear('a18'));assert.equal(progress.materials[31],0);
@@ -870,7 +894,7 @@ check(()=>{
  assert.deepEqual(armors[GOD_ARMOR],armorBefore);
  assert.equal(step(plainBattle,'attack',()=>.5).turnDamage.dealt,plainAtk+2);assert.equal(step(plainBattle,'spell',()=>.5).turnDamage.dealt,plainSpell+4);
  assert.ok(gearStats('b',effectiveWeapon(GOD_BLADE)).includes('鬼神の刻印で強化済み'));
- progress=normalProgress(progress);assert.equal(effectiveWeapon(GOD_BLADE).attack,before.attack+2);assert.equal(cardRateMultiplier(both),16);
+ assert.equal(progress.breakSeals,2);progress=normalProgress(progress);assert.equal(effectiveWeapon(GOD_BLADE).attack,before.attack+2);assert.equal(cardRateMultiplier(both),16);
  assert.ok(gearArt('b',18).includes('god-engraved'));
  const godAttack=faceoff(step({...fresh(0,GOD_BLADE),nextMove:'jab'},'attack',()=>.5),foes[0]);
  const godSpecial=faceoff(step({...fresh(0,GOD_BLADE),nextMove:'jab',mp:12},'spell',()=>.5),foes[0]);
@@ -878,6 +902,11 @@ check(()=>{
  assert.ok(godSpecial.includes('god-engraving-special')&&godSpecial.includes('god-special-sigil')&&!godSpecial.includes('god-engraving-flash slash'));
  assert.ok(!faceoff(step({...fresh(0,GOD_BLADE),nextMove:'jab'},'charge',()=>.5),foes[0]).includes('god-engraving-special'));
  assert.deepEqual(normalProgress(progress).godEngravings,{b18:true,a18:true});
+ assert.equal((breakList().match(/刻印済み ・ カード率 ×4/g)||[]).length,2);
+ progress.best[ODD_DUEL]=1;progress.breakSeals=2;
+ assert.match(breakList(),/data-break-stock/);assert.match(breakList(),new RegExp('data-break-preview="'+STARTER_BLADE+'"'));
+ assert.doesNotMatch(breakList(),/data-break-preview="18"/);
+ assert.equal(breakWeapon(STARTER_BLADE),true);assert.equal(progress.breakSeals,1);
  progress.breakthroughs[GOD_BLADE]=true;
  assert.equal(normalProgress(progress).breakthroughs[GOD_BLADE],true);assert.equal(effectiveWeapon(GOD_BLADE).spell,before.spell+9);assert.equal(effectiveWeapon(GOD_BLADE).attack,before.attack+5);
 });

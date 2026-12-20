@@ -92,13 +92,14 @@ vm.runInContext(`
  progress=record.progress;activeRaw=record.raw;home();assert.match(root.innerHTML,/折れた刃/);
  continueCampaignStory('choice',1);assert.match(root.innerHTML,/ここで戦ったのは俺じゃない/);
  continueCampaignStory('choice',1);assert.match(root.innerHTML,/ラウル・セヴラン/);
- assert.equal(picks().length,0);continueCampaignStory('choice');assert.match(root.innerHTML,/迎えが遅いじゃない/);
+ assert.equal(picks().length,0);continueCampaignStory('choice');assert.match(root.innerHTML,/よかった。会えたね/);
  assert.doesNotMatch(root.innerHTML,/サフィア|抱き合う/);
  continueCampaignStory('arrival');assert.match(root.innerHTML,/まだ|見張り/);
  assert.doesNotMatch(root.innerHTML,/サフィア/);
  continueCampaignStory('returning');assert.match(root.innerHTML,/二つ鳴った.*ロデン.*サフィア/);
  continueCampaignStory('bells');assert.match(root.innerHTML,/サフィア.*リオ.*帰ろう、姉さん/);
- continueCampaignStory('reunion');assert.equal(progress.story.ending,'seen');assert.match(root.innerHTML,/渡り門の記録/);
+ continueCampaignStory('reunion');assert.match(root.innerHTML,/灯りの届かないところ.*爪痕から石の粉.*つづく/);assert.equal(progress.story.ending,'pending');
+ continueCampaignStory('aftermath');assert.equal(progress.story.ending,'seen');assert.match(root.innerHTML,/渡り門の記録/);
  showGateJournal();assert.match(root.innerHTML,/イネスの覚え書き.*セラの記録.*ヴァルドの当番帳/);
  replayEnding=true;replayGatePath=[];showCampaignStory('ending');continueCampaignStory('ending');assert.equal(progress.story.ending,'seen');
  assert.equal(progress.story.endingBeat,null);assert.equal(progress.story.endingChoices.join(),'0,1,1');
