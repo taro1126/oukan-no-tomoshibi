@@ -67,6 +67,7 @@ vm.runInContext(`
  assert.match(campaignEncounterLine({e:2},foes[2]),/セドリク・ヴェイル/);
  assert.equal(campaignEncounterLine({e:2,run:true},foes[2]),foes[2].quote);
  assert.equal(campaignEncounterLine({e:0},foes[0]),foes[0].quote);
+ const valdLines=heroes.map((_,c)=>campaignEncounterLine({e:FINAL_DUEL,c},foes[FINAL_DUEL]));assert.equal(new Set(valdLines).size,5);assert.match(valdLines[0],/ユアン.*姉さん/);for(let c=1;c<5;c++){assert.ok(valdLines[c].includes(heroNames[c][0]));assert.doesNotMatch(valdLines[c],/姉さん|姉を/);assert.ok(valdLines[c].includes(story.godReplies[c]));}
  assert.match(root.innerHTML,/旧採掘場への坂道.*森クリアで解放/);
  assert.doesNotMatch(root.innerHTML,/板張りの稽古場|洞窟クリアで解放|40%|7手以内/);
  assert.equal((root.innerHTML.match(/？？？/g)||[]).length,3);

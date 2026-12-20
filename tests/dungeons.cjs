@@ -498,6 +498,8 @@ check(()=>{
  click({enemy:'6'});assert.equal(g,null);
  click({enemy:'5'});assert.equal(g,null);assert.match(rootMock.innerHTML,/ドラガン・クロウ.*開ける前に逃げ道を作る/);click({},'data-gate-duel-start');assert.equal(foeOf(g).name,'渡り門の金剛神');assert.equal(g.nextMove,'wall');
  assert.ok(rootMock.innerHTML.includes('kijin-god.webp')&&rootMock.innerHTML.includes('渡り門の金剛神'));
+ for(let c=0;c<5;c++){progress.hero=c;begin(FINAL_DUEL);assert.equal(g.c,c);assert.ok(rootMock.innerHTML.includes(kijinStory.godReplies[c]));if(c!==0)assert.doesNotMatch(rootMock.innerHTML,/姉さん/);}
+ progress.hero=0;begin(FINAL_DUEL);
  finish();assert.ok(rootMock.innerHTML.includes('鬼神の封剣'));assert.ok(rootMock.innerHTML.includes('鬼神の封鎧'));
  assert.ok(eligibleBlade(18)&&eligibleArmor(18)&&endlessOpen());assert.equal(g.modeUnlock,'無限連戦');
  showArena();assert.ok(!rootMock.innerHTML.includes('data-enemy="6"')&&!rootMock.innerHTML.includes('奇人'));

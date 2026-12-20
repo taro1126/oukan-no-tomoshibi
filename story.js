@@ -455,10 +455,17 @@ globalThis.kijinStory=(()=>{
  const riftLine='「あいつは、自分が閉めたと言うだろうね。閉めろと言ったのは、私なのに」';
  const riftRecord='奇人は通行札の裏に指を置いた。「渡し場に落ちたのか。あの晩、手が滑ってね。向こうの門を守るのは、私の役目だったんだ」';
  const godLine='「広場を空けられるなら、門の中を見に行く余地はある。オルドから聞いた。お前は坑道で人を連れ帰ったそうだな。だが門の先で何かいたら、姉さんが目の前にいても引き返す。俺と組んでそれができる相手か、剣で確かめさせてくれ」';
+ const godReplies=Object.freeze([
+  godLine,
+  '「セラ、あの夜のことは俺も忘れていない。今度は危険を見極め、俺と共に引き返せるか。その盾で確かめさせてくれ」',
+  '「イネス、あの夜に避難を手伝っていたことは知っている。今度は灯りを守りながら、危険が迫れば引き返さなくてはならん。俺と組めるか、確かめさせてくれ」',
+  '「ガレス、坑道の救助はオルドから聞いた。今度は敵を倒すことより、無事に戻ることが大事だ。引くべきときに引けるか、剣で確かめさせてくれ」',
+  '「エドレン、前の門番とこうして剣を交えることになるとはな。あの門の怖さはお前も知っている。俺と足並みを揃え、無事に戻れるか、確かめさせてくれ」'
+ ]);
  const oddLine='「門の片側だけで、閉じた夜のことが分かると思うかい？」';
  function normalize(raw){
   const heard=Array.isArray(raw?.rumorsHeard)?[1,2,3,4].filter(i=>raw.rumorsHeard.includes(i)):[];
   return {introPending:raw?.introPending===true,ending:['pending','seen'].includes(raw?.ending)?raw.ending:null,endingBeat:raw?.endingBeat==='doorstep'?'choice':endingOrder.includes(raw?.endingBeat)?raw.endingBeat:null,endingChoices:gatePath(raw?.endingChoices),rumorsHeard:heard,cedricLeadSeen:raw?.cedricLeadSeen===true,trueStage:['lesson','practice','search','raul','monster','seal','seen'].includes(raw?.trueStage)?raw.trueStage:null};
  }
- return Object.freeze({title,heroLore,recruits,recruitPlaces,heroChallenge,records,scenes,endingOrder,gatePath,gateMenu,gateChoice,gateReturn,gateReturnTitle,gateJournal,trueEnding,forgeGift,merchantLine,rumors,duelNames,atTheGate,whiteHornLine,sigulReward,sigulVisit,sigulDescent,caveRoadWin,cedricLead,beforeGateDuel,gateDecision,frostFirst,frostLegacyFirst,beforeGod,firstClear,riftLine,riftRecord,godLine,oddLine,normalize});
+ return Object.freeze({title,heroLore,recruits,recruitPlaces,heroChallenge,records,scenes,endingOrder,gatePath,gateMenu,gateChoice,gateReturn,gateReturnTitle,gateJournal,trueEnding,forgeGift,merchantLine,rumors,duelNames,atTheGate,whiteHornLine,sigulReward,sigulVisit,sigulDescent,caveRoadWin,cedricLead,beforeGateDuel,gateDecision,frostFirst,frostLegacyFirst,beforeGod,firstClear,riftLine,riftRecord,godLine,godReplies,oddLine,normalize});
 })();

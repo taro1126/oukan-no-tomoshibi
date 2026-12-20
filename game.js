@@ -1021,7 +1021,10 @@ function campaignEncounterLine(state,f){
  if(state.trueRaul)return '「どこへでも行けることと、二人で帰ってこられることは違う」';
  if(state.rift)return story.oddLine;
  if(state.e===1&&!progress.best[1])return story.whiteHornLine||'落石に驚いた白角の魔獣が、旧採掘場へ向かう坂道を塞いでいる。';
- if(state.e===FINAL_DUEL&&!progress.best[FINAL_DUEL])return story.heroChallenge[state.c??0]+'　渡り門の金剛神 '+story.godLine;
+ if(state.e===FINAL_DUEL&&!progress.best[FINAL_DUEL]){
+  const c=Number.isInteger(state.c)&&story.heroChallenge[state.c]?state.c:0;
+  return heroNames[c][0]+' '+story.heroChallenge[c]+'　ヴァルド '+(story.godReplies?.[c]||story.godLine);
+ }
  const named=story.duelNames?.[f.name];
  return named&&!progress.best[state.e]?named:f.quote;
 }
@@ -1866,8 +1869,10 @@ function showCedricLead(){
  duelStoryScene('data-cedric-scene','板張りの稽古場',lines,[resultAction('data-cedric-return','話を胸に留める',true)],2);
 }
 function showGateDuelPrelude(){
- const lines=globalThis.kijinStory?.beforeGateDuel;
- if(!duelOpen(FINAL_DUEL)||!lines?.length)return;
+ const source=globalThis.kijinStory?.beforeGateDuel;
+ if(!duelOpen(FINAL_DUEL)||!source?.length)return;
+ const name=heroNames[progress.hero]?.[0]||heroNames[0][0];
+ const lines=source.map(([speaker,line],i)=>[speaker,i===source.length-1?line.replace('ユアン、お前',name+'、お前'):line]);
  duelStoryScene('data-gate-prelude','渡り門の前',lines,[resultAction('data-gate-duel-start','ヴァルドに挑む',true),resultAction('data-arena','渡り門の前へ',false,FINAL_DUEL)],FINAL_DUEL);
 }
 const gateReturnIntro=story=>{
