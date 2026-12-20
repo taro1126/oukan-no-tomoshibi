@@ -916,7 +916,21 @@ check(()=>{
  assert.equal(typeof globalThis.kijinRTA.start,'function');
  showTitle();const k=slotStorageKeys[1],original=localStorage.getItem(k);localStorage.removeItem(k);
  assert.ok(!rootMock.innerHTML.includes('data-save-rta'));
- assert.equal(openSlotAtTitle(1),true);const started=progress.rta.started;
+ const clickJourney=()=>rootMock.listeners.click({target:{closest:()=>({dataset:{storyContinue:'intro'},hasAttribute:()=>false})}});
+ assert.equal(openSlotAtTitle(1),true);assert.match(rootMock.innerHTML,/旅を始める/);
+ assert.equal(progress.rta,undefined);assert.equal(slotRead(1).progress.rta,undefined);
+ showTitle();assert.equal(openSlotAtTitle(1),true);assert.match(rootMock.innerHTML,/旅を始める/);
+ assert.equal(progress.rta,undefined);assert.equal(globalThis.kijinRTA.displayVisible,false);
+ const clock=Date.now;const started=clock()+1000;
+ try{
+  Date.now=()=>started;
+  // Legacy pending prologue may already have a slot-creation timestamp.
+  assert.ok(globalThis.kijinRTA.start(progress,started-500));
+  clickJourney();
+  assert.equal(progress.rta.started,started);assert.equal(slotRead(1).progress.rta.started,started);
+  assert.equal(slotRead(1).progress.story.introPending,false);
+  Date.now=()=>started+2000;clickJourney();assert.equal(progress.rta.started,started);
+ }finally{Date.now=clock}
  assert.equal(slotRead(1).progress.rta.started,started);
  assert.equal(importedProgress(JSON.stringify({format:slotFormat,version:1,progress})).rta.started,started);
  assert.equal(importedProgress(JSON.stringify({format:slotFormat,version:1,progress:{xp:0}})).rta,undefined);

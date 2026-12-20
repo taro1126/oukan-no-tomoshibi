@@ -1,4 +1,4 @@
-/* Real elapsed time, started automatically for newly created save data. No pause. */
+/* Real elapsed time, started on the prologue's journey button. No pause. */
 const kijinRTA=(()=>{
  const key='oukan-no-tomoshibi:rta-bests-v1', preferenceKey='oukan-no-tomoshibi:rta-display-v1', maxTime=8640000000000000;
  const units=['off','days','hours','minutes','seconds'];
@@ -97,7 +97,7 @@ const kijinRTA=(()=>{
   const b=bests(list);
   if(b.god===null&&b.odd===null)return '';
   return '<details class="card rta-board"><summary>RTAの自己ベスト</summary>'+records(b,revealOdd)+
-    '<small>作成時刻が残っているセーブが対象。アプリを閉じている時間も含みます。自己ベストはこのブラウザに保存します。</small></details>';
+    '<small>新しいセーブは、序幕で「旅を始める」を押すと計測開始。アプリを閉じている時間も含みます。自己ベストはこのブラウザに保存します。</small></details>';
  }
  if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
   renderPreference();

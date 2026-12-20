@@ -8,7 +8,7 @@ vm.runInContext(`
  const story=kijinStory;
  assert.equal(story.title,'往還の灯火');
  showCampaignStory('intro');
- assert.match(root.innerHTML,/北街道のリュノ村で育った.*荷車の護衛.*別の街道が持ち場.*姉についていったことはない.*両側の灯りが揃うと.*石の回廊が現れる.*初めてこの街に来た/);
+ assert.match(root.innerHTML,/リュノ村.*小さな市場.*荷車の護衛で北へ.*村の南にあるヴェルナへ.*渡り門.*両方の灯り.*石の回廊が現れる.*いつもより早く門が閉じられた.*翌朝になっても門は開かず.*初めてヴェルナに来た.*門前広場の入口に番兵.*向こうの門の灯りがかすかに見えた/);
  assert.doesNotMatch(root.innerHTML,/奇人|冥界/);
  assert.match(story.scenes.crossing.lines.join(''),/石の回廊.*小窓.*底の見えない狭間.*壁が一か所大きく破れている/);
  assert.match(story.scenes.arrival.lines.join(''),/ユアン？.*確かめて戻る/);

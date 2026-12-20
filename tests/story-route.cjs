@@ -2,7 +2,9 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const c=vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(__dirname,'..','story.js'),'utf8'),c);
 const s=c.kijinStory;
-assert.match(s.scenes.intro.lines.join(''),/リュノ村.*荷車の護衛で街道を歩いた.*姉は馬車.*ついていったことはない.*初めてこの街に来た。渡り門の街、ヴェルナ/);
+assert.match(s.scenes.intro.lines[0],/リュノ村.*小さな市場.*荷車の護衛で北へ.*姉は反対に.*荷馬車で村の南にあるヴェルナへ/);
+assert.match(s.scenes.intro.lines[1],/渡り門.*両方の灯り.*石の回廊.*普段なら日暮れ.*まだ人が渡っているうちに.*いつもより早く門が閉じられた.*翌朝になっても門は開かず/);
+assert.match(s.scenes.intro.lines[2],/初めてヴェルナに来た.*門前広場の入口に番兵.*向こうの門の灯りがかすかに見えた/);
 assert.doesNotMatch(s.scenes.intro.lines.join(''),/アステラ|冥界|奇人/);
 assert.match(s.merchantLine,/サフィア・ルクス.*アステラ.*門の向こう.*リオ.*冥界の渡し場/);
 assert.match(s.scenes.bells.lines.join(''),/二つ鳴った.*サフィア.*アステラ/);

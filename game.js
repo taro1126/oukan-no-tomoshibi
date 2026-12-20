@@ -925,11 +925,15 @@ function continueCampaignStory(which,selection){
   replayGatePath=nextBeat?path:[];if(!nextBeat)replayEnding=false;
   advance();return;
  }
+ const beginJourney=which==='intro'&&next.introPending,raceBefore=progress.rta;
+ // Old releases stamped pending prologues at slot creation; start those runs here too.
+ if(beginJourney&&raceBefore&&raceBefore.god===null&&raceBefore.odd===null)delete progress.rta;
+ if(beginJourney)globalThis.kijinRTA?.start(progress);
  if(which==='intro')next.introPending=false;
  else if(nextBeat){next.ending='pending';next.endingBeat=nextBeat;next.endingChoices=path}
  else {next.ending='seen';next.endingBeat=null;next.endingChoices=path}
  progress.story=next;
- if(!save()){progress.story=prior;return}
+ if(!save()){progress.story=prior;if(beginJourney){if(raceBefore)progress.rta=raceBefore;else delete progress.rta;}return}
  advance();
 }
 function showGateJournal(){

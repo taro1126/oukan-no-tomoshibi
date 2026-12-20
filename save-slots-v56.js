@@ -149,10 +149,7 @@ function openSlotAtTitle(i){
  g=null;run=null;progress=original.progress||normalProgress(blankProgress());
  activeSlot=i;activeRaw=original.raw;setSaveFailure(null);
  if(typeof baselineCatalogRead==='function')baselineCatalogRead();
- if(original.kind==='empty'){
-  globalThis.kijinRTA?.start(progress);
-  if(globalThis.kijinStory)progress.story={introPending:true,ending:null};
- }
+ if(original.kind==='empty'&&globalThis.kijinStory)progress.story={introPending:true,ending:null};
  if(original.kind==='empty'&&!save()){showTitle('新しいセーブを作成できませんでした。');return false}
  if(original.checkpoint){({g,run}=original.checkpoint);if(g)fight();else pickTrail("",false);return true}
  if(progress.story?.introPending&&globalThis.kijinStory){showCampaignStory('intro');return true}
