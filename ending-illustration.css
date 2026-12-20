@@ -40,3 +40,7 @@
 .story-gate .ending-illustration .ending-illustration-portrait-2 { height: 85%; width: 33%; right: auto; left: 2%; object-position: left bottom; opacity: .96; }
 .ending-illustration[data-ending-path=""] .ending-illustration-portrait-1 { height: 86%; }
 .story-aftermath .story-end-stamp { color: #ddc084; margin-top: 1.75rem; }
+
+/* Face the returning family member, not the edge of the frame. */
+.ending-illustration[data-ending-scene="arrival"] .ending-illustration-portrait[data-ending-speaker="malena"],
+.ending-illustration[data-ending-scene="reunion"] .ending-illustration-portrait[data-ending-speaker="yuan"] { transform: scaleX(-1); }
