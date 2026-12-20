@@ -2,6 +2,8 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const c=vm.createContext({});
 vm.runInContext(fs.readFileSync(path.join(__dirname,'..','story.js'),'utf8'),c);
 const s=c.kijinStory;
+assert.match(s.gateJournal.find(([name])=>name==='マレナの修繕帳')[1],/別の商人の荷車.*私の荷は見つかった.*あの荷車は見当たらなかった/);
+assert.match(s.firstClear.underworld[1],/壊れた荷車もあったが、姉の持ち物は見つからなかった/);
 assert.match(s.scenes.intro.lines[0],/リュノ村.*小さな市場.*荷車の護衛で北へ.*姉は反対に.*荷馬車で村の南にあるヴェルナへ/);
 assert.match(s.scenes.intro.lines[1],/渡り門.*両方の灯り.*石の回廊.*普段なら日暮れ.*まだ人が渡っているうちに.*いつもより早く門が閉じられた.*翌朝になっても門は開かず/);
 assert.match(s.scenes.intro.lines[2],/初めてヴェルナに来た.*門前広場の入口に番兵.*向こうの門の灯りがかすかに見えた/);
