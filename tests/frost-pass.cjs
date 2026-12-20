@@ -8,6 +8,9 @@ vm.runInContext(sources.map(f=>fs.readFileSync(f,'utf8')).join('\n')+'\n'+String
 const click=(dataset={},...attrs)=>rootMock.listeners.click({target:{closest:()=>({dataset,hasAttribute:key=>attrs.includes(key)})}});
 assert.ok(openSlotAtTitle(0));
 assert.ok(!dungeonOpen(dungeonById.frost)&&!duelOpen(3)&&!startTrail('frost'));
+click({},'data-dungeons');
+assert.match(rootMock.innerHTML,/theme-forest.*theme-cave.*theme-frost.*theme-underworld/);
+assert.match(rootMock.innerHTML,/霜の峠.*7連戦.*晶石の洞窟をクリアすると解放.*data-start="frost" disabled/);
 progress.best={0:3,1:3};progress.dungeonClears.forest=1;progress.dungeonClears.cave=1;
 progress.cards[0]=1;
 assert.ok(dungeonOpen(dungeonById.frost)&&!duelOpen(3)&&!duelOpen(4));

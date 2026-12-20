@@ -186,7 +186,7 @@ check(()=>{
 });
 check(()=>{
  startNew();assert.equal(heroes.length,5);assert.deepEqual(equipmentChoices('hero'),[0]);assert.ok(recruitHints().includes('No. 002'));assert.ok(!recruitHints().includes('No. 003'));
- progress.best[0]=3;assert.deepEqual(equipmentChoices('hero'),[0,1]);assert.ok(recruitHints().includes('苔織りの服'));assert.ok(!recruitHints().includes('No. 002'));progress.clears=99;assert.equal(eligibleHero(2),false);
+ progress.best[0]=3;assert.deepEqual(equipmentChoices('hero'),[0,1]);assert.ok(recruitHints().includes('苔色の上着'));assert.ok(!recruitHints().includes('苔織りの服'));assert.ok(!recruitHints().includes('No. 002'));progress.clears=99;assert.equal(eligibleHero(2),false);
  const boss=(id,c,b,a)=>{startTrail(id);run.c=c;run.b=b;run.a=a;run.round=run.def.rounds-1;run.options=optionsFor(run.def,run.round,[]);beginTrail(run.options[0]);finish();};
  const leaveJoin=(i)=>{const gold=progress.gold,xp=progress.xp;assert.ok(slotRead(activeSlot).checkpoint.g.unlocked.includes(heroes[i].name));click({},'data-recruit-open');assert.ok(rootMock.innerHTML.includes(heroDisplayName(i)));assert.match(rootMock.innerHTML,/拠点へ戻る/);const query=rootMock.querySelector;rootMock.querySelector=sel=>sel==='.recruit-scene'?{}:null;try{click({},'data-recruit-next')}finally{rootMock.querySelector=query}assert.match(rootMock.innerHTML,/campaign-next/);assert.doesNotMatch(rootMock.innerHTML,/battle-screen|recruit-scene/);assert.equal(slotRead(activeSlot).checkpoint,null);assert.equal(progress.gold,gold);assert.equal(progress.xp,xp);assert.ok(eligibleHero(i));};
  boss('forest',1,0,0);assert.equal(eligibleHero(2),false);
@@ -699,10 +699,10 @@ check(()=>{
 
 check(()=>{
  startNew();assert.equal((adventureHome().match(/lock-glyph/g)||[]).length,2);
- showDungeons();assert.equal((rootMock.innerHTML.match(/lock-glyph/g)||[]).length,3);
+ showDungeons();assert.equal((rootMock.innerHTML.match(/lock-glyph/g)||[]).length,4);
  assert.ok(rootMock.innerHTML.includes('森をクリアすると解放'));
  progress.best[0]=1;assert.ok(!adventureHome().includes('lock-glyph'));
- showDungeons();assert.equal((rootMock.innerHTML.match(/lock-glyph/g)||[]).length,2);
+ showDungeons();assert.equal((rootMock.innerHTML.match(/lock-glyph/g)||[]).length,3);
  for(const i of [2,3,4]){
   if(i>2){progress.best[i-2]=1;progress.dungeonClears[i===3?'forest':'cave']=1;}if(i===4){progress.dungeonClears.frost=1;progress.best[3]=1;}
   const hint=recruitHints();assert.ok(hint.includes('No. 00'+(i+1)));assert.equal((hint.match(/No\. /g)||[]).length,1);

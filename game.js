@@ -673,8 +673,8 @@ function recruitHints(venue=false){
  const rumors=visibleRecruitRumors();
  if(!story||!rumors.length)return '';
  return '<details class="recruit-rumors'+(venue?' merchant-rumors':'')+'"><summary>仲間のうわさ</summary><ul>'+rumors.map(({i})=>{
-  const [line,hint]=story.rumors[i];
-  return '<li><strong>No. '+String(i+1).padStart(3,'0')+' ／ '+heroes[i].name+'</strong><p>'+line+'</p><small class="muted">'+hint+'</small></li>';
+  const [line]=story.rumors[i];
+  return '<li><strong>No. '+String(i+1).padStart(3,'0')+' ／ '+heroes[i].name+'</strong><p>'+line+'</p></li>';
  }).join('')+'</ul></details>';
 }
 function merchantWelcome(venue,ordinary){
@@ -1999,11 +1999,11 @@ function stageArt(id,locked=false){
 function showDungeons(goal){
  g=null;run=null;
  const saphia=dungeonClearCount('cave')&&!dungeonClearCount('frost')&&!dungeonOpen(dungeonById.underworld)&&globalThis.kijinStory?.merchantLine;
- root.innerHTML='<section class="card dungeon-list venue">'+venueHeader('連戦','dungeons')+(saphia?campaignStoryNote('道具屋の軒先で',saphia):'')+'<p>道中は2択。戦闘後に自動回復せず、残りHPと気力を次の戦闘に持ち越す。</p><div class="stack">'+dungeonRoute.filter(d=>d.id!=='frost'||dungeonOpen(d)).map(d=>{
+ root.innerHTML='<section class="card dungeon-list venue">'+venueHeader('連戦','dungeons')+(saphia?campaignStoryNote('道具屋の軒先で',saphia):'')+'<p>道中は2択。戦闘後に自動回復せず、残りHPと気力を次の戦闘に持ち越す。</p><div class="stack">'+dungeonRoute.map(d=>{
  const opened=dungeonOpen(d), clear=dungeonClearCount(d.id);
- const intro=d.id==='frost'&&!clear?'冥界への古い道を知る人が、峠の見張り小屋にいる。雪を踏み、灯りを目指す。':d.id==='underworld'&&!opened?'峠の見張り小屋に、渡し場へ下る古い道を知る者がいる。':d.text;
+ const intro=d.id==='frost'&&!opened?'吹雪が続く峠。雪道の先に、小さな見張り小屋がある。':d.id==='frost'&&!clear?'冥界への古い道を知る人が、峠の見張り小屋にいる。雪を踏み、灯りを目指す。':d.id==='underworld'&&!opened?'峠の見張り小屋に、渡し場へ下る古い道を知る者がいる。':d.text;
  const lockedRoad=d.id==='cave'&&!opened&&dungeonClearCount('forest');
- const key={forest:'門前広場の番兵に勝つと解放',cave:lockedRoad?'旧採掘場への坂道を通れるようになると解放':'森をクリアすると解放',underworld:dungeonClearCount('frost')?'見張り小屋でシグルに勝つと解放':'霜の峠を越え、見張り小屋を訪ねると道が分かる'}[d.id];
+ const key={forest:'門前広場の番兵に勝つと解放',cave:lockedRoad?'旧採掘場への坂道を通れるようになると解放':'森をクリアすると解放',frost:'晶石の洞窟をクリアすると解放',underworld:dungeonClearCount('frost')?'見張り小屋でシグルに勝つと解放':'霜の峠を越え、見張り小屋を訪ねると道が分かる'}[d.id];
  return '<article class="dungeon-tile theme-'+d.id+'"><div class="dungeon-heading"><h3>'+(!opened?lockGlyph():'')+d.title+'</h3><strong>'+d.rounds+'連戦</strong></div>'+stageArt(d.id,!opened)+'<p>'+intro+'</p><small>'+(opened?'目安 Lv.'+d.level+' ・ クリア '+clear+'回':key)+'</small><div class="dungeon-actions"><button data-start="'+d.id+'" '+(opened?'':'disabled')+'>'+(opened?(d.id==='frost'?'峠':d.name)+'へ':'未解放')+'</button>'+(lockedRoad?'<button data-arena="1">旧採掘場への坂道を訪ねる</button>':'')+(opened&&progress.supplies.incense?'<button class="trail-incense" data-incense-start="'+d.id+'">誘い香を使って出発（'+progress.supplies.incense+'個）</button>':'')+'</div>'+(d.id==='frost'&&duelOpen(3)?'<aside class="story-note"><p class="kicker">峠の見張り小屋</p><p>峠を越えた先に、シグルがいる。</p><button type="button" data-arena="3">見張り小屋へ</button></aside>':'')+'</article>';
  }).join('')+(endlessOpen()?endlessTile():'')+'</div></section>';
  (root.querySelector('[data-start="'+(goal??'')+'"]:not(:disabled)')||root.querySelector('[data-home]'))?.focus();

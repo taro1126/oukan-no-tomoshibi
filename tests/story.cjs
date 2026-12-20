@@ -6,6 +6,8 @@ const c=vm.createContext({assert,console,document:{getElementById:()=>root},wind
 for(const f of ['dungeon-data.js','loot-data.js','slot-keys.js','rta.js','story.js','save-slots-v56.js','battle-result-ui.js','game.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',f),'utf8'),c);
 vm.runInContext(`
  const story=kijinStory;
+ assert.ok(Object.values(story.rumors).every(lines=>lines.length===1));
+ assert.doesNotMatch(Object.values(story.rumors).flat().join(' '),/連戦|クリア|装備し|苔織りの服|巨樹の枝剣|晶洞の穿槍/);
  assert.equal(story.title,'往還の灯火');
  showCampaignStory('intro');
  assert.match(root.innerHTML,/リュノ村.*小さな市場.*荷車の護衛で北へ.*村の南にあるヴェルナへ.*渡り門.*両方の灯り.*石の回廊が現れる.*いつもより早く門が閉じられた.*翌朝になっても門は開かず.*初めてヴェルナに来た.*門前広場の入口に番兵.*向こうの門の灯りがかすかに見えた/);
@@ -34,7 +36,7 @@ vm.runInContext(`
  assert.match(merchantWelcome('shop','またどうぞ'),/<blockquote>またどうぞ/);
  progress.best[0]=1;
  assert.match(merchantWelcome('shop','またどうぞ'),/<blockquote>いらっしゃい！ 門の灯りを覆った灯り番/);
- assert.match(recruitHints(),/No. 003.*苔織りの服/);assert.doesNotMatch(recruitHints(),/No. 002|加入済み/);
+ assert.match(recruitHints(),/No. 003.*苔色の上着.*盾守/); assert.doesNotMatch(recruitHints(),/苔織りの服|3連戦|クリアする/);assert.doesNotMatch(recruitHints(),/No. 002|加入済み/);
  assert.doesNotMatch(recruitHints(),/No. 004/);
  assert.equal(recruitRumors.map(r=>[r.i,r.zone,r.hero,r.armor??r.blade].join(':')).join(','),'2:forest:1:5,3:cave:2:13,4:underworld:3:14');
  unlockFromTrail('underworld',{c:3,b:13});assert.equal(eligibleHero(4),false);
