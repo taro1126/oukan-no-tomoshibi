@@ -1912,7 +1912,7 @@ function showRoam(){
  const open=count()>0,directed=open&&dungeonClearCount('underworld')>0;
  root.innerHTML='<section class="card roam venue">'+venueHeader('遠征','roam')+
  '<p>探索を始めるときはHP満タン。素材やカードを集めよう。</p>'+
- '<div class="roam-panel"><h3>探索する</h3><p>相手はランダム。Lv.3から、勝利後にレア敵が乱入することも。</p><button data-roam '+(open?'':'disabled')+'>ランダム探索</button>'+(open?'':'<p class="muted">門前広場で番兵に勝つと解放。</p>')+'</div>'+
+ '<div class="roam-panel"><h3>探索する</h3><p>勝利後、まれに別の敵が乱入する。</p><button data-roam '+(open?'':'disabled')+'>ランダム探索</button>'+(open?'':'<p class="muted">門前広場で番兵に勝つと解放。</p>')+'</div>'+
  '<div id="boss-ticket-panel">'+bossTicketPanel()+'</div>'+transactionStatus()+
  (directed?'<div class="roam-panel"><h3>敵を指名する</h3><p>発見済みのコモン・アンコモンを選んで素材を集められる。</p>'+
  directedHuntList()+'</div>':'')+
