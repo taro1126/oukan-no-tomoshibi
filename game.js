@@ -565,8 +565,7 @@ function equipmentChoices(key){
   return key==='weapon'?sortedWeaponIds(owned):owned;
  }
  if(!/^c\d$/.test(key)||Number(key[1])>=cardSlots())return [];
- const slot=Number(key[1]);
- const owned=allMonsters.flatMap((f,i)=>canEquipCard(slot,i)?[i]:[]);
+ const owned=allMonsters.flatMap((_,i)=>cardOwned(i)?[i]:[]);
  owned.sort((a,b)=>cardEquipRanks.indexOf(cardRank(allMonsters[a]))-cardEquipRanks.indexOf(cardRank(allMonsters[b]))||a-b);
  return [...owned,-1];
 }
@@ -612,11 +611,15 @@ function openEquip(key,highlight=null){
  const choices=equipmentChoices(key),dialog=root.querySelector('#equip-picker');
  if(!choices.length||!dialog)return;
  dialog.dataset.key=key;
- dialog.classList.toggle('card-picker',!equipmentGroups[key]);
+ const isCard=!equipmentGroups[key];
+ const equipped=isCard?validCardEquipment(progress.cardEquip,cardSlots(),progress.cards):[];
+ dialog.classList.toggle('card-picker',isCard);
  dialog.innerHTML='<div class="equip-sheet-head"><div><p class="kicker">装備</p><h2 id="equip-picker-title">'+equipSlotName(key)+'を選ぶ</h2></div><button type="button" data-equip-close aria-label="閉じる" autofocus>✕</button></div>'+
- '<p class="equip-instruction">画像をタップすると切り替わる。'+(key==='weapon'||key==='armor'?' 数値は装備の基礎値。':'')+'</p>'+(key==='armor'?armorHelp(armors[progress.armor]):'')+(key==='hero'?recruitHints():'')+(key==='weapon'?weaponSortControls(choices):'')+'<div class="equip-grid">'+choices.map(i=>{
+ '<p class="equip-instruction">画像をタップすると切り替わる。'+(key==='weapon'||key==='armor'?' 数値は装備の基礎値。':isCard?' 別の枠に装備中のカードを選ぶと、枠を入れ替える。':'')+'</p>'+(key==='armor'?armorHelp(armors[progress.armor]):'')+(key==='hero'?recruitHints():'')+(key==='weapon'?weaponSortControls(choices):'')+'<div class="equip-grid">'+choices.map(i=>{
   const x=equipEntry(key,i),selected=i===equipCurrent(key),broken=key==='weapon'&&breakBonus(i);
-  return '<button type="button" class="equip-choice'+(broken?' has-breakthrough':'')+(i===highlight?' is-trade-gear':'')+'" data-equip-choice="'+i+'" aria-pressed="'+selected+'"><span class="equip-choice-image">'+x.image+(broken?breakthroughMark():'')+(selected?'<span class="equip-checked">'+(i<0?'選択中':key==='hero'?'✓ 選択中':'✓ 装備中')+'</span>':'')+'</span><strong>'+x.name+'</strong>'+(x.stats||'<small>'+x.desc+'</small>')+(x.lore?'<small class="hero-story-lore">'+x.lore+'</small>':'')+'</button>';
+  const otherSlot=i>=0&&!selected?equipped.indexOf(i):-1;
+  const equippedNote=otherSlot>=0?'<span class="equip-other-slot">枠'+(otherSlot+1)+'に装備中</span>':'';
+  return '<button type="button" class="equip-choice'+(broken?' has-breakthrough':'')+(i===highlight?' is-trade-gear':'')+'" data-equip-choice="'+i+'" aria-pressed="'+selected+'"><span class="equip-choice-image">'+x.image+(broken?breakthroughMark():'')+(selected?'<span class="equip-checked">'+(i<0?'選択中':key==='hero'?'✓ 選択中':'✓ 装備中')+'</span>':'')+'</span><strong>'+x.name+'</strong>'+equippedNote+(x.stats||'<small>'+x.desc+'</small>')+(x.lore?'<small class="hero-story-lore">'+x.lore+'</small>':'')+'</button>';
  }).join('')+'</div>';
  if(!dialog.open)dialog.showModal();
  dialog.scrollTop=0;
@@ -2071,14 +2074,15 @@ const maxCardSlots=()=>globalThis.kijinSlotKeys?.maxSlots??3;
 function cardSlots(){return Number.isInteger(progress.openedCardSlots)?Math.min(maxCardSlots(),Math.max(0,progress.openedCardSlots)):0}
 function cardOwned(i){return Number.isInteger(i)&&Boolean(allMonsters[i])&&(progress.cards[i]||0)>0}
 function loadoutCards(){return validCardEquipment(progress.cardEquip,cardSlots(),progress.cards).filter(i=>i>=0)}
-function canEquipCard(slot,i){
- if(!cardOwned(i))return false;
- return !validCardEquipment(progress.cardEquip,cardSlots(),progress.cards).some((id,j)=>id===i&&slot!==j);
-}
 function cardBoost(ids=[]){const x={};for(const i of new Set(ids)){const [,stat,value]=cardRows[i];x[stat]=(x[stat]||0)+value}return x}
 function setCard(slot,i){
- if(!Number.isInteger(slot)||slot<0||slot>=cardSlots()||(i!==-1&&!canEquipCard(slot,i)))return false;
- const old=progress.cardEquip;progress.cardEquip=[...old];progress.cardEquip[slot]=i;
+ const slots=cardSlots();
+ if(!Number.isInteger(slot)||slot<0||slot>=slots||(i!==-1&&!cardOwned(i)))return false;
+ const old=progress.cardEquip,next=validCardEquipment(old,slots,progress.cards);
+ const source=i<0?-1:next.indexOf(i);
+ if(source>=0&&source!==slot)next[source]=next[slot];
+ next[slot]=i;
+ progress.cardEquip=next;
  if(save())return true;
  progress.cardEquip=old;return false;
 }
@@ -2540,7 +2544,7 @@ function showForgeDetail(id,notice=''){
 
 const cardRankMarks={common:'●',uncommon:'■',rare:'◆',boss:'★',legend:'✦'};
 // Focal point (x, y) and scale for each square enemy sprite; card framing never changes battle art.
-const cardPortraits={"armored-beetle":[30,43,155],"ash-guard":[53,19,195],"bone-crown-dragon":[15,37,161],"bone-raven":[16,57,154],"crystal-bat":[33,69,152],"crystal-centipede":[17,66,156],"eclipse-champion":[53,28,192],"ferryman":[47,29,189],"forest-veteran":[47,28,183],"frost-bear":[24,27,165],"frost-boar":[19,63,159],"frost-hare":[23,59,161],"frost-mask":[53,19,194],"frost-owl":[19,63,156],"frost-stag":[22,38,151],"frost-wolf":[15,54,155],"gate-golem":[47,27,174],"ghost-fox":[16,49,152],"golden-shadow":[15,48,153],"grassland-charger":[22,57,160],"grave-hound":[14,52,157],"hollow-lantern":[47,43,162],"howling-wolf":[16,27,168],"kijin-god":[54,16,197],"kijin-odd":[47,15,197],"mirror-knight":[59,17,192],"mist-beast":[14,50,156],"moss-sentinel":[42,42,164],"ore-mimic":[46,47,128],"prism-mole":[27,53,164],"rocktail-scorpion":[39,61,157],"shadow-king":[46,27,183],"skeletal-sentry":[43,23,186],"spectral-wheels":[28,29,157],"stone-guardian":[53,33,177],"swamp-slime":[45,54,155],"weeping-tree":[44,52,157],"whitehorn":[41,33,169],"wind-weasel":[19,56,159]};
+const cardPortraits={"armored-beetle":[30,43,155],"ash-guard":[53,19,195],"bone-crown-dragon":[15,37,161],"bone-raven":[16,57,154],"crystal-bat":[33,69,152],"crystal-centipede":[17,66,156],"eclipse-champion":[53,28,192],"ferryman":[47,29,189],"forest-veteran":[47,28,183],"frost-bear":[24,27,165],"frost-boar":[44,51,119],"frost-hare":[23,59,161],"frost-mask":[53,19,194],"frost-owl":[19,63,156],"frost-stag":[41,48,126],"frost-wolf":[43,51,128],"gate-golem":[47,27,174],"ghost-fox":[16,49,152],"golden-shadow":[40,47,116],"grassland-charger":[22,57,160],"grave-hound":[14,52,157],"hollow-lantern":[47,43,162],"howling-wolf":[16,27,168],"kijin-god":[54,16,197],"kijin-odd":[47,15,197],"mirror-knight":[59,17,192],"mist-beast":[43,51,116],"moss-sentinel":[42,42,164],"ore-mimic":[46,47,128],"prism-mole":[27,53,164],"rocktail-scorpion":[39,61,157],"shadow-king":[46,27,183],"skeletal-sentry":[43,23,186],"spectral-wheels":[28,29,157],"stone-guardian":[53,33,177],"swamp-slime":[45,54,155],"weeping-tree":[44,52,157],"whitehorn":[41,33,169],"wind-weasel":[19,56,159]};
 const cardSealTone=f=>isLegend(f)?'legend':isBoss(f)?'royal':cardRank(f);
 function sealedCardArt(i,extra){
  const f=allMonsters[i],tone=cardSealTone(f);

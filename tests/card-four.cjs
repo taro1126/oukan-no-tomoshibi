@@ -14,7 +14,17 @@ vm.runInContext('('+(()=>{
  const updated=normalProgress(progress);assert.deepEqual(updated.cardEquip,[0,1,2,3]);assert.deepEqual(updated.slotKeys.held,{});
  progress=normalProgress({...raw,cardSlotRules:2,slotKeys:{held:{8:true}}});
  assert.deepEqual(progress.slotKeys.held,{8:true});assert.ok(!canOpenSlot());
- progress=updated;assert.ok(startTrail('forest'));beginTrail(run.options[0]);
+ progress=updated;
+ assert.ok(equipmentChoices('c0').includes(3),'a card equipped in another slot remains selectable');
+ assert.ok(setCard(0,3));assert.deepEqual(progress.cardEquip,[3,1,2,0]);
+ assert.ok(setCard(2,-1));assert.ok(setCard(2,3));assert.deepEqual(progress.cardEquip,[-1,1,3,0]);
+ assert.ok(!setCard(4,1));assert.ok(!setCard(2,6));
+ const prior=progress.cardEquip,write=save;
+ save=()=>false;
+ try{assert.ok(!setCard(1,0));assert.equal(progress.cardEquip,prior);assert.deepEqual(progress.cardEquip,[-1,1,3,0]);}finally{save=write}
+ assert.ok(setCard(0,0));assert.ok(setCard(2,2));assert.ok(setCard(3,3));
+ assert.deepEqual(progress.cardEquip,[0,1,2,3]);
+ assert.ok(startTrail('forest'));beginTrail(run.options[0]);
  let checkpoint=decodeCheckpoint(encodeCheckpoint());assert.deepEqual(checkpoint.g.cards,[0,1,2,3]);assert.equal(checkpoint.g.perks.spell,2);
  assert.deepEqual(checkpoint.run.cards,[0,1,2,3]);
  const stats={};for(const [,stat,value] of cardRows)(stats[stat]??=[]).push(value);

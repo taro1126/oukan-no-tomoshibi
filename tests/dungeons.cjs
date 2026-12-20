@@ -27,7 +27,7 @@ check(()=>{
  assert.ok(kijinSlotKeys.roll(progress,keys[1],'trail',()=>0));
  const gold=progress.gold;assert.equal(openSlot(),true);assert.equal(cardSlots(),2);assert.equal(progress.gold,gold);
  assert.equal(progress.materials[17],5);assert.equal(progress.materials[10],5);
- assert.equal(setCard(1,0),false);assert.equal(setCard(1,1),true);assert.equal(openSlot(),false);
+ assert.equal(setCard(1,0),true);assert.deepEqual(progress.cardEquip,[-1,0]);assert.equal(setCard(0,0),true);assert.equal(setCard(1,1),true);assert.equal(openSlot(),false);
 });
 check(()=>{
  progress.cards[3]=progress.cards[4]=1;progress.materials[3]=98;progress.clears=1;
@@ -42,7 +42,7 @@ check(()=>{
  for(const id of dungeonById.underworld.bosses)assert.ok(kijinSlotKeys.roll(progress,id,'trail',()=>0));
  assert.equal(openSlot(),false);progress.best[FINAL_DUEL]=1;assert.equal(openSlot(),false);
  progress.story={ending:'seen'};assert.equal(openSlot(),true);assert.equal(cardSlots(),4);
- assert.ok(setCard(3,3));assert.ok(!setCard(3,2));assert.ok(equipmentChoices('c3').includes(4));
+ assert.ok(setCard(3,3));assert.ok(setCard(3,2));assert.deepEqual(progress.cardEquip,[0,1,3,2]);assert.ok(setCard(3,3));assert.ok(equipmentChoices('c3').includes(4));
  assert.ok(cardsHome().includes('data-equip-open="c3"'));assert.equal(openSlot(),false);
  assert.ok(slotsForge().includes('すべての枠を解放済み'));
  assert.equal(slotRead(activeSlot).progress.cardEquip[3],3);
@@ -322,13 +322,13 @@ check(()=>{
 });
 check(()=>{
  startNew();progress.cards[0]=1;progress.openedCardSlots=3;
- assert.ok(setCard(0,0));assert.ok(!setCard(1,0));assert.ok(!setCard(2,0));
+ assert.ok(setCard(0,0));assert.ok(setCard(1,0));assert.ok(setCard(2,0));assert.deepEqual(progress.cardEquip,[-1,-1,0]);
  assert.deepEqual(loadoutCards(),[0]);assert.equal(cardBoost([0,0]).guard,1);
- assert.ok(equipmentChoices('c0').includes(0));assert.ok(!equipmentChoices('c2').includes(0));
+ assert.ok(equipmentChoices('c0').includes(0));assert.ok(equipmentChoices('c2').includes(0));
  for(const id of [0,1,2,7,14,17,31,32])progress.cards[id]=1;
  progress.cardEquip=[0,-1,17];
- assert.deepEqual(equipmentChoices('c0'),[31,32,7,14,1,2,0,-1]);
- assert.deepEqual(equipmentChoices('c2'),[31,32,17,7,14,1,2,-1]);
+ assert.deepEqual(equipmentChoices('c0'),[31,32,17,7,14,1,2,0,-1]);
+ assert.deepEqual(equipmentChoices('c2'),[31,32,17,7,14,1,2,0,-1]);
  assert.ok(setCard(0,-1));assert.ok(setCard(2,0));assert.deepEqual(slotRead(activeSlot).progress.cardEquip,[-1,-1,0]);
  const old=normalProgress({xp:0,cards:{0:3,31:2},cardShards:4,openedCardSlots:3,cardEquip:[0,0,31]});
  assert.deepEqual(old.cardEquip,[0,-1,31]);assert.equal(old.cards[0],1);assert.equal(old.cards[31],1);assert.equal(old.cardShards,7);
