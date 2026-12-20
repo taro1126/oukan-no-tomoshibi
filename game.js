@@ -83,13 +83,53 @@ function roamEncounter(rand=Math.random){
  return i;
 }
 function foeOf(g){return g.trueBoss&&globalThis.oukanTrueBattle?globalThis.oukanTrueBattle.foe:g.flickFoe||(g.endless?g.endless.foe:g.targeted?allMonsters[g.huntIndex]:(g.run?trail:g.wild?wild:foes)[g.e])}
-const combatFoe=g=>g.run&&(g.forestRules||g.depthZone)?trailCombatFoe(g.e,g.forestRules,g.depthZone):foeOf(g);
+const vanillaCombatFoeBeforeCave=g=>g.run&&(g.forestRules||g.depthZone)?trailCombatFoe(g.e,g.forestRules,g.depthZone):foeOf(g);
+const combatFoe=g=>{const f=vanillaCombatFoeBeforeCave(g);const tactics=g.targeted?caveTactics[trail.indexOf(foeOf(g))]:null;return tactics?{...f,...tactics}:f};
 function rollDamage(base,rand){return base>0?Math.max(1,base+Math.floor(rand()*3)-1):0}
 function fresh(e,b=0,a=0,lv=1,isWild=false,c=0,cards=[]){
  const armor=armors[a], foe=(isWild?wild:foes)[e];const perks=cardBoost(cards),baseHp=23+hpGrowth(lv)+armor.max,max=baseHp+Math.round(baseHp*(HERO_HP_RATES[c]||0))+(perks.hp||0);
  return {e,b,a,lv,c,wild:isWild,turn:0,hp:max,max,foe:foe.hp,mp:openingKi(armor,c,perks),perks,cards,logs:[],end:null};
 }
-function reacting(g){return foeOf(g).reactive===true&&g.chargeStreak>=2}
+// Unique decisions for ordinary encounters; endless keeps the established climb.
+const surfaceOmens={
+ '灰盾の番兵':{wall:['灰盾の構え','攻撃なし。灰盾で普通の斬撃を受け止める。'],jab:['番兵の突き','盾を開いて短く突く。']},
+ '白角の魔獣':{wall:['踏み直し','攻撃なし。前脚を引いて次に備える。'],jab:['角の横払い','頭を振って間合いを払いのける。'],heavy:['白角の跳ね上げ','体を低くしてから、角で突き上げる。']},
+ '鏡の剣士':{wall:['鏡構え','攻撃なし。こちらの斬撃を鏡写しに受け流す。'],jab:['返し突き','鏡のように素早く型を反す。'],heavy:['合わせ斬り','こちらの間合いに合わせ、一気に踏み込む。']},
+ '霜面の剣客':{wall:['雪上のすり足','攻撃なし。足を止めず、普通の斬撃をかわす。'],jab:['雪踏みの突き','軸足を崩さず、短く突く。'],heavy:['霜面の抜き打ち','踏み込む足を替え、一息に斬り抜ける。']},
+ '蝕陽の闘王':{wall:['蝕陽の盾','攻撃なし。大盾の陰に身を置く。'],jab:['盾縁打ち','盾の縁をぶつけ、間合いを押す。'],heavy:['蝕陽の断ち割り','大盾を引き、重い斬撃を落とす。']},
+ '渡り門の金剛神':{wall:['鉄門の構え','攻撃なし。大剣を立て、普通の斬撃を止める。'],jab:['石敷きの踏み込み','石を踏み締めて、短い剣筋で迫る。'],heavy:['金剛の門落とし','両手で剣を振り上げ、門を下ろすように叩きつける。']},
+ '奇人':{wall:['空の構え','攻撃なし。剣を下ろしたまま普通の斬撃を外す。'],jab:['遅れ突き','歩幅を外し、剣先だけを差し込む。'],heavy:['裏拍子の斬り','一拍外してから深く踏み込む。']},
+ '苔むす番人':{wall:['苔盾の引き寄せ','攻撃なし。苔むした盾を体ごと構える。'],jab:['木槌の小突き','盾の脇から枝を振る。'],heavy:['根締めの打撃','踏ん張ったまま木槌を振り下ろす。']},
+ '風切りイタチ':{wall:['草陰へ','攻撃なし。身を低くするので普通の斬撃が当たりにくい。'],jab:['足首かすめ','足元を走り抜けざまにかすめる。'],heavy:['風切り返し','一度通り過ぎてから、向きを変えて飛び戻る。']},
+ '遠吠えの狼':{wall:['遠吠え','攻撃なし。間合いを外して次の跳躍に備える。'],jab:['探り噛み','低く走って牙をかすめる。'],heavy:['追い牙','下がった間合いを飛び越え、牙で食いつく。']},
+ '石の守護者':{wall:['石腕を重ねる','攻撃なし。石の腕を重ねて斬撃を受ける。'],jab:['岩肘で押す','片腕だけで距離を押し戻す。'],heavy:['石腕振り落とし','組んだ腕を持ち上げて叩きつける。']},
+ '金色の影':{wall:['金毛の残像','攻撃なし。残像を残して斬撃をかわす。'],jab:['金線の爪','金色の軌跡を引いて引っかく。'],heavy:['金閃の飛び込み','離れた位置から、一息に間合いを詰める。']},
+ '沼地のスライム':{wall:['粘膜を丸める','攻撃なし。固めた粘膜で普通の斬撃を受け流す。'],jab:['泥しぶき','柔らかく広がり、泥を跳ね上げる。']},
+ '草原の突進獣':{jab:['角先で払う','踏ん張る前に、小さく角を振る。'],wall:['足場を探す','攻撃なし。足元を確かめる。']},
+ '森の古兵':{wall:['古盾の受け','攻撃なし。連続した斬撃を古盾で止める。'],jab:['柄打ち','柄を前に出し、短く打つ。'],heavy:['古兵の大槌','武器を頭上へ回してから振り下ろす。']},
+ '幻灯の狐':{wall:['狐火の残像','攻撃なし。普通の斬撃が残像をすり抜ける。'],jab:['灯の脇を駆ける','残光を引きながら足元を払う。'],heavy:['消え際の飛びつき','幻の明かりが消えるのと同時に飛びかかる。']},
+ '森哭きの巨樹':{wall:['枝の垣根','攻撃なし。枝を交差させて普通の斬撃を防ぐ。'],jab:['しなる枝','枝先をしならせて打つ。'],heavy:['大枝落とし','太い枝を持ち上げて落とす。']}
+};
+function surfaceIntent(g,f){
+ if(g.endless||g.trueBoss)return null;
+ const afterHalf=g.foe*2<=f.hp, t=g.turn;
+ switch(f.name){
+  case '森の古兵':return t===0?'heavy':afterHalf?['jab','heavy','wall','jab'][t%4]:t%2===1&&g.lastAction==='attack'?'wall':null;
+  case '幻灯の狐':return t%3===1?null:afterHalf&&t%3===2?'heavy':g.lastAction==='spell'?'wall':null;
+  case '苔むす番人':return t%3===1&&g.lastAction==='attack'?'wall':null;
+  case '風切りイタチ':return t%3===2&&g.lastAction==='charge'?'heavy':t%3===1&&g.lastAction==='guard'?'wall':null;
+  case '遠吠えの狼':return t%4===1?'heavy':t%4===2?'jab':t%4===0?'wall':null;
+  case '石の守護者':return t%4===1?'heavy':t%4===2?'jab':t%4===0?'wall':null;
+  case '金色の影':return afterHalf?['jab','heavy','wall','jab'][t%4]:t>0&&t%2===0&&g.lastAction==='spell'?'wall':null;
+  case '白角の魔獣':return t===0?null:afterHalf?['heavy','jab','wall','jab'][t%4]:null;
+  case '鏡の剣士':return t%3===1&&g.lastAction==='attack'?'wall':t%3===2&&g.lastAction==='charge'?'heavy':null;
+  case '霜面の剣客':return !isHidden(g)&&afterHalf?['jab','heavy','wall','jab'][t%4]:null;
+  case '蝕陽の闘王':return afterHalf?['heavy','jab','heavy','wall'][t%4]:null;
+  case '渡り門の金剛神':return afterHalf&&g.chargeStreak<2?['jab','heavy','wall','heavy'][t%4]:null;
+  default:return null;
+ }
+}
+function reacting(g){return (g.endless||(!combatFoe(g).underworldTactics&&!combatFoe(g).cavePlan))&&foeOf(g).reactive===true&&g.chargeStreak>=2}
 function planIntent(g,rand=Math.random){
  if(g.trueBoss&&globalThis.oukanTrueBattle)return globalThis.oukanTrueBattle.planIntent(g);
  const f=combatFoe(g);
@@ -102,11 +142,15 @@ function planIntent(g,rand=Math.random){
    if(g.foe*2<=f.hp)return ['jab','heavy','wall','jab'][g.turn%4];
   }
  }
+ if(f.underworldTactics&&!g.endless)return planUnderworldIntent(g,f);
  if(f.frostBear){
   if(g.endless)return ['wall','heavy','jab','heavy'][g.turn%4];
   return g.foe*2<=f.hp?['bearBrace','bearSlam','bearRecover','heavy'][g.turn%4]:f.script[g.turn%4];
  }
  if(f.frostBoss&&!g.endless&&g.foe*2<=f.hp)return ['heavy','jab','heavy','wall'][g.turn%4];
+ const surface=surfaceIntent(g,f);if(surface)return surface;
+ const cavePlan=!g.endless&&(g.depthZone==='cave'?f.cavePlan:g.targeted?f.cavePlan:null);
+ if(cavePlan)return cavePlan(g,f);
  if(reacting(g))return 'heavy';
  if(f.randomMoves){const x=rand();return x<.45?'jab':x<.75?'wall':'heavy'}
  if(isHidden(g))return ['jab','wall','heavy'][Math.floor(rand()*3)];
@@ -211,6 +255,11 @@ function step(g,a,rand=Math.random){
  if(combatFoe(g).frostBoss&&!g.endless&&n.foe&&g.foe*2>combatFoe(g).hp&&n.foe*2<=combatFoe(g).hp)msg+=' 大猪が斜面を蹴り、突進の間隔を詰めた。';
  const erosion=n.foe?(endurance?.damage||0):0;
  const received=n.foe?hurt+erosion:0;
+ const underworldTactic=!g.endless&&combatFoe(g).underworldTactics;
+ if(underworldTactic){
+  if(underworldTactic.phase&&n.foe&&g.foe*2>combatFoe(g).hp&&n.foe*2<=combatFoe(g).hp)msg+=' '+underworldTactic.phaseLine;
+  if(underworldTactic.drainHeavy&&m==='heavy'&&a!=='guard'&&received&&hurt&&n.mp>0){n.mp--;msg+=' 残り火で気力−1。';}
+ }
  if(g.trueBoss){
   const battle=globalThis.oukanTrueBattle;
   const lost=battle.kiLoss?.(move,a,received,n.mp)||0;
@@ -267,7 +316,74 @@ const legacyTrailLength=trail.length;
 for(const [monster] of frostRoster)trail.push(monster);
 const lateUnderworldTrailIds=lateUnderworldRoster.map((_,i)=>trail.length+i);
 for(const [monster] of lateUnderworldRoster)trail.push(monster);
-dungeonData.dungeons.find(d=>d.id==='underworld').normal.push(...lateUnderworldTrailIds);
+const underworldDef=dungeonData.dungeons.find(d=>d.id==='underworld');
+underworldDef.normal.push(...lateUnderworldTrailIds);
+const underworldTactics={
+ '霞の獣':{
+  style:'霞に伏せ、気力をため続ける相手には飛びかかる',
+  script:['wall','jab','jab','heavy'], punishCharge:true,
+  omens:{wall:['霞伏せ','攻撃なし。低い霞に姿を沈める。'],jab:['霞走り','霞の縁から横へ回り込み、浅く爪を走らせる。'],heavy:['霞裂き','霞を割って、全身で飛びかかる。']}
+ },
+ '骸骨衛兵':{
+  style:'槍で牽制し、盾の裏で握り直してから突く',
+  script:['jab','wall','heavy','jab','wall'],
+  omens:{wall:['盾裏の持ち替え','攻撃なし。盾で隠しながら、槍を深く握り直す。'],jab:['足止めの石突き','槍の石突きで足元を狙う。'],heavy:['骨まで穿つ','盾を横へどけ、握り直した槍で強く突く。']}
+ },
+ '骨羽の鴉':{
+  style:'二度続けてついばみ、高みに逃れてから急降下する',
+  script:['jab','jab','wall','heavy','jab'],
+  omens:{wall:['骨羽の舞い上がり','攻撃なし。頭上に逃れて斬撃の届きにくい高さを取る。'],jab:['返り嘴','かすめるように飛び、すれ違いざまに嘴で突く。'],heavy:['骨羽の墜撃','高く取った位置から体ごと落ちてくる。']}
+ },
+ '火車の亡霊':{
+  style:'重い轍を刻んでから勢いを落とし、次の突進に備える',
+  script:['heavy','jab','wall','heavy','wall'],
+  omens:{wall:['車輪の空回り','攻撃なし。空回りする車輪の向きを立て直す。'],jab:['煤はね','車輪の縁が跳ね、横から打ちつける。'],heavy:['焼けた轍','車輪が地を噛み、重い車軸ごと突っ込む。']}
+ },
+ '墓守の冥犬':{
+  style:'先に強く噛みつき、息を整えてから低く狙い直す',
+  script:['heavy','wall','jab','jab','wall'],
+  omens:{wall:['墓石の陰','攻撃なし。墓石の陰に引いて息を整える。'],jab:['足狙いの牙','頭を低くして足首を狙う。'],heavy:['墓守の喰らいつき','前足を踏み込み、顎を大きく開く。']}
+ },
+ '鎖引きの亡者':{
+  style:'鎖をたぐって間合いを変える。ため続けると長い鎖が伸びてくる',
+  script:['wall','jab','heavy','wall','jab'], punishCharge:true,
+  omens:{wall:['鎖をたぐる','攻撃なし。鎖を胸の前に束ね、長さを測っている。'],jab:['枷の引き戻し','たるんだ鎖を引いて、足元を払う。'],heavy:['鎖の振り抜き','鎖をいっぱいまで伸ばして、遠間を叩きつける。']}
+ },
+ '虚ろ灯':{
+  style:'灯を閉じてから残り火を吐く。残り火をまもらずに受けると気力を失う',
+  script:['wall','heavy','jab','jab','wall'], drainHeavy:true,
+  omens:{wall:['灯を伏せる','攻撃なし。覆いの奥に残り火をため込む。'],jab:['迷い火','散った火が足元を追ってくる。'],heavy:['残り火の逆流','まもらずにダメージを受けると気力−1。']}
+ },
+ '影喰いの王':{
+  style:'影を閉じてから噛みつく。半分を切ると覆いを捨て、間合いを詰める',
+  script:['wall','heavy','jab','wall','jab'], phase:['jab','heavy','jab','heavy','wall'],
+  phaseLine:'影喰いの王が影の覆いを振り捨てた。攻撃の間隔が詰まる。',
+  omens:{wall:['影の覆い','攻撃なし。垂れた影で身体を覆う。'],jab:['足下の影牙','伸びた影が足元に食らいつく。'],heavy:['影喰い','影が口を開け、正面から身体ごと呑み込もうとする。']}
+ },
+ '冥府の渡し守':{
+  style:'櫂で前を塞ぎ、無防備なためを見逃さない。半分を切ると櫂を持ち替える',
+  script:['wall','jab','wall','heavy','jab'], phase:['jab','wall','heavy','jab','heavy'], punishCharge:true,
+  phaseLine:'渡し守が櫂を逆手に持った。次から、横薙ぎを交えながら打ち込んでくる。',
+  omens:{wall:['櫂の横構え','攻撃なし。櫂を横に寝かせ、通り道を塞ぐ。'],jab:['渡し場の石突き','櫂の柄を短く持ち、先端だけで間を突く。'],heavy:['逆波の横薙ぎ','櫂を長く取って振る。ためを続けた相手には、牽制の手でもこれを選ぶ。']}
+ },
+ '骸冠の竜':{
+  style:'骨翼を畳んで顎を守る。半分を切ると骨翼を開いて連続で襲う',
+  script:['jab','wall','heavy','jab','wall'], phase:['heavy','jab','heavy','wall','jab'],
+  phaseLine:'骸冠の竜が両翼を大きく開いた。顎と尾を交互に振りながら迫る。',
+  omens:{wall:['骨翼の傘','攻撃なし。骨の翼を畳んで顎を隠す。'],jab:['骨尾打ち','尾の先だけが素早く横から走る。'],heavy:['骸冠の咬砕','冠を振り上げ、硬い顎で足場ごと噛み砕く。']}
+ }
+};
+for(const i of [...underworldDef.normal,...underworldDef.rare,...underworldDef.bosses]){
+ const foe=trail[i], tactics=underworldTactics[foe.name];
+ if(tactics)Object.assign(foe,{underworldTactics:tactics,style:tactics.style,omens:tactics.omens});
+}
+function planUnderworldIntent(g,f){
+ const tactic=f.underworldTactics;
+ const pattern=tactic.phase&&g.foe*2<=f.hp?tactic.phase:tactic.script;
+ const next=pattern[g.turn%pattern.length];
+ // Punish only the first reserved jab in the cycle: guarding/charging windows are never replaced.
+ return tactic.punishCharge&&g.chargeStreak>=2&&next==='jab'&&g.turn%pattern.length===pattern.indexOf('jab')?'heavy':next;
+}
 // Tuned after the starter forest: more HP and dangerous openings deeper down.
 const trailTuning={
  3:{hp:24,heavyBonus:2},5:{hp:25,heavyBonus:2},10:{hp:22,jabBonus:1},11:{hp:25,heavyBonus:2},
@@ -290,6 +406,51 @@ const depthProfiles=Object.fromEntries(['cave','underworld'].map(zone=>{
    jabBonus:(foe.jabBonus||0)+(deep||boss?1:0),heavyBonus:(foe.heavyBonus||0)+(deep?(boss?3:2):1)}];
  }))];
 }));
+
+const caveTactics={
+ 3:{
+  style:'連続で斬り込む相手には甲殻を閉じる',
+  cavePlan:g=>g.turn===0?'wall':g.turn%4===3?'heavy':g.turn%4===2&&g.attackStreak?'wall':'jab',
+  omens:{jab:['鉤脚返し','甲殻のすき間から前脚を振る。'],wall:['甲殻閉じ','攻撃なし。甲殻を閉じて通常攻撃を防ぐ。'],heavy:['甲殻押し','前脚を踏ん張って、硬い甲殻ごと押し込む。']}
+ },
+ 5:{
+  style:'ためを見て尾を振り上げる。尾を振ったあとは一度身を縮める',
+  cavePlan:g=>g.turn%3===2?'wall':g.turn%3===1?(g.chargeStreak?'heavy':'jab'):'jab',
+  omens:{jab:['鋏の間合い','鋏で牽制し、ための隙をうかがう。'],wall:['尾を引く','攻撃なし。尾を戻して体を縮める。'],heavy:['毒針突き','尾を高く掲げてから足元へ突き下ろす。']}
+ },
+ 10:{
+  style:'低空を二度かすめ、天井へ上がってから急降下する',
+  cavePlan:g=>['jab','jab','wall','heavy','wall'][g.turn%5],
+  omens:{jab:['晶翼かすめ','水晶の翼で低空から斬りつける。'],wall:['天井へ退く','攻撃なし。天井近くへ飛んで斬撃を避ける。'],heavy:['落晶の急降下','翼を畳み、真上から勢いよく突っ込む。']}
+ },
+ 11:{
+  style:'箱を閉じて待ち伏せる。HPが半分以下になると、蓋を開いて続けて噛みつく',
+  cavePlan:(g,f)=>g.foe*2<=f.hp?['heavy','jab','jab','wall'][g.turn%4]:['wall','heavy','wall','jab'][g.turn%4],
+  omens:{jab:['留め金噛み','蓋の縁を噛み合わせる。'],wall:['鉱箱のふり','攻撃なし。蓋を閉じて刃を弾く。'],heavy:['箱ごとの飛びつき','蓋を大きく開き、箱ごと跳ねて噛みつく。']}
+ },
+ 19:{
+  style:'地中で間合いを詰め、岩盤を割って飛び出す。着地後にもう一度角を振る',
+  cavePlan:g=>['wall','heavy','jab','jab'][g.turn%4],
+  omens:{jab:['晶角すくい','地表すれすれから角で足元を払う。'],wall:['岩盤潜り','攻撃なし。地面に潜るので通常攻撃が届きにくい。'],heavy:['岩盤割り','足元の岩を割って晶角から突き上げる。']}
+ },
+ 7:{
+  style:'ため続けると岩腕を振り下ろす。岩腕で打つ間には必ず立て直しがある',
+  cavePlan:g=>g.turn===0||g.turn%4===3?'wall':g.turn%4===1?(g.chargeStreak>=1?'heavy':'jab'):'jab',
+  omens:{jab:['鉱腕の横打ち','鉱石の腕を横に振る。'],wall:['鉱脈の盾','攻撃なし。両腕を胸に重ねて刃を防ぐ。'],heavy:['坑道砕き','ために反応して、岩の腕を頭上から振り下ろす。']}
+ },
+ 12:{
+  style:'胴を丸めて長い体を一気に伸ばす。HPが半分以下になると足払いを織り交ぜる',
+  cavePlan:(g,f)=>g.foe*2<=f.hp?['jab','jab','heavy','wall'][g.turn%4]:['wall','heavy','jab','heavy','wall'][g.turn%5],
+  omens:{jab:['節脚払い','胴をくねらせ、多数の脚で素早く足元を打つ。'],wall:['晶殻巻き','攻撃なし。体を丸めて硬い殻を外側に向ける。'],heavy:['百節の押し波','長い胴を一気に伸ばして押し潰しに来る。まもりで軽減できる。']}
+ }
+};
+for(const [id,tactics] of Object.entries(caveTactics)){
+ const foe=depthProfiles.cave[id];
+ if(!foe||!trail[id])throw Error('Missing cave tactic foe: '+id);
+ Object.assign(foe,tactics);
+
+}
+
 const legacyFrostPass={id:'frost',name:'霜の峠',title:'霜の峠',rounds:7,level:8,normal:[2,3,5,10,11],rare:[6],bosses:[1],rareRate:.17,text:'北街道の坂を登り、吹きさらしの峠を越える。寄り道の連戦。'};
 const ODD_CATALOG_ID=32;
 const frostCatalogIds=frostRoster.map((_,i)=>ODD_CATALOG_ID+1+i);
@@ -304,7 +465,7 @@ depthProfiles.frost=Object.fromEntries([...legacyFrostPass.normal,...legacyFrost
 function trailCombatFoe(id,forestRules,zone){
  return (zone&&Object.hasOwn(depthProfiles,zone)?depthProfiles[zone][id]:null)||forestTrailFoe(id,forestRules);
 }
-function isHidden(g){return Boolean(foeOf(g).masked&&g.turn%3===1)}
+function isHidden(g){return Boolean((g.endless||!combatFoe(g).underworldTactics)&&foeOf(g).masked&&g.turn%3===1)}
 function chargeGain(g,enemyGuards=false){return armorGain(armors[g.a])+(g.c===3?1:0)+(enemyGuards?(g.perks?.wallCharge||0):0)+(!g.firstChargeProc?(g.perks?.firstCharge||0):0)}
 const heavyGuardKi=(g,isAttack,move)=>isAttack&&(moves[move]?.base||move)==='heavy'?(g.perks?.heavyGuardKi||0):0;
 function guardGain(g,isAttack,move){
@@ -973,7 +1134,7 @@ function turnControls(g,base,hidden){
  '<p class="turn-hint">中央からフリック、または技をタップ</p>';
 }
 function enemyOmen(g,move,base){
- const omen=combatFoe(g).omens?.[move];
+ const enemy=combatFoe(g),omen=enemy.omens?.[move]||surfaceOmens[enemy.name]?.[move];
  const hidden=isHidden(g),name=hidden?'？？？ 予測不能':(omen?.[0]||moves[move].label);
  const mark=hidden?'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 1 39 20 20 39 1 20Z" fill="#38224f" stroke="#dfb6ff"/><path d="M8 24c4-8 20-10 24-3M8 18c6-6 20-9 24 0" fill="none" stroke="#b78beb" stroke-opacity=".56"/><path d="M15 15a5.5 5.5 0 1 1 8 5c-1.9 1.1-2.6 2-2.6 4" fill="none" stroke="#fff0fa" stroke-width="2.4" stroke-linecap="round"/><circle cx="20.4" cy="28.4" r="1.4" fill="#fff0fa"/></svg>':
  battleCommandIcon(moves[move]?.base==='wall'||move==='wall'||move==='roots'?'guard':move==='windup'?'charge':moves[move]?.base==='heavy'||move==='heavy'||move==='rush'||move==='rootJab'?'spell':'attack');
@@ -2628,8 +2789,8 @@ const goods=[
  {id:'b20',name:'晶砕きの槌',price:135,gear:true,trailUnlock:'cave'},
  {id:'a19',name:'風旅の軽衣',price:80,gear:true,trailUnlock:'forest'},
  {id:'a20',name:'星鉄の胸甲',price:220,gear:true,trailUnlock:'underworld'},
- {id:'mark',name:'素材の目印',price:35,max:3,trailUnlock:'forest',desc:'遭遇済みの敵に目印を設定。次の勝利で素材が必ず2個落ちる。カード・装備の確率はそのまま。'},
- {id:'incense',name:'誘い香',price:55,max:3,trailUnlock:'cave',desc:'連戦の入口で使うと、その1周だけレア遭遇率＋15ポイント。カードと併用可。'},
+ {id:'mark',name:'素材の目印',price:35,max:10,trailUnlock:'forest',desc:'遭遇済みの敵に目印を設定。次の勝利で素材が必ず2個落ちる。カード・装備の確率はそのまま。'},
+ {id:'incense',name:'誘い香',price:55,max:10,trailUnlock:'cave',desc:'連戦の入口で使うと、その1周だけレア遭遇率＋15ポイント。カードと併用可。'},
  {id:'talisman',name:'身代わり札',price:110,max:2,trailUnlock:'underworld',desc:'通常の連戦で戦闘不能になると自動消費してHP1で耐える。1周に1回まで。無限連戦では使えない。'}
 ];
 const goldText=()=>'<strong>'+progress.gold.toLocaleString('ja-JP')+' G</strong>';

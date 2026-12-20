@@ -656,6 +656,19 @@ check(()=>{
  assert.ok(!directedHuntList().includes('蝕陽の闘王'));
 });
 check(()=>{
+ startNew();progress.gold=9999;progress.dungeonClears.forest=1;progress.dungeonClears.cave=1;
+ for(const id of ['mark','incense']){
+  for(let i=0;i<10;i++)assert.ok(buyFromShop(id));
+  assert.equal(progress.supplies[id],10);assert.equal(buyFromShop(id),null);
+  assert.equal(slotRead(activeSlot).progress.supplies[id],10);
+ }
+ progress.supplies.mark=9;progress.materials[0]=8;
+ assert.ok(craftSupply('mark',0));assert.equal(progress.supplies.mark,10);
+ assert.ok(!craftSupply('mark',0));assert.equal(progress.materials[0],4);
+ assert.equal(normalProgress({xp:0,supplies:{mark:12,incense:12}}).supplies.mark,10);
+ assert.equal(normalProgress({xp:0,supplies:{mark:12,incense:12}}).supplies.incense,10);
+});
+check(()=>{
  startNew();progress.gold=600;
  const by=id=>goods.find(x=>x.id===id);
  for(const id of ['mark','incense','talisman']){assert.ok(!shopVisible(by(id)));assert.equal(buyFromShop(id),null)}
@@ -681,7 +694,7 @@ check(()=>{
  progress.best[FINAL_DUEL]=1;startEndless();g.hp=1;g.nextMove='heavy';click({act:'charge'});
  assert.equal(g.end,'loss');assert.equal(progress.supplies.talisman,1);
  assert.equal(normalProgress({xp:0,materialTarget:999,supplies:{mark:100,incense:100,talisman:100}}).materialTarget,null);
- assert.deepEqual(Object.values(normalProgress({xp:0,supplies:{mark:100,incense:100,talisman:100}}).supplies),[0,0,3,3,2,0]);
+ assert.deepEqual(Object.values(normalProgress({xp:0,supplies:{mark:100,incense:100,talisman:100}}).supplies),[0,0,10,10,2,0]);
 });
 
 check(()=>{
