@@ -9,7 +9,7 @@ const foes=[
  {name:'霜面の剣客',rank:'uncommon',symbol:'霜',hp:48,masked:true,reactive:true,jabBonus:2,heavyBonus:4,pressure:9,xp:12,repeatXp:5,script:['jab','wall','heavy','jab','wall']},
  {name:'蝕陽の闘王',rank:'boss',symbol:'蝕',hp:65,jabBonus:3,heavyBonus:6,pressure:7,xp:18,repeatXp:8,script:['heavy','wall','jab','heavy','wall','jab']},
  {name:'渡り門の金剛神',rank:'legend',symbol:'鉄',hp:108,quote:'「行く覚悟は分かった。俺は、無事に戻ってこられるかを聞いている」',reactive:true,jabBonus:5,heavyBonus:9,pressure:8,xp:28,repeatXp:10,script:['wall','heavy','jab','wall','heavy','jab']},
- {name:'奇人',rank:'legend',symbol:'奇',hp:126,quote:'「ヴァルドが道を譲ったそうだね。では、奇人の一手は読めるかな？」',masked:true,randomMoves:true,reactive:true,jabBonus:6,heavyBonus:11,pressure:7,xp:36,repeatXp:14,script:['jab','wall','heavy']}];
+ {name:'ラウル',rank:'legend',symbol:'剣',hp:126,quote:'「ヴァルドが道を譲ったそうだね。では、僕の剣を受けてみるかい？」',masked:true,randomMoves:true,reactive:true,jabBonus:6,heavyBonus:11,pressure:7,xp:36,repeatXp:14,script:['jab','wall','heavy']}];
 const CORE_DUELS=3, FINAL_DUEL=5, ODD_DUEL=6;
 const forestMoves={windup:{label:'踏ん張り',detail:'攻撃なし。次の手は強い突進。',damage:0},rush:{label:'猛突進',detail:'踏ん張りからの突進。',damage:11},roots:{label:'絡み根',detail:'攻撃なし。次は必殺「巨樹の震撃」。まもり不可。',damage:0,base:'wall'},rootJab:{label:'必殺・巨樹の震撃',detail:'絡み根で、この手はまもり不可。',damage:13,base:'heavy'}};
 const frostBearMoves=Object.freeze({bearBrace:{label:'氷殻を構える',detail:'攻撃なし。通常攻撃を軽減する。',damage:0,base:'wall'},bearSlam:{label:'氷床砕き',detail:'強い攻撃。まもりで軽減できる。',damage:17,base:'heavy'},bearRecover:{label:'前脚を引き抜く',detail:'攻撃なし。通常攻撃は軽減されない。',damage:0,base:'jab'}});
@@ -98,7 +98,7 @@ const surfaceOmens={
  '霜面の剣客':{wall:['雪上のすり足','攻撃なし。足を止めず、普通の斬撃をかわす。'],jab:['雪踏みの突き','軸足を崩さず、短く突く。'],heavy:['霜面の抜き打ち','踏み込む足を替え、一息に斬り抜ける。']},
  '蝕陽の闘王':{wall:['蝕陽の盾','攻撃なし。大盾の陰に身を置く。'],jab:['盾縁打ち','盾の縁をぶつけ、間合いを押す。'],heavy:['蝕陽の断ち割り','大盾を引き、重い斬撃を落とす。']},
  '渡り門の金剛神':{wall:['鉄門の構え','攻撃なし。大剣を立て、普通の斬撃を止める。'],jab:['石敷きの踏み込み','石を踏み締めて、短い剣筋で迫る。'],heavy:['金剛の門落とし','両手で剣を振り上げ、門を下ろすように叩きつける。']},
- '奇人':{wall:['空の構え','攻撃なし。剣を下ろしたまま普通の斬撃を外す。'],jab:['遅れ突き','歩幅を外し、剣先だけを差し込む。'],heavy:['裏拍子の斬り','一拍外してから深く踏み込む。']},
+ 'ラウル':{wall:['空の構え','攻撃なし。剣を下ろしたまま普通の斬撃を外す。'],jab:['遅れ突き','歩幅を外し、剣先だけを差し込む。'],heavy:['裏拍子の斬り','一拍外してから深く踏み込む。']},
  '苔むす番人':{wall:['苔盾の引き寄せ','攻撃なし。苔むした盾を体ごと構える。'],jab:['木槌の小突き','盾の脇から枝を振る。'],heavy:['根締めの打撃','踏ん張ったまま木槌を振り下ろす。']},
  '風切りイタチ':{wall:['草陰へ','攻撃なし。身を低くするので普通の斬撃が当たりにくい。'],jab:['足首かすめ','足元を走り抜けざまにかすめる。'],heavy:['風切り返し','一度通り過ぎてから、向きを変えて飛び戻る。']},
  '遠吠えの狼':{wall:['遠吠え','攻撃なし。間合いを外して次の跳躍に備える。'],jab:['探り噛み','低く走って牙をかすめる。'],heavy:['追い牙','下がった間合いを飛び越え、牙で食いつく。']},
@@ -451,7 +451,7 @@ for(const [id,tactics] of Object.entries(caveTactics)){
 
 }
 
-const legacyFrostPass={id:'frost',name:'霜の峠',title:'霜の峠',rounds:7,level:8,normal:[2,3,5,10,11],rare:[6],bosses:[1],rareRate:.17,text:'北街道の坂を登り、吹きさらしの峠を越える。寄り道の連戦。'};
+const legacyFrostPass={id:'frost',name:'霜の峠',title:'霜の峠',rounds:7,level:8,normal:[2,3,5,10,11],rare:[6],bosses:[1],rareRate:.17,text:'北街道の坂を登り、吹きさらしの峠を越える。'};
 const ODD_CATALOG_ID=32;
 const frostCatalogIds=frostRoster.map((_,i)=>ODD_CATALOG_ID+1+i);
 const frostTrailIds=frostRoster.map((_,i)=>legacyTrailLength+i);
@@ -1019,7 +1019,7 @@ function campaignEncounterLine(state,f){
  if(!story||state.run||state.wild||state.endless||state.targeted)return f.quote;
  if(state.trueBoss)return '欠けた爪が、足元で揺らぐ空間を探る。かすかな灯りに、片角の頭が向いた。';
  if(state.trueRaul)return '「どこへでも行けることと、二人で帰ってこられることは違う」';
- if(state.rift)return story.oddLine;
+ if(state.rift)return trueStage()==='seen'?'「また剣を交えるのかい。今度は、帰り道を心配せずに済むね」':story.oddLine;
  if(state.e===1&&!progress.best[1])return story.whiteHornLine||'落石に驚いた白角の魔獣が、旧採掘場へ向かう坂道を塞いでいる。';
  if(state.e===FINAL_DUEL&&!progress.best[FINAL_DUEL]){
   const c=Number.isInteger(state.c)&&story.heroChallenge[state.c]?state.c:0;
@@ -1234,7 +1234,7 @@ function fight(focus,animateGear=false){
  const encounterLine=g.turn===0?campaignEncounterLine(g,f):'';
  const foeTitle=g.trueRaul?'ラウル・セヴラン':g.trueBoss&&g.turn===0?'<ruby>裂界<rt>れっかい</rt></ruby>の魔獣':f.name;
  const soundtrack=g.end?'':(g.rift||g.endless||isBoss(f)||isLegend(f)?'boss':'battle');
- root.innerHTML='<section data-music="'+soundtrack+'" class="card battle-screen '+(g.end?'':'battle-live ')+(g.trueBoss?'rift-battle true-boss-screen':g.rift?'rift-battle':g.endless?'dungeon-pick theme-underworld':g.run?'dungeon-pick theme-'+run.def.id:'')+'">'+(g.end?'':'<div class="battle-stage">')+'<div class="encounter-top"><p class="kicker">'+(g.endless?'無限連戦 ・ 第'+(g.endless.wins+(g.end==='win'?0:1))+'戦 ・ ':g.run?run.def.name+' '+(run.round+1)+' / '+run.def.rounds+' ・ ':g.wild?(g.expedition==='boss'?'討伐遠征 / ':g.expedition==='invasion'?'レア乱入 / ':'遠征 / '):g.trueBoss?'終戦 ・ 空間の狭間 / ':g.rift?'No. 000 ・ 空間の狭間 / ':duelPlaceName(g.e)+' / ')+title+'</p><div class="encounter-tools">'+(g.end?'':'<button type="button" data-battle-panel="log" aria-haspopup="dialog" aria-label="戦闘ログ・中断">ログ</button>')+'<button type="button" class="encounter-audio" data-game-audio aria-label="ゲーム全体の音" aria-pressed="false">音 OFF</button></div></div><div class="encounter-name"><h2>'+foeTitle+'</h2>'+(isLegend(f)?'<span class="legend-badge">レジェンド</span>':'')+'</div>'+(encounterLine?'<p class="muted encounter-line">'+encounterLine+'</p>':'')+defeatBanner(g) +faceoff(g,f,animateGear)+'<div class="stats"><div><div class="battle-player-stats"><strong>自分のHP '+g.hp+' / '+g.max+'</strong>'+(Number.isInteger(g.lv)?'<span class="battle-player-level">Lv. '+g.lv+'</span>':'')+'</div>'+fill(g.hp,g.max)+'</div><div class="foe"><strong>敵 HP '+g.foe+' / '+f.hp+'</strong>'+fill(g.foe,f.hp)+'</div></div>'+battleOverview(g)+(g.talismanSpent?'<p class="gold" role="status">身代わり札でHP1で踏みとどまった！</p>':'')+(g.endless&&!g.end?endlessPressureText(g.endless.wins+1):'')+
+ root.innerHTML='<section data-music="'+soundtrack+'" class="card battle-screen '+(g.end?'':'battle-live ')+(g.trueBoss?'rift-battle true-boss-screen':g.rift?'rift-battle':g.endless?'dungeon-pick theme-underworld':g.run?'dungeon-pick theme-'+run.def.id:'')+'">'+(g.end?'':'<div class="battle-stage">')+'<div class="encounter-top"><p class="kicker">'+(g.endless?'無限連戦 ・ 第'+(g.endless.wins+(g.end==='win'?0:1))+'戦 ・ ':g.run?run.def.name+' '+(run.round+1)+' / '+run.def.rounds+' ・ ':g.wild?(g.expedition==='boss'?'討伐遠征 / ':g.expedition==='invasion'?'レア乱入 / ':'遠征 / '):g.trueBoss?'終戦 ・ 空間の狭間 / ':g.rift?'空間の狭間 / ':duelPlaceName(g.e)+' / ')+title+'</p><div class="encounter-tools">'+(g.end?'':'<button type="button" data-battle-panel="log" aria-haspopup="dialog" aria-label="戦闘ログ・中断">ログ</button>')+'<button type="button" class="encounter-audio" data-game-audio aria-label="ゲーム全体の音" aria-pressed="false">音 OFF</button></div></div><div class="encounter-name"><h2>'+foeTitle+'</h2>'+(isLegend(f)?'<span class="legend-badge">レジェンド</span>':'')+'</div>'+(encounterLine?'<p class="muted encounter-line">'+encounterLine+'</p>':'')+defeatBanner(g) +faceoff(g,f,animateGear)+'<div class="stats"><div><div class="battle-player-stats"><strong>自分のHP '+g.hp+' / '+g.max+'</strong>'+(Number.isInteger(g.lv)?'<span class="battle-player-level">Lv. '+g.lv+'</span>':'')+'</div>'+fill(g.hp,g.max)+'</div><div class="foe"><strong>敵 HP '+g.foe+' / '+f.hp+'</strong>'+fill(g.foe,f.hp)+'</div></div>'+battleOverview(g)+(g.talismanSpent?'<p class="gold" role="status">身代わり札でHP1で踏みとどまった！</p>':'')+(g.endless&&!g.end?endlessPressureText(g.endless.wins+1):'')+
  battleResultTablet(g,f)+
  (g.end?(g.endless?endlessResult(g):pendingRecruits(g).length?recruitResult(g):g.run?trailResult():g.wild?expeditionResult(g):duelResultControls(g)):enemyOmen(g,move,base)+tutorialPrompt(g,base)+inlineBattleLog(g)+'</div><div class="battle-tray">'+turnControls(g,base,isHidden(g))+'</div>')+
  (g.end&&g.logs.length?'<details class="battle-result-log"><summary>戦闘ログ</summary>'+lastTurnLabel(g)+'<p id="result" class="muted">'+g.logs[0]+'</p>'+
@@ -1410,7 +1410,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.di
     progress.best[g.e]=Math.max(progress.best[g.e]||0,medal(g));
     if(!rematchWin&&g.e===ODD_DUEL){
      const elapsed=globalThis.kijinRTA?.finish(progress,'odd');
-     if(elapsed!=null)g.rtaFinish='奇人RTA：'+globalThis.kijinRTA.format(elapsed);
+     if(elapsed!=null)g.rtaFinish='ラウルRTA：'+globalThis.kijinRTA.format(elapsed);
     }
     if(!rematchWin&&g.e===0&&!progress.loot.b0){
      progress.loot.b0=true;g.gearReward=blades[0].name;
@@ -1435,11 +1435,11 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.di
      if(globalThis.kijinStory){
       progress.story={...globalThis.kijinStory.normalize(progress.story),ending:'pending',endingBeat:null,endingChoices:[]};
       g.finale=globalThis.kijinStory.gateDecision||'俺も行く。門の先を、確かめよう。';g.storySpeaker='渡り門の金剛神 ヴァルド';
-     }else g.finale='図鑑が満ち、ヴァルドに三つ星を刻むとき、存在しない頁が開く。';
+     }else g.finale='渡り門が開いた。その先を確かめよう。';
      g.modeUnlock='無限連戦';
     }
     if(g.rift)rollBreakSeal(g,rand);
-    if(!rematchWin&&g.e===ODD_DUEL&&!g.trueRaul){g.finale=globalThis.kijinStory?.riftLine||'渡り門の金剛神を越え、奇人の一手を読み切った。';g.storySpeaker='奇人';g.modeUnlock='武器の限界突破';}
+    if(!rematchWin&&g.e===ODD_DUEL&&!g.trueRaul){g.finale=globalThis.kijinStory?.riftLine||'渡り門の金剛神を越え、ラウルの一手を読み切った。';g.storySpeaker='ラウル';g.modeUnlock='武器の限界突破';}
    }
    const next=campaignNext();if(next.key!==beforeStep)g.modeUnlock=next.title;
    const firstCard=ownedCardCount()===0;g.drops=collectMonsterDrops(foeOf(g),rand,g);g.firstCard=firstCard&&ownedCardCount()>0;
@@ -1667,7 +1667,7 @@ function riftOpen(){
 }
 function riftDoor(){
  const replay=trueStage()==='seen';
- return '<button type="button" class="story-replay" data-rift-enter>'+(replay?'狭間の記憶（奇人に再挑戦）':'空間の狭間へ')+'</button>';
+ return '<button type="button" class="story-replay" data-rift-enter>'+(replay?'狭間の記憶（ラウルに再挑戦）':'空間の狭間へ')+'</button>';
 }
 function showRift(reveal=false){
  if(!riftOpen())return;
@@ -1682,7 +1682,7 @@ function showRift(reveal=false){
  (progress.best[ODD_DUEL]?catalogFragment('enemy',f.name):'')+
  (progress.best[ODD_DUEL]&&globalThis.kijinStory&&(!trueAvailable()||['monster','seal','seen'].includes(trueStage()))?campaignStoryNote('名のない通行札',globalThis.kijinStory.riftRecord):'')+
  (progress.oddWins?'<p class="rift-odds gold">次の勝利で限界突破の印：'+percent.format(breakSealRate(breakSealsEarned(progress)))+'</p>':'')+
- '<button type="button" class="rift-challenge" data-rift-battle>'+(seen?'奇人に再挑戦':'気配の方へ進む')+'</button></section>';
+ '<button type="button" class="rift-challenge" data-rift-battle>'+(seen?'ラウルに再挑戦':'気配の方へ進む')+'</button></section>';
  const button=root.querySelector('[data-rift-battle]');
  if(reveal)button?.closest('.rift-chamber')?.scrollIntoView({block:'start',behavior:'instant'});
  button?.focus({preventScroll:true});
@@ -2027,7 +2027,7 @@ function showDungeons(goal){
  const opened=dungeonOpen(d), clear=dungeonClearCount(d.id);
  const intro=d.id==='frost'&&!opened?'吹雪が続く峠。雪道の先に、小さな見張り小屋がある。':d.id==='frost'&&!clear?'冥界への古い道を知る人が、峠の見張り小屋にいる。雪を踏み、灯りを目指す。':d.id==='underworld'&&!opened?'峠の見張り小屋に、渡し場へ下る古い道を知る者がいる。':d.text;
  const lockedRoad=d.id==='cave'&&!opened&&dungeonClearCount('forest');
- const key={forest:'門前広場の番兵に勝つと解放',cave:lockedRoad?'旧採掘場への坂道を通れるようになると解放':'森をクリアすると解放',frost:'晶石の洞窟をクリアすると解放',underworld:dungeonClearCount('frost')?'見張り小屋でシグルに勝つと解放':'霜の峠を越え、見張り小屋を訪ねると道が分かる'}[d.id];
+ const key={forest:'門前広場の入口の番兵に勝つと解放',cave:lockedRoad?'旧採掘場への坂道を通れるようになると解放':'森をクリアすると解放',frost:'晶石の洞窟をクリアすると解放',underworld:dungeonClearCount('frost')?'見張り小屋でシグルに勝つと解放':'霜の峠を越え、見張り小屋を訪ねると道が分かる'}[d.id];
  return '<article class="dungeon-tile theme-'+d.id+'"><div class="dungeon-heading"><h3>'+(!opened?lockGlyph():'')+d.title+'</h3><strong>'+d.rounds+'連戦</strong></div>'+stageArt(d.id,!opened)+'<p>'+intro+'</p><small>'+(opened?'目安 Lv.'+d.level+' ・ クリア '+clear+'回':key)+'</small><div class="dungeon-actions"><button data-start="'+d.id+'" '+(opened?'':'disabled')+'>'+(opened?(d.id==='frost'?'峠':d.name)+'へ':'未解放')+'</button>'+(lockedRoad?'<button data-arena="1">旧採掘場への坂道を訪ねる</button>':'')+(opened&&progress.supplies.incense?'<button class="trail-incense" data-incense-start="'+d.id+'">誘い香を使って出発（'+progress.supplies.incense+'個）</button>':'')+'</div>'+(d.id==='frost'&&duelOpen(3)?'<aside class="story-note"><p class="kicker">峠の見張り小屋</p><p>峠を越えた先に、シグルがいる。</p><button type="button" data-arena="3">見張り小屋へ</button></aside>':'')+'</article>';
  }).join('')+(endlessOpen()?endlessTile():'')+'</div></section>';
  (root.querySelector('[data-start="'+(goal??'')+'"]:not(:disabled)')||root.querySelector('[data-home]'))?.focus();
@@ -2155,7 +2155,7 @@ const cardSourceRows=[...lootData.rows,...dungeonData.additions.slice(0,PRE_RARE
  ['蝕陽の徽章','def',2,'受けるダメージ−2'],
  ...dungeonData.additions.slice(PRE_RARE_ADDITIONS).map(row=>row[2]),
  ['鬼神の角片','spell'],
- ['奇人の仮面片','guardKi'],
+ ['ラウルの仮面片','guardKi'],
  ...frostRoster.map(row=>row[2]),...lateUnderworldRoster.map(row=>row[2])
 ];
 const cardRankNames={common:'コモン',uncommon:'アンコモン',rare:'レア',boss:'ボス',legend:'レジェンド'};
@@ -2986,7 +2986,7 @@ function switchShop(tab){
  pane.innerHTML=shopControls();
 }
 function showShop(){
- root.innerHTML='<section class="card shop"><div class="catalog-top"><button data-home>← 拠点</button><h2>道具屋</h2><span class="purse">'+goldText()+'</span></div>'+merchantWelcome('shop','いらっしゃい！ 薬の支度はできてる？')+clothMerchantStory()+'<p class="merchant-help">森・洞窟・冥界を初クリアすると品ぞろえが増える。</p>'+
+ root.innerHTML='<section class="card shop"><div class="catalog-top"><button data-home>← 拠点</button><h2>道具屋</h2><span class="purse">'+goldText()+'</span></div>'+merchantWelcome('shop','いらっしゃい！ 薬の支度はできてる？')+clothMerchantStory()+'<p class="merchant-help">冒険が進むと品ぞろえが増える。</p>'+
   '<nav class="forge-tabs" aria-label="道具屋のカテゴリ">'+Object.entries(shopTabs).map(([key,label])=>'<button type="button" data-shop-tab="'+key+'" aria-pressed="'+(shopTab===key)+'">'+label+'</button>').join('')+'</nav>'+
   transactionStatus()+'<div id="shop-pane">'+shopControls()+'</div><dialog id="shop-gear-detail" class="catalog-detail forge-detail" aria-labelledby="shop-gear-detail-title"></dialog></section>';
  root.querySelector('[data-home]')?.focus();

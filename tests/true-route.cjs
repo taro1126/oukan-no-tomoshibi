@@ -39,7 +39,7 @@ vm.runInContext(`
  g.foe=1;g.nextMove='riftClaw';click({act:'attack'});assert.equal(trueStage(),'seal');assert.equal(g.gold,0);assert.equal(progress.oddWins,before.oddWins);assert.equal(progress.best[ODD_DUEL],before.best);assert.equal(progress.gold,before.gold);
  tap('data-true-route');assert.match(root.innerHTML,/裂け目だけを閉じる/);assert.doesNotMatch(root.innerHTML,/TRUE END/);
  click({trueStep:'seal'});assert.equal(slotRead(activeSlot).progress.story.trueStage,'seen');assert.match(root.innerHTML,/TRUE END/);
- tap('data-home');assert.match(root.innerHTML,/狭間の記憶/);tap('data-rift-enter');assert.match(root.innerHTML,/裂け目はもう閉じている.*奇人に再挑戦/);
+ tap('data-home');assert.match(root.innerHTML,/狭間の記憶/);tap('data-rift-enter');assert.match(root.innerHTML,/裂け目はもう閉じている.*ラウルに再挑戦/);
  assert.doesNotMatch(root.innerHTML,/図鑑外|存在しない頁/);tap('data-home');tap('data-true-route');assert.match(root.innerHTML,/TRUE END/);
  assert.equal(allMonsters.includes(oukanTrueBattle.foe),false);
  `,c,{filename:'true-route-check'});

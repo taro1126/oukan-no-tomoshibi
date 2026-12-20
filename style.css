@@ -252,6 +252,17 @@ body:has(.equip-sheet[open]){overflow:hidden}
 .catalog .room-banner{max-height:138px;object-position:center 56%}
 .venue-choice .enemy-option span small,.venue-choice .enemy-option span strong{display:block;text-align:left}
 .venue-choice .enemy-option span small{font-size:.69rem}
+/* Keep the place list aligned even when an unlock requirement is long. */
+.arena .stack{grid-template-columns:minmax(0,1fr)}
+.arena button.challenge.venue-choice{display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:8px;min-width:0;width:100%;margin-inline:0;min-height:52px;text-align:left}
+.arena .venue-choice>.enemy-option{flex:1 1 0;min-width:0;align-items:center}
+.arena .venue-choice>.enemy-option img{flex:0 0 auto}
+.arena .venue-choice>.enemy-option>span,.arena .venue-choice>.enemy-option>strong{min-width:0;overflow-wrap:anywhere}
+.arena .venue-choice>.gold{flex:0 1 auto;max-width:44%;min-width:0;text-align:right;overflow-wrap:anywhere;line-height:1.4;font-size:.8rem}
+.arena .catalog-top{grid-template-columns:auto minmax(0,1fr) minmax(0,0.25fr);gap:6px}
+.arena .catalog-top button{white-space:nowrap;font-size:clamp(.77rem,3.2vw,.95rem);padding-inline:9px}
+.arena .catalog-top h2{min-width:0;text-align:center;font-size:clamp(1.05rem,4.9vw,1.45rem);overflow-wrap:anywhere}
+@media(max-width:350px){.arena button.challenge.venue-choice{gap:5px;padding-inline:8px}.arena .venue-choice>.gold{font-size:.72rem}}
 
 .sealed-card{--seal:#d2a9ff;--seal-deep:#372748;--seal-glow:#705683;isolation:isolate;position:relative;display:inline-grid;place-items:stretch;box-sizing:border-box;
  width:70px;height:88px;min-width:0;min-height:0;padding:4px;border-radius:7px;border:1px solid var(--seal);overflow:hidden;vertical-align:middle;

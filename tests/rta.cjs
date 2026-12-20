@@ -15,7 +15,7 @@ assert.doesNotMatch(r.track(p,true,86401000),/RTA|rta-ledger-heading/);assert.eq
 assert.equal(r.finish(p,'odd',13000),null);
 assert.equal(r.finish(p,'gate',15000),5000);
 assert.equal(r.finish(p,'gate',19000),null);
-assert.match(r.track(p),/開門RTA/);assert.doesNotMatch(r.track(p),/奇人RTA|data-rta-clock|ヴァルドRTA/);assert.match(r.board([p]),/開門RTA/);
+assert.match(r.track(p),/開門RTA/);assert.doesNotMatch(r.track(p),/ラウルRTA|data-rta-clock|ヴァルドRTA/);assert.match(r.board([p]),/開門RTA/);
 const legacy={rta:r.normalize({version:1,started:10000,lastAt:19000,god:500,odd:null,invalid:false})};
 assert.equal(legacy.rta.god,500);
 assert.equal(legacy.rta.gate,null);
@@ -28,17 +28,17 @@ assert.equal(r.finish(restored,'odd',3620000),null);
 assert.equal(r.format(3600000),'01:00:00');
 assert.equal(r.format(0),'00:00:00');
 assert.equal(r.format(null),'—');
-assert.ok(r.track(restored).includes('奇人RTA'));
-assert.ok(!r.board().includes('奇人RTA'));
+assert.ok(r.track(restored).includes('ラウルRTA'));
+assert.ok(!r.board().includes('ラウルRTA'));
 r.commit(restored);
 assert.equal(r.bests([]).gate,5000);
 assert.equal(r.bests([]).odd,3600000);
-assert.ok(r.board().includes('奇人RTA'));
+assert.ok(r.board().includes('ラウルRTA'));
 for(const view of [r.track(restored),r.board()]){
  const rows=[...view.matchAll(/<div class="rta-record"><dt>([^<]+)<\/dt><dd><strong>([^<]+)<\/strong><\/dd><\/div>/g)];
- assert.deepEqual(rows.map(row=>row.slice(1)),[['開門RTA','00:00:05'],['奇人RTA','01:00:00']]);
+ assert.deepEqual(rows.map(row=>row.slice(1)),[['開門RTA','00:00:05'],['ラウルRTA','01:00:00']]);
 }
-assert.match(r.track(p,true),/<dt>奇人RTA<\/dt><dd><strong>—<\/strong><\/dd>/);
+assert.match(r.track(p,true),/<dt>ラウルRTA<\/dt><dd><strong>—<\/strong><\/dd>/);
 const q={};r.start(q,20000);r.observe(q,25000);assert.equal(r.finish(q,'gate',24000),null);
 assert.equal(q.rta.invalid,true);
 assert.equal(r.finish(q,'gate',30000),null);

@@ -31,7 +31,7 @@ assert.match(s.frostFirst[3][1],/風が一瞬やんだ.*道標.*荷主と馬/);
 assert.equal(s.frostFirst.filter(Boolean).length,3);
 assert.match(s.frostFirst[6][1],/雪崩の大猪/);
 assert.match(s.firstClear.frost[1],/シグル・ヴァン.*荷主と馬を中へ.*礼/);
-assert.match(s.duelNames['霜面の剣客'],/シグル・ヴァン.*足元を見ろ.*古い道を教える/);
+assert.match(s.duelNames['霜面の剣客'],/シグル・ヴァン.*足元を見ろ.*古道を無事に下りられるか確かめたい/);
 assert.match(s.sigulVisit,/二度滑った.*稽古/);
 assert.match(s.sigulDescent,/古い石段を下りろ.*俺はここに残る/);
 assert.match(s.sigulReward,/荷主が救助の礼.*工房の絶霜の剣.*代金/);

@@ -23,7 +23,7 @@ vm.runInContext(`
  assert.equal(texts.length,137);assert.equal(new Set(texts).size,texts.length);
  const spoiler=/ラウル・セヴラン|ラウルの/;
  for(const [kind,list] of Object.entries(data))for(const [name,lore] of Object.entries(list)){
-  if(name!=='奇人')assert.doesNotMatch(lore,spoiler,kind+':'+name);
+  if(name!=='ラウル')assert.doesNotMatch(lore,spoiler,kind+':'+name);
  }
  progress=normalProgress({xp:0,best:{},loot:{},cards:{}});
  for(const kind of catalogKeys){
@@ -159,6 +159,6 @@ if(addendaOut){
  const rows=vm.runInContext(`[...Object.entries(oukanCatalogAddenda).flatMap(([kind,records])=>
   Object.entries(records).map(([name,[at,line]])=>[catalogTabs[kind],kind==='card'?name+'のカード':name,at,line])),
   ...Object.entries(oukanCatalogLater).flatMap(([kind,records])=>Object.entries(records).flatMap(([name,notes])=>notes.map(([at,line])=>[catalogTabs[kind],name,at,line])))].sort((a,b)=>Number(a[2]==='odd')-Number(b[2]==='odd'))`,c);
- const unlocked={forest:'森の初クリア後',cave:'洞窟の初クリア後',underworld:'冥界の初クリア後',ending:'本編エンディングを見終えた後',odd:'奇人を初めて倒した後'};
+ const unlocked={forest:'森の初クリア後',cave:'洞窟の初クリア後',underworld:'冥界の初クリア後',ending:'本編エンディングを見終えた後',odd:'ラウルを初めて倒した後'};
  fs.writeFileSync(addendaOut,'# 『往還の灯火』図鑑：進行で増える追記\n\n元の本文はそのまま。下記の進行条件と、該当項目の登録・入手条件を満たすと「追記」が出ます。末尾に裏ボスのネタバレがあります。\n\n'+rows.map(([kind,name,at,line])=>'## '+name+'（'+kind+'）\n\n表示条件：'+unlocked[at]+'\n\n'+line).join('\n\n')+'\n','utf8');
 }

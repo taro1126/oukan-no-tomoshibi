@@ -85,7 +85,7 @@ const kijinRTA=(()=>{
  }
  function records(times,revealOdd){
   const row=(label,ms)=>'<div class="rta-record"><dt>'+label+'</dt><dd><strong>'+format(ms)+'</strong></dd></div>';
-  return '<dl class="rta-records">'+row('開門RTA',times.gate)+(revealOdd||times.odd!==null?row('奇人RTA',times.odd):'')+'</dl>';
+  return '<dl class="rta-records">'+row('開門RTA',times.gate)+(revealOdd||times.odd!==null?row('ラウルRTA',times.odd):'')+'</dl>';
  }
  function track(p,revealOdd=false,now=Date.now()){
   const r=p?.rta;if(!r)return '';
