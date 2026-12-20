@@ -1197,7 +1197,7 @@ function battleResultTablet(state,enemy){
  const clue=story?.firstClear[state.storyTrail];
  const clear=state.run&&won&&run.round===run.def.rounds-1;
  const cleared=clear?'<h3 class="gold trail-clear-title">'+run.def.name+'・'+run.def.rounds+'連戦クリア！</h3>':'';
- const dialogue=state.finale||(openingWin?'閉門の晩のことなら、盾守が知っている。話を聞いてみるといい。':forestReturn?'拠点で工房の職人が待っている。':'');
+ const dialogue=state.finale||(openingWin?'閉門の晩のことなら、盾守が知っている。街の番兵詰所に行ってみるといい。':forestReturn?'拠点で工房の職人が待っている。':'');
  return globalThis.kijinResultUI.render({won:state.end==='win',dialogue,speaker:openingWin?enemy.name:forestReturn?'森からの帰還':state.storySpeaker,events,loot,levelUp:state.levelUp,levelDeferred:state.run})+cleared+dropResult(state)+globalThis.kijinResultUI.render({events:unlocks,separated:true})+(clue?campaignStoryNote(clue[0],clue[1])+(state.storyTrail==='forest'?storyPerson('malena','閉門の夜のマレナ','マレナ・ベルン'):''):'');
 }
 let recruitSceneIndex=0;

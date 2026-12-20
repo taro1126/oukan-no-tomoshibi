@@ -27,7 +27,7 @@ vm.runInContext(`
  assert.equal(story.normalize({rumorsHeard:[4,4,'3',1,200]}).rumorsHeard.join(','),'1,4');
  progress=normalProgress({xp:0,gold:321,best:{},story:{ending:'seen'}});
  activeSlot=0;activeRaw=null;
- assert.match(merchantWelcome('shop','いつもの挨拶'),/<blockquote>いらっしゃい！ 門前にいる大盾/);
+ assert.match(merchantWelcome('shop','いつもの挨拶'),/<blockquote>いらっしゃい！ あの晩、渡り門を守っていた大盾/);
  assert.match(merchantWelcome('forge','いつもの挨拶'),/<blockquote>いつもの挨拶/);
  assert.match(recruitHints(),/No. 002/);assert.doesNotMatch(recruitHints(),/No. 003/);
  const reload=slotState(0);
@@ -52,6 +52,7 @@ vm.runInContext(`
  assert.doesNotMatch(campaignNext().desc,/試合|手合わせ|火紋/);
  assert.match(root.innerHTML,/ユアン・ベルン.*姉を迎えに行きたい.*止まれ.*あの日、向こうで仕事.*まず腕を見せて.*門前広場の入口/);
  assert.match(root.innerHTML,/ロデン・グレイヴ.*番兵の長/);assert.doesNotMatch(root.innerHTML,/ヴァルド|gate-intro-person/);
+ assert.equal(story.recruitPlaces.盾守,'街の番兵詰所');assert.match(story.rumors[1][0],/街の詰所.*ロデン/);assert.doesNotMatch(story.rumors[1][0],/門前広場/);
  assert.match(story.recruits.盾守,/セラでいいよ/);assert.equal(heroNames[1][1],'セラ・ハルト');
  assert.match(story.firstClear.forest[1],/イネス・フェルン/);
  assert.match(story.recruits.冥灯の騎士,/エドレン・ノルド/);

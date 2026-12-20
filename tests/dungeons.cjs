@@ -141,7 +141,7 @@ check(()=>{
  assert.ok(rootMock.innerHTML.includes('森の連戦はここまで'));assert.ok(rootMock.innerHTML.includes('data-start="forest"'));
 });
 check(()=>{
- startNew();showShop();assert.match(rootMock.innerHTML,/門前にいる大盾.*merchant-rumors.*No. 002/);
+ startNew();showShop();assert.match(rootMock.innerHTML,/あの晩、渡り門を守っていた大盾.*merchant-rumors.*No. 002/);
  showForge();assert.match(rootMock.innerHTML,/素材があるなら見せてみな.*merchant-rumors.*No. 002/);
  progress.best[0]=1;showShop();assert.match(rootMock.innerHTML,/門の灯りを覆った灯り番.*merchant-rumors.*No. 003/);
  progress.heroUnlocks[2]=true;showForge();assert.doesNotMatch(rootMock.innerHTML,/No. 003.*加入済み/);
