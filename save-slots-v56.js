@@ -4,7 +4,7 @@ let activeRaw=null, saveFailure=null;
 const slotFormat='tame-no-itte-save';
 let activeSlot=null, importSlot=null, pendingDeletion=null;
 function blankProgress(){
- return {xp:0,gold:0,bossTickets:0,tutorialRead:false,endlessRecords:[],breakthroughs:{},godEngravings:{},breakSeals:0,oddWins:0,rareMisses:{forest:0,cave:0,underworld:0,frost:0,roam:0},supplies:{heal:0,ki:0,mark:0,incense:0,talisman:0},materialTarget:null,best:{},wildWins:{},seen:{},weapon:STARTER_BLADE,armor:0,hero:0,heroUnlocks:{},loot:{},trailSeen:{},trailWins:{},duelSeen:{},clears:0,dungeonClears:null,materials:{},cards:{},cardShards:0,cardEquip:[],openedCardSlots:0,dropSeen:{},catalogRead:{},weaponSort:'catalog',weaponAcquisition:[STARTER_BLADE]};
+ return {xp:0,gold:0,bossTickets:0,tutorialRead:false,endlessRecords:[],breakthroughs:{},godEngravings:{},breakSeals:0,oddWins:0,rareMisses:{forest:0,cave:0,underworld:0,frost:0,roam:0},supplies:{heal:0,ki:0,mark:0,incense:0,talisman:0},materialTarget:null,best:{},wildWins:{},seen:{},weapon:STARTER_BLADE,armor:0,hero:0,heroUnlocks:{},loot:{},trailSeen:{},trailWins:{},duelSeen:{},clears:0,dungeonClears:null,materials:{},cards:{},rumorClippings:{},rumorMisses:0,cardShards:0,cardEquip:[],openedCardSlots:0,dropSeen:{},catalogRead:{},weaponSort:'catalog',weaponAcquisition:[STARTER_BLADE]};
 }
 const countValue=v=>Number.isSafeInteger(v)&&v>=0?Math.min(v,1000000000):0;
 function validCardEquipment(source,size,counts){
@@ -70,6 +70,8 @@ function normalProgress(v){
  out.materials=ints(v.materials,allMonsters.length);
  const copies=ints(v.cards,allMonsters.length);
  out.cards=Object.fromEntries(Object.keys(copies).map(id=>[id,1]));
+ out.rumorClippings=flags(v.rumorClippings,range(globalThis.oukanRumorFragments?.length||0));
+ out.rumorMisses=Math.min(7,countValue(v.rumorMisses));
  out.cardShards=Math.min(1000000000,countValue(v.cardShards)+Object.values(copies).reduce((n,c)=>n+c-1,0));
  const slotRules=globalThis.kijinSlotKeys;
  out.openedCardSlots=Math.min(slotRules?.maxSlots??3,countValue(v.openedCardSlots));
@@ -82,7 +84,7 @@ function normalProgress(v){
  out.dropSeen=flags(v.dropSeen,gearKeys.map(k=>'gear:'+k).concat(monsterKeys.flatMap(i=>['material:'+i,'card:'+i])));
  out.catalogRead=v.catalogRead==null?null:{};
  if(v.catalogRead&&typeof v.catalogRead==='object'&&!Array.isArray(v.catalogRead)){
-  const limits={hero:heroes.length,weapon:blades.length,armor:armors.length,enemy:allMonsters.length,card:allMonsters.length,special:11};
+  const limits={hero:heroes.length,weapon:blades.length,armor:armors.length,enemy:allMonsters.length,card:allMonsters.length,special:11,rumor:globalThis.oukanRumorFragments?.length||0};
   for(const [kind,n] of Object.entries(limits))for(let i=0;i<n;i++){
    if(kind==='weapon'&&i===ODD_BLADE||kind==='armor'&&i===ODD_ARMOR||(kind==='enemy'||kind==='card')&&i===ODD_CATALOG_ID)continue;
    const key=kind+':'+i,mask=v.catalogRead[key];

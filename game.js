@@ -1210,6 +1210,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.di
    const prev=progress.xp;progress.xp=Math.min(levels.at(-1),prev+xp);g.reward=progress.xp-prev;
    if(level(progress.xp)>level(prev))g.levelUp=level(progress.xp);g.unlocked=heroes.filter((_,i)=>!before[i]&&eligibleHero(i)).map(x=>x.name);
     if(g.trueRaul)progress.story={...progress.story,trueStage:'monster'};
+   const rumor=awardRumor(g,turnRandom((rand.seed()^0x2df4718b)>>>0));if(rumor)g.drops.push(rumor);
  }g.rng=rand.seed();save();fight(b.dataset.act,true)}
 });
 
@@ -1217,7 +1218,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.di
 const catalogTabs={hero:'キャラ',weapon:'武器',armor:'防具',enemy:'モンスター',card:'カード'};
 let catalogTab='hero',catalogTouch=null;
 const catalogKeys=Object.keys(catalogTabs);
-const catalogLabels=()=>specialCatalogEntries().length?{...catalogTabs,special:'大切なもの'}:catalogTabs;
+const catalogLabels=()=>({...catalogTabs,...(specialCatalogEntries().length?{special:'大切なもの'}:{}),...(globalThis.oukanRumorFragments?.length?{rumor:'うわさの断片'}:{})});
 function adjacentCatalogTab(kind,dir){const keys=Object.keys(catalogLabels());const i=keys.indexOf(kind);return i<0?undefined:keys[i+dir]}
 function adjacentCatalogEntry(entries,i,dir){
  if(dir!==1&&dir!==-1)return -1;
@@ -1335,7 +1336,33 @@ function specialCatalogArt(entry,extra){
  const shape={lantern:'<path d="M19 12v-2a5 5 0 0 1 10 0v2M13 20l6-7h10l6 7-4 19H17z" fill="#b8874e"/><path d="M18 22h12l-2 13h-8z" fill="#633c42"/><path d="M24 33c-6-3 1-7 0-12 6 5 4 9 0 12z" fill="#ffd88a"/><path d="M14 40h20v3H14z" fill="#b8874e"/>',claw:'<path d="m11 39 4-19 15-13 12-2-7 8-9 22-10 9z" fill="#9c83a6"/><path d="m19 39 9-16-1-5 8-9m-18 25 6-10" fill="none"/>'}[entry.icon]||'';
  return '<svg class="special-catalog-art '+extra+'" viewBox="0 0 48 48" fill="none" stroke="#f7d7a2" stroke-width="1.25" stroke-linejoin="round" aria-hidden="true">'+shape+'</svg>';
 }
+
+const rumorForms={memo:'走り書き',letter:'手紙',ledger:'帳面',tag:'荷札',diary:'日記'};
+function rumorStage(p){
+ const ds=p.dungeonClears||{},story=p.story||{};
+ return story.trueStage==='seen'?6:story.ending==='seen'?5:ds.underworld?4:ds.frost?3:ds.cave?2:ds.forest?1:0;
+}
+function rumorEntries(){
+ return (globalThis.oukanRumorFragments||[]).map((row,i)=>({known:progress.rumorClippings?.[i]===true,name:row.title,desc:row.text,rumorForm:row.form,group:rumorForms[row.form]}));
+}
+function awardRumor(state,rand){
+ if(!state||state.end!=='win'||state.trueRaul||state.trueBoss||state.endless||state.rift)return null;
+ const stage=rumorStage(progress),pool=(globalThis.oukanRumorFragments||[]).flatMap((r,i)=>r.stage<=stage&&!progress.rumorClippings?.[i]?[i]:[]);
+ if(!pool.length)return null;
+ const misses=progress.rumorMisses||0;
+ if(misses<7&&rand()>=.16){progress.rumorMisses=misses+1;return null;}
+ const id=pool[Math.floor(rand()*pool.length)],row=globalThis.oukanRumorFragments[id];
+ baselineCatalogRead();
+ progress.rumorClippings={...progress.rumorClippings,[id]:true};progress.rumorMisses=0;
+ return {kind:'rumor',name:'No. '+String(id+1).padStart(2,'0')+'　'+row.title,rumorForm:row.form};
+}
+function rumorArt(form,cls){
+ const shapes={memo:'M11 8h25v32H10l2-5-2-4 2-5-2-4z',letter:'M7 12h34v24H7z M8 13l16 13 16-13',ledger:'M7 9q9-3 17 2 8-5 17-2v29q-10-3-17 2-8-5-17-2z M24 12v26',tag:'M16 8h20l6 8-12 25L8 31z M31 13a2 2 0 1 0 .01 0',diary:'M10 10h19l8 8v22H10z M29 10v8h8'};
+ const lines=form==='letter'?'M14 29l4-3m14 0 4 3':form==='tag'?'m18 22 13 5m-15 0 9 5':'M15 23h17m-17 5h13m-13 5h15';
+ return '<svg class="rumor-paper rumor-'+form+' '+cls+'" viewBox="0 0 48 48" aria-hidden="true"><path d="'+shapes[form]+'" class="rumor-paper-shape"/><path d="'+lines+'" class="rumor-paper-lines"/></svg>';
+}
 function catalogEntries(kind){
+ if(kind==='rumor')return rumorEntries();
  if(kind==='special')return specialCatalogEntries();
  const equip=(set,type,eligible)=>set.map((x,i)=>({...x,lore:catalogLore(kind,x.name),known:eligible(i),gear:type,sprite:i}));
  if(kind==='hero')return heroes.map((x,i)=>({...x,name:typeof heroDisplayName==='function'?heroDisplayName(i):x.name,originalName:x.name,lore:catalogLore(kind,x.name),known:eligibleHero(i),set:'figures',sprite:heroSprite(i)}));
@@ -1372,7 +1399,7 @@ function catalogDisplay(kind,entries=catalogEntries(kind)){
  const used=new Set(),result=[];let cursor=0;
  const add=(label,ids)=>{
   const items=ids.filter(id=>byId.has(id)&&!used.has(id)).map(id=>{
-   used.add(id);return {...byId.get(id),id,number:catalogNumber(cursor++)};
+   used.add(id);return {...byId.get(id),id,number:kind==='rumor'?String(++cursor).padStart(2,'0'):catalogNumber(cursor++)};
   });
   if(items.length)result.push({label,items});
  };
@@ -1383,12 +1410,12 @@ function catalogDisplay(kind,entries=catalogEntries(kind)){
 function catalogGrids(kind,entries){
  return catalogDisplay(kind,entries).map(({label,items})=>
    (label?'<h3 class="catalog-section">'+label+'</h3>':'')+
-   '<ul class="catalog-grid'+(kind==='card'?' is-cards':'')+'" aria-label="'+(label||catalogTabs[kind])+'">'+items.map(x=>
+   '<ul class="catalog-grid'+(kind==='card'?' is-cards':kind==='rumor'?' is-rumors':'')+'" aria-label="'+(label||catalogLabels()[kind])+'">'+items.map(x=>
     '<li>'+(x.known?'<button type="button" class="catalog-tile is-known cat-'+kind+(kind==='weapon'&&breakBonus(x.sprite)?' has-breakthrough':'')+'" data-catalog-item="'+x.id+'"><span class="catalog-id">'+(kind==='special'?'保管記録':x.number)+'</span>'+catalogArt(x,'catalog-art')+(kind==='weapon'&&breakBonus(x.sprite)?breakthroughMark():'')+'<span class="catalog-label">'+(kind==='card'?x.name.replace(/のカード$/,''):x.name)+'</span><span class="catalog-item-new" aria-label="新着"'+(catalogUnread(kind,x)?'':' hidden')+'>NEW</span></button>':
       '<div class="catalog-tile is-locked" aria-label="番号 '+x.number+'、未登録">'+x.number+'</div>')+'</li>').join('')+'</ul>'
  ).join('');
 }
-function isFrostCatalog(kind,x){return frostCatalogIds.includes(x.monsterId??x.cardId)||kind==='weapon'&&x.sprite===23||kind==='armor'&&x.sprite===22}
+function isFrostCatalog(kind,x){return frostCatalogIds.includes(x.monsterId??x.cardId)||kind==='weapon'&&(x.sprite===23||x.sprite===24)||kind==='armor'&&x.sprite===22}
 function catalogComplete(){return catalogKeys.every(k=>catalogEntries(k).every(x=>x.known||isFrostCatalog(k,x)))}
 function riftOpen(){
  if(globalThis.kijinStory?.trueEnding&&globalThis.oukanTrueBattle){
@@ -1454,8 +1481,8 @@ function showCatalog(kind=catalogTab,focus=true){
  const entries=catalogEntries(kind),core=entries.filter(x=>!isFrostCatalog(kind,x)),frost=entries.filter(x=>isFrostCatalog(kind,x)),known=core.filter(x=>x.known).length,fresh=catalogNewCounts();
  const entering=!root.querySelector('.catalog');
  root.innerHTML='<section class="card catalog"><div class="catalog-top"><button type="button" data-home>← 拠点</button><h2>図鑑</h2><span class="gold" role="status">'+known+' / '+core.length+(frost.length&&dungeonOpen(frostPass)?' <small>峠 '+frost.filter(x=>x.known).length+' / '+frost.length+'</small>':'')+'</span></div>'+roomArt('archive','room-banner')+
-  '<nav class="catalog-tabs'+(Object.hasOwn(tabs,'special')?' has-special':'')+'" aria-label="図鑑カテゴリ">'+Object.entries(tabs).map(([k,text])=>'<button type="button" data-catalog-tab="'+k+'" aria-pressed="'+(k===kind)+'">'+text+'<small class="catalog-tab-new" data-catalog-tab-new="'+k+'"'+(fresh[k]?'':' hidden')+'>'+(fresh[k]?'新着 '+fresh[k]+'件':'')+'</small></button>').join('')+'</nav>'+
-  '<p class="catalog-swipe-hint">‹　左右にスワイプでカテゴリ切替　›</p>'+(riftOpen()?riftDoor():'')+catalogGrids(kind,entries)+
+  '<nav class="catalog-tabs'+(Object.hasOwn(tabs,'special')?' has-special':'')+(Object.hasOwn(tabs,'rumor')?' has-rumors':'')+'" aria-label="図鑑カテゴリ">'+Object.entries(tabs).map(([k,text])=>'<button type="button" data-catalog-tab="'+k+'" aria-pressed="'+(k===kind)+'">'+text+'<small class="catalog-tab-new" data-catalog-tab-new="'+k+'"'+(fresh[k]?'':' hidden')+'>'+(fresh[k]?'新着 '+fresh[k]+'件':'')+'</small></button>').join('')+'</nav>'+
+  '<p class="catalog-swipe-hint">‹　左右にスワイプでカテゴリ切替　›</p>'+(riftOpen()?riftDoor():'')+(kind==='rumor'?'<p class="muted">旅の途中で拾った、名もない書き残し。どの断片からでも読める。</p>':'')+catalogGrids(kind,entries)+
   '<dialog id="catalog-detail" class="catalog-detail" aria-labelledby="catalog-detail-title"></dialog></section>';
  if(focus)(root.querySelector(entering?'[data-home]':'[data-catalog-tab="'+kind+'"]'))?.focus();
 }
@@ -1464,7 +1491,7 @@ function showCatalogDetail(i){
  if(!entry?.known||!box)return;
  box.dataset.entry=i;
  box.innerHTML='<p class="kicker">'+(catalogTab==='special'?(entry.keyId===undefined?'物語の品':'カード枠の鍵'):'No. '+entry.number)+(entry.group?' ・'+entry.group:'')+'</p>'+
- '<h2 id="catalog-detail-title">'+entry.name+'</h2>'+catalogArt(entry,'catalog-large-art')+(entry.gear==='b'&&breakBonus(entry.sprite)?'<p class="break-detail-tag">'+breakthroughMark()+'限界突破済み</p>':'')+(entry.gear?gearStats(entry.gear,entry.gear==='b'?effectiveWeapon(entry.sprite):armors[entry.sprite]):'<p>'+entry.desc+'</p>')+(entry.gear==='a'?armorHelp(armors[entry.sprite]):'')+(entry.gear?gearSources(entry.gear,entry.sprite):'')+dropDetails(entry.f)+(catalogTab==='special'?campaignStoryNote('世界の断片',entry.lore):catalogFragment(catalogTab,catalogLoreName(catalogTab,entry)))+(catalogTab==='hero'?catalogRumor(entry.id):'')+
+ '<h2 id="catalog-detail-title">'+entry.name+'</h2>'+catalogArt(entry,'catalog-large-art')+(entry.gear==='b'&&breakBonus(entry.sprite)?'<p class="break-detail-tag">'+breakthroughMark()+'限界突破済み</p>':'')+(entry.gear?gearStats(entry.gear,entry.gear==='b'?effectiveWeapon(entry.sprite):armors[entry.sprite]):catalogTab==='rumor'?'<p class="rumor-text">'+entry.desc+'</p>':'<p>'+entry.desc+'</p>')+(entry.gear==='a'?armorHelp(armors[entry.sprite]):'')+(entry.gear?gearSources(entry.gear,entry.sprite):'')+dropDetails(entry.f)+(catalogTab==='special'?campaignStoryNote('世界の断片',entry.lore):catalogFragment(catalogTab,catalogLoreName(catalogTab,entry)))+(catalogTab==='hero'?catalogRumor(entry.id):'')+
  '<div class="catalog-page-nav"><button type="button" data-catalog-step="-1" '+(adjacentCatalogEntry(entries,position,-1)<0?'disabled':'')+' aria-label="前の登録済み項目">← 前へ</button>'+
  '<form method="dialog"><button type="submit" autofocus>閉じる</button></form>'+
  '<button type="button" data-catalog-step="1" '+(adjacentCatalogEntry(entries,position,1)<0?'disabled':'')+' aria-label="次の登録済み項目">次へ →</button></div>';
@@ -2132,9 +2159,9 @@ function dropResult(state=g){
  if(!items.length)return '';
  return '<section class="drop-panel battle-loot" aria-label="戦利品"><h3>戦利品</h3><ul>'+items.map(x=>{
   if(x.kind==='slotKey')return keyDropResult(x);
-  const image=x.kind==='card'&&allMonsters[x.key]?sealedCardArt(x.key,'battle-loot-card'):
+  const image=x.kind==='rumor'?rumorArt(x.rumorForm,'battle-loot-material'):x.kind==='card'&&allMonsters[x.key]?sealedCardArt(x.key,'battle-loot-card'):
    x.kind==='gear'&&typeof x.key==='string'&&/^[ab]\d+$/.test(x.key)&&itemFor(x.key)?gearArt(x.key[0],Number(x.key.slice(1)),'battle-loot-gear'):materialRewardArt(x.key);
-  const note=x.clearReward?'攻略報酬':x.shards?'重複：カードの欠片 ＋'+x.shards:x.duplicate?'重複：'+x.salvage+' G に換金':x.kind==='gear'?'装備':x.kind==='card'?'カード':'素材'+(x.marked?' ・ 素材の目印':'')+(x.cardBonus?' ・ 骨羽の鴉':'');
+  const note=x.clearReward?'攻略報酬':x.shards?'重複：カードの欠片 ＋'+x.shards:x.duplicate?'重複：'+x.salvage+' G に換金':x.kind==='gear'?'装備':x.kind==='card'?'カード':x.kind==='rumor'?'うわさの断片':'素材'+(x.marked?' ・ 素材の目印':'')+(x.cardBonus?' ・ 骨羽の鴉':'');
   return '<li><span class="battle-loot-art" aria-hidden="true">'+image+'</span><span class="battle-loot-label"><strong>'+x.name+(x.kind==='material'?' ×'+(x.qty||1):'')+'</strong><small>'+note+'</small></span></li>';
  }).join('')+'</ul></section>';
 }
@@ -2533,6 +2560,7 @@ function sealedCardArt(i,extra){
  portrait+'</span><span class="seal-trim"></span><img class="seal-filigree" src="assets/ui/grimoire-frame.svg" alt=""><span class="seal-emblem">'+emblem+'</span></span>';
 }
 function catalogArt(entry,extra){
+ if(entry.rumorForm)return rumorArt(entry.rumorForm,extra);
  return entry.icon||entry.keyId!==undefined?specialCatalogArt(entry,extra):entry.cardId!==undefined?sealedCardArt(entry.cardId,extra):entry.gear?gearArt(entry.gear,entry.sprite,extra):art(entry.set,entry.sprite,extra);
 }
 
