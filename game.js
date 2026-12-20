@@ -1709,13 +1709,13 @@ function showCatalogDetail(i){
 const duelPlaces=[
  {name:'門前広場の入口',activity:'番兵に話を通す',stage:'ward-gate'},
  {name:'旧採掘場への坂道',activity:'救助に向かう',stage:'quarry-road'},
- {name:'板張りの稽古場',activity:'セドリクと手合わせする',stage:'arena-approach duel-training'},
+ {name:'板張りの稽古場',activity:'稽古場で手合わせする',stage:'arena-approach duel-training'},
  {name:'霜の峠',activity:'古道を知るシグルを訪ねる',stage:'duel-pass'},
  {name:'旧闘技場',activity:'闘技場を預かるドラガンに会う',stage:'duel-old-arena'},
  {name:'渡り門の前',activity:'門を預かる者に会う',stage:'arena-threshold'}
 ];
 const townDuelPlaces=[0,1,2,4,5];
-const duelVenueArt=['assets/locations/arena.webp','assets/stages/forest.webp','assets/stages/duel-training.svg','assets/stages/frost-pass.webp','assets/locations/arena.webp','assets/ui/okan-title-gate.webp'];
+const duelVenueArt=['assets/locations/arena.webp','assets/stages/forest.webp','assets/stages/duel-training.webp','assets/stages/frost-pass.webp','assets/locations/arena.webp','assets/ui/okan-title-gate.webp'];
 const duelPlaceName=i=>duelPlaces[i]?.name||(i===ODD_DUEL?'空間の狭間':'決闘');
 const duelKnown=i=>Boolean(progress.duelSeen[i]||progress.best[i]);
 function duelRequirement(i){return ['','森クリアで解放','洞窟クリアで解放','霜の峠・7連戦をクリアすると解放','冥界クリアで解放','旧闘技場で勝利すると解放'][i]||''}
@@ -1733,7 +1733,7 @@ function campaignNext(){
  if(!progress.best[1])return {key:'duel2',title:'門前広場に戻る',attr:'data-arena="1"',desc:'イネスから聞いたことをロデンに伝え、渡り門を預かる番兵の長に会う。'};
  if(!dungeonClearCount('cave'))return {key:'cave',title:'旧採掘場の洞窟へ',attr:'data-dungeons="cave"',desc:'オルドに頼まれた弟子のトビンを迎えに行く。救助に入った腕利きも、まだ戻っていない。'};
  if(!dungeonOpen(dungeonById.underworld)){
-  if(!dungeonClearCount('frost'))return {key:'frost',title:'霜の峠・7連戦',attr:'data-dungeons="frost"',desc:'閉門の晩、冥界の渡し場に荷が流れ着いたらしい。そこへ下る古い道を知る人が、霜の峠の見張り小屋にいる。'};
+  if(!dungeonClearCount('frost'))return {key:'frost',title:'霜の峠・7連戦',attr:'data-dungeons="frost"',desc:'霜の峠を越えて、見張り小屋を目指す。閉門の晩の話は、道具屋の軒先にいる布商人にも聞ける。'};
   return {key:'sigul',title:'峠の見張り小屋へ',attr:'data-arena="3"',desc:'雪に取り残された荷主と馬を小屋へ送り届けた。小屋番のシグルに、冥界へ下る古い道を聞く。'};
  }
  if(!dungeonClearCount('underworld'))return {key:'underworld',title:'冥界・10連戦',attr:'data-dungeons="underworld"',desc:progress.best[3]?'シグルに教わった古い道を下り、冥界の渡し場で、閉門の晩の手がかりを捜す。':'冥界の渡し場で、閉門の晩の手がかりを捜す。'};
@@ -1746,7 +1746,7 @@ function campaignHome(){
   if(next<0)return '';
   n={title:duelPlaceName(next)+'へ',attr:'data-arena="'+next+'"',desc:({4:'冥界から戻り、閉門の晩に避難所を開いたドラガンを旧闘技場に訪ねる。',5:'街の門に灯りを戻すため、渡り門を預かるヴァルドに会う。'})[next]};
  }
- return '<section class="card campaign-next"><div><p class="kicker">次の目標</p><h2>'+n.title+'</h2><p>'+n.desc+'</p></div><button '+n.attr+'>進む</button></section>'+(n.key==='frost'?campaignStoryNote('道具屋の軒先で',globalThis.kijinStory?.merchantLine):'')+(['frost','sigul','underworld'].includes(n.key)&&!progress.story?.cedricLeadSeen&&globalThis.kijinStory?.cedricLead?.length?'<aside class="story-note"><p>昔の渡り門のことを知りたければ、オルドが教えてくれた稽古場へ。</p><button type="button" data-cedric-lead>セドリクに話を聞く</button></aside>':'');
+ return '<section class="card campaign-next"><div><p class="kicker">次の目標</p><h2>'+n.title+'</h2><p>'+n.desc+'</p></div><button '+n.attr+'>進む</button></section>'+(['frost','sigul','underworld'].includes(n.key)&&!progress.story?.cedricLeadSeen&&globalThis.kijinStory?.cedricLead?.length?'<aside class="story-note"><p>昔の渡り門のことを知りたければ、板張りの稽古場で剣を教えている男を訪ねよう。昔は荷車の護衛をしていたそうだ。</p><button type="button" data-cedric-lead>稽古場で話を聞く</button></aside>':'');
 }
 const BOSS_TICKET_PRICE=180,BOSS_TICKET_PACK=3,BOSS_TICKET_MAX=99,INVASION_RATE=.06;
 function expeditionsUnlocked(){return dungeonClearCount('underworld')>0}
@@ -1841,7 +1841,8 @@ function duelVenueHeader(i){
 }
 function duelStoryScene(attr,title,lines,actions,i){
  g=null;run=null;
- root.innerHTML='<section class="card venue arena" '+attr+'>'+duelVenueHeader(i)+
+ const introduction=i===2?'<figure class="gate-intro-person">'+art('figures',enemySprites[foes[i].name],'gate-intro-portrait')+'<figcaption><span>稽古場で剣を教える剣士</span><strong>セドリク・ヴェイル</strong></figcaption></figure>':'';
+ root.innerHTML='<section class="card venue arena" '+attr+'>'+duelVenueHeader(i)+introduction+
   lines.map(entry=>{const [speaker,line]=Array.isArray(entry)?entry:['鏡の剣士 セドリク',entry];return campaignStoryNote(speaker,line)}).join('')+
   globalThis.kijinResultUI.actions(actions)+'</section>';
  globalThis.scrollTo?.(0,0);
@@ -1870,7 +1871,7 @@ function showArena(goal){
  const returned=Boolean(progress.best[0]&&dungeonClearCount('forest')&&!progress.best[1]);
  const meeting=returned&&globalThis.kijinStory;
  const introduction=meeting?gateReturnIntro(meeting):gate?'<aside class="story-note"><p class="kicker">閉ざされた門</p>'+gate.map(line=>'<p>'+line+'</p>').join('')+'</aside>':'<p>ヴェルナと街道で、訪ねる場所を選ぶ。</p>';
- const cedric=duelOpen(2)&&globalThis.kijinStory?.cedricLead?.length?'<div class="story-note"><p>オルドに教わった稽古場。渡り門に詳しい元門番のことを、セドリクなら知っているかもしれない。</p><button type="button" data-cedric-lead>'+(!progress.story?.cedricLeadSeen?'セドリクに話を聞く':'セドリクとの話を読み返す')+'</button></div>':'';
+ const cedric=duelOpen(2)&&globalThis.kijinStory?.cedricLead?.length?'<div class="story-note"><p>ここで剣を教えている男は、昔は荷車の護衛をしていた。渡り門を前に預かっていた人のことを、知っているかもしれない。</p><button type="button" data-cedric-lead>'+(!progress.story?.cedricLeadSeen?'話を聞く':'セドリクとの話を読み返す')+'</button></div>':'';
  const i=String(goal??'').match(/^[0-5]$/)?Number(goal):-1;
  const f=foes[i],p=duelPlaces[i],nextLocked=duelPlaces.findLastIndex((_,i)=>duelOpen(i))+1;
  if(p&&duelOpen(i)){
@@ -2005,8 +2006,7 @@ function stageArt(id,locked=false){
 }
 function showDungeons(goal){
  g=null;run=null;
- const saphia=dungeonClearCount('cave')&&!dungeonClearCount('frost')&&!dungeonOpen(dungeonById.underworld)&&globalThis.kijinStory?.merchantLine;
- root.innerHTML='<section class="card dungeon-list venue">'+venueHeader('連戦','dungeons')+(saphia?campaignStoryNote('道具屋の軒先で',saphia):'')+'<p>道中は2択。戦闘後に自動回復せず、残りHPと気力を次の戦闘に持ち越す。</p><div class="stack">'+dungeonRoute.map(d=>{
+ root.innerHTML='<section class="card dungeon-list venue">'+venueHeader('連戦','dungeons')+'<p>道中は2択。戦闘後に自動回復せず、残りHPと気力を次の戦闘に持ち越す。</p><div class="stack">'+dungeonRoute.map(d=>{
  const opened=dungeonOpen(d), clear=dungeonClearCount(d.id);
  const intro=d.id==='frost'&&!opened?'吹雪が続く峠。雪道の先に、小さな見張り小屋がある。':d.id==='frost'&&!clear?'冥界への古い道を知る人が、峠の見張り小屋にいる。雪を踏み、灯りを目指す。':d.id==='underworld'&&!opened?'峠の見張り小屋に、渡し場へ下る古い道を知る者がいる。':d.text;
  const lockedRoad=d.id==='cave'&&!opened&&dungeonClearCount('forest');

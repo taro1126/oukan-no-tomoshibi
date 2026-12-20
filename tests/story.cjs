@@ -53,7 +53,14 @@ vm.runInContext(`
  assert.match(story.recruits.盾守,/セラでいいよ/);assert.equal(heroNames[1][1],'セラ・ハルト');
  assert.match(story.firstClear.forest[1],/イネス・フェルン/);
  assert.match(story.recruits.冥灯の騎士,/エドレン・ノルド/);
- assert.match(story.merchantLine,/サフィア・ルクス.*リオ/);
+ assert.match(story.merchantLine,/サフィア・ルクス.*渡り門の向こうに街.*そこで布を売って暮らしてる.*こっちへ来た.*門が閉まって帰れなくなった.*リオ.*向こうの家/);
+ assert.doesNotMatch(story.merchantLine,/アステラ/);
+ {const old=progress,screen=root.innerHTML;progress=normalProgress({xp:0,best:{0:1,1:1},dungeonClears:{forest:1,cave:1}});
+  assert.match(campaignHome(),/道具屋の軒先にいる布商人/);assert.ok(!campaignHome().includes(story.merchantLine));
+  showDungeons('frost');assert.ok(!root.innerHTML.includes(story.merchantLine));assert.match(root.innerHTML,/data-start="frost" >/);
+  showShop();assert.match(root.innerHTML,/軒先の布商人 サフィア/);assert.ok(root.innerHTML.includes(story.merchantLine));
+  progress=old;root.innerHTML=screen;
+ }
  assert.match(campaignEncounterLine({e:2},foes[2]),/セドリク・ヴェイル/);
  assert.equal(campaignEncounterLine({e:2,run:true},foes[2]),foes[2].quote);
  assert.equal(campaignEncounterLine({e:0},foes[0]),foes[0].quote);
