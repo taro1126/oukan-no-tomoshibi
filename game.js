@@ -904,6 +904,9 @@ function showCampaignStory(which){
   '<button type="button" data-story-continue="'+which+'">'+(s.action||'向こうの門へ進む')+'</button>';
  root.innerHTML='<section class="card campaign-story story-'+s.theme+'" aria-labelledby="campaign-story-title"><div class="story-gate" aria-hidden="true">'+art+'</div>'+
   '<div class="story-leaf"><p class="kicker">'+story.title+' ／ '+(which==='intro'?'序幕':'終幕')+(which==='choice'&&path.length<3?' ・ '+(path.length+1)+' / 3':'')+'</p><h2 id="campaign-story-title" tabindex="-1">'+title+'</h2>' +lines.map(line=>'<p>'+line+'</p>').join('')+(which==='reunion'?'<p class="story-end-stamp">END</p>':'')+controls+'</div></section>';
+ if(which==='crossing'&&!replayEnding&&globalThis.kijinRTA?.displayVisible&&progress.rta?.gate!=null){
+  root.querySelector('#campaign-story-title')?.insertAdjacentHTML?.('afterend','<p class="gold" role="status">開門RTA：'+globalThis.kijinRTA.format(progress.rta.gate)+'</p>');
+ }
  const movie=root.querySelector('.gate-film');
  if(movie){
   movie.muted=true;movie.addEventListener('playing',()=>movie.classList.add('is-playing'),{once:true});
@@ -930,15 +933,16 @@ function continueCampaignStory(which,selection){
   replayGatePath=nextBeat?path:[];if(!nextBeat)replayEnding=false;
   advance();return;
  }
- const beginJourney=which==='intro'&&next.introPending,raceBefore=progress.rta;
+ const beginJourney=which==='intro'&&next.introPending,openingGate=which==='ending'&&next.ending==='pending'&&(!next.endingBeat||next.endingBeat==='ending'),raceBefore=progress.rta;
+ if(openingGate&&raceBefore){progress.rta={...raceBefore};globalThis.kijinRTA?.finish(progress,'gate')}
  // Old releases stamped pending prologues at slot creation; start those runs here too.
- if(beginJourney&&raceBefore&&raceBefore.god===null&&raceBefore.odd===null)delete progress.rta;
+ if(beginJourney&&raceBefore&&raceBefore.god===null&&raceBefore.gate==null&&raceBefore.odd===null)delete progress.rta;
  if(beginJourney)globalThis.kijinRTA?.start(progress);
  if(which==='intro')next.introPending=false;
  else if(nextBeat){next.ending='pending';next.endingBeat=nextBeat;next.endingChoices=path}
  else {next.ending='seen';next.endingBeat=null;next.endingChoices=path}
  progress.story=next;
- if(!save()){progress.story=prior;if(beginJourney){if(raceBefore)progress.rta=raceBefore;else delete progress.rta;}return}
+ if(!save()){progress.story=prior;if(beginJourney||openingGate){if(raceBefore)progress.rta=raceBefore;else delete progress.rta;}return}
  advance();
 }
 function showGateJournal(){
@@ -1393,9 +1397,9 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.di
    else {
     const rematchWin=Boolean(progress.best[g.e]);xp=rematchWin?(foeOf(g).repeatXp||2):(foeOf(g).xp||3);
     progress.best[g.e]=Math.max(progress.best[g.e]||0,medal(g));
-    if(!rematchWin&&(g.e===FINAL_DUEL||g.e===ODD_DUEL)){
-     const elapsed=globalThis.kijinRTA?.finish(progress,g.e===FINAL_DUEL?'god':'odd');
-     if(elapsed!=null)g.rtaFinish=(g.e===FINAL_DUEL?'ヴァルド':'奇人')+'RTA：'+globalThis.kijinRTA.format(elapsed);
+    if(!rematchWin&&g.e===ODD_DUEL){
+     const elapsed=globalThis.kijinRTA?.finish(progress,'odd');
+     if(elapsed!=null)g.rtaFinish='奇人RTA：'+globalThis.kijinRTA.format(elapsed);
     }
     if(!rematchWin&&g.e===0&&!progress.loot.b0){
      progress.loot.b0=true;g.gearReward=blades[0].name;

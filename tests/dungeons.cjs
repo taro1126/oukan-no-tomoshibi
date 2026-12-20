@@ -942,12 +942,31 @@ check(()=>{
  progress.dungeonClears.underworld=1;progress.best[3]=1;progress.best[4]=1;home();assert.ok(rootMock.innerHTML.includes('data-rta-guide'));
  const now=Date.now;try{
   Date.now=()=>started+45*60*1000;
-  begin(FINAL_DUEL);finish();assert.equal(progress.rta.god,45*60*1000);assert.ok(!rootMock.innerHTML.includes('ヴァルドRTA：00:45:00'));
-  globalThis.kijinRTA.setDisplay('seconds');fight();assert.ok(rootMock.innerHTML.includes('ヴァルドRTA：00:45:00'));globalThis.kijinRTA.setDisplay('off');
-  Date.now=()=>started+46*60*1000;
-  begin(FINAL_DUEL);finish();assert.equal(progress.rta.god,45*60*1000);
+  begin(FINAL_DUEL);finish();assert.equal(progress.rta.gate,null);assert.doesNotMatch(rootMock.innerHTML,/ヴァルドRTA|開門RTA/);
+  Date.now=()=>started+46*60*1000;home();
+  assert.match(rootMock.innerHTML,/こちらの灯りをともす/);
+  showTitle();assert.equal(openSlotAtTitle(1),true);assert.match(rootMock.innerHTML,/こちらの灯りをともす/);
+  assert.equal(progress.rta.gate,null);
+  const clickGate=()=>rootMock.listeners.click({target:{closest:()=>({dataset:{storyContinue:'ending'},hasAttribute:()=>false})}});
+  assert.equal(globalThis.kijinRTA.displayVisible,false);
+  const write=localStorage.setItem;localStorage.setItem=()=>{throw Error('Test storage failure')};
+  try{clickGate();assert.match(rootMock.innerHTML,/こちらの灯りをともす/);assert.equal(progress.rta.gate,null);assert.equal(slotRead(1).progress.rta.gate,null);}
+  finally{localStorage.setItem=write}
+  clickGate();
+  assert.equal(progress.rta.gate,46*60*1000);assert.equal(slotRead(1).progress.rta.gate,46*60*1000);
+  assert.equal(progress.story.endingBeat,'crossing');
+  Date.now=()=>started+50*60*1000;clickGate();assert.equal(progress.rta.gate,46*60*1000);
+  globalThis.kijinRTA.setDisplay('seconds');
+  assert.match(globalThis.kijinRTA.track(progress),/開門RTA.*00:46:00/);
+  assert.doesNotMatch(globalThis.kijinRTA.track(progress),/data-rta-clock|ヴァルドRTA/);
+  progress.story.ending='seen';replayEnding=true;showCampaignStory('ending');clickGate();
+  assert.equal(progress.rta.gate,46*60*1000);
+  delete progress.rta.gate;progress.rta.god=45*60*1000;
+  progress.story.ending='seen';replayEnding=true;showCampaignStory('ending');clickGate();
+  assert.ok(progress.rta.gate==null);assert.equal(progress.rta.god,45*60*1000);
+  globalThis.kijinRTA.setDisplay('off');
  }finally{Date.now=now}
- showTitle();assert.equal(slotRead(1).progress.rta.god,45*60*1000);assert.equal(globalThis.kijinRTA.bests().god,45*60*1000);
+ showTitle();assert.equal(slotRead(1).progress.rta.gate,46*60*1000);assert.equal(globalThis.kijinRTA.bests().gate,46*60*1000);
  if(original===null)localStorage.removeItem(k);else localStorage.setItem(k,original);
 });
 

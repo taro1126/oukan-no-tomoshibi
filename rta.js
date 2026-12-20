@@ -24,18 +24,22 @@ const kijinRTA=(()=>{
   return '<section class="card rta-guide" aria-labelledby="rta-guide-title"><h3 id="rta-guide-title">宿の帳簿</h3><div class="btnrow"><button type="button" data-rta-guide="show">この街で過ごした日数を見る</button><button type="button" data-rta-guide="skip">今は見ない</button></div></section>';
  }
  const time=n=>Number.isSafeInteger(n)&&n>=0&&n<=maxTime;
- const race=name=>name==='god'||name==='odd';
+ const race=name=>name==='gate'||name==='odd';
  const valid=e=>time(e)&&e>0;
- const bestShape=x=>({god:time(x?.god)?x.god:null,odd:time(x?.odd)?x.odd:null});
+ const bestShape=x=>({god:time(x?.god)?x.god:null,gate:time(x?.gate)?x.gate:null,odd:time(x?.odd)?x.odd:null});
  function normalize(x){
   if(!x||x.version!==1||!valid(x.started)||!valid(x.lastAt)||x.lastAt<x.started)return null;
-  let god=time(x.god)&&x.god<=x.lastAt-x.started?x.god:null;
-  let odd=god!==null&&time(x.odd)&&x.odd>=god&&x.odd<=x.lastAt-x.started?x.odd:null;
-  return {version:1,started:x.started,lastAt:x.lastAt,god,odd,invalid:x.invalid===true};
+  const elapsed=x.lastAt-x.started;
+  const god=time(x.god)&&x.god<=elapsed?x.god:null;
+  const gate=time(x.gate)&&x.gate<=elapsed?x.gate:null;
+  // Old records measured the duel, not the gate. Keep them separate.
+  const prerequisite=gate??god;
+  const odd=prerequisite!==null&&time(x.odd)&&x.odd>=prerequisite&&x.odd<=elapsed?x.odd:null;
+  return {version:1,started:x.started,lastAt:x.lastAt,god,gate,odd,invalid:x.invalid===true};
  }
  function start(p,now=Date.now()){
   if(!p||p.rta||!valid(now))return false;
-  p.rta={version:1,started:now,lastAt:now,god:null,odd:null,invalid:false};return true;
+  p.rta={version:1,started:now,lastAt:now,god:null,gate:null,odd:null,invalid:false};return true;
  }
  function observe(p,now=Date.now()){
   const r=p?.rta;if(!r||r.invalid||r.odd!==null)return r;
@@ -45,7 +49,7 @@ const kijinRTA=(()=>{
  function finish(p,name,now=Date.now()){
   if(!race(name))return null;
   const r=observe(p,now);
-  if(!r||r.invalid||r[name]!==null||name==='odd'&&r.god===null)return null;
+  if(!r||r.invalid||r[name]!=null||name==='odd'&&r.gate==null&&r.god==null)return null;
   r[name]=now-r.started;return r[name];
  }
  function stored(){
@@ -55,14 +59,14 @@ const kijinRTA=(()=>{
   const out=stored();
   for(const p of list){
    const r=normalize(p?.rta);if(!r)continue;
-   for(const name of ['god','odd'])if(r[name]!==null&&(out[name]===null||r[name]<out[name]))out[name]=r[name];
+   for(const name of ['god','gate','odd'])if(r[name]!==null&&(out[name]===null||r[name]<out[name]))out[name]=r[name];
   }
   return out;
  }
  function commit(p){
-  const r=p?.rta;if(!r||r.god===null)return;
+  const r=p?.rta;if(!r||r.gate==null&&r.god==null)return;
   const a=stored(),b=bests([p]);
-  if(a.god===b.god&&a.odd===b.odd)return;
+  if(a.god===b.god&&a.gate===b.gate&&a.odd===b.odd)return;
   try{localStorage.setItem(key,JSON.stringify(b))}catch{/* scores are still in the saved slot */}
  }
  function format(ms){
@@ -81,12 +85,13 @@ const kijinRTA=(()=>{
  }
  function records(times,revealOdd){
   const row=(label,ms)=>'<div class="rta-record"><dt>'+label+'</dt><dd><strong>'+format(ms)+'</strong></dd></div>';
-  return '<dl class="rta-records">'+row('ヴァルドRTA',times.god)+(revealOdd||times.odd!==null?row('奇人RTA',times.odd):'')+'</dl>';
+  return '<dl class="rta-records">'+row('開門RTA',times.gate)+(revealOdd||times.odd!==null?row('奇人RTA',times.odd):'')+'</dl>';
  }
  function track(p,revealOdd=false,now=Date.now()){
   const r=p?.rta;if(!r)return '';
-  const cleared=r.god!==null;
-  const elapsed=r.invalid?'時刻が戻ったため、以後の計測は無効です。':r.odd!==null?'計測完了':'この街に来てから <strong data-rta-clock="'+r.started+'">'+formatElapsed(Math.max(0,now-r.started))+'</strong>';
+  const cleared=r.gate!=null||r.odd!=null;
+  const opened=cleared||p.story?.ending==='seen'||(p.story?.ending==='pending'&&p.story.endingBeat&&p.story.endingBeat!=='ending');
+  const elapsed=r.invalid?'時刻が戻ったため、以後の計測は無効です。':opened?'計測完了':'この街に来てから <strong data-rta-clock="'+r.started+'">'+formatElapsed(Math.max(0,now-r.started))+'</strong>';
   return '<section class="card rta-track" aria-label="宿の帳簿">'+
     (cleared?'<p class="kicker rta-ledger-heading">宿の帳簿</p>':'')+
     '<p>'+elapsed+'</p>'+
@@ -95,9 +100,9 @@ const kijinRTA=(()=>{
  }
  function board(list=[],revealOdd=false){
   const b=bests(list);
-  if(b.god===null&&b.odd===null)return '';
+  if(b.gate===null&&b.odd===null)return '';
   return '<details class="card rta-board"><summary>RTAの自己ベスト</summary>'+records(b,revealOdd)+
-    '<small>新しいセーブは、序幕で「旅を始める」を押すと計測開始。アプリを閉じている時間も含みます。自己ベストはこのブラウザに保存します。</small></details>';
+    '<small>新しいセーブは、序幕で「旅を始める」を押すと計測開始。開門RTAは「こちらの灯りをともす」で終了。アプリを閉じている時間も含みます。自己ベストはこのブラウザに保存します。</small></details>';
  }
  if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
   renderPreference();
