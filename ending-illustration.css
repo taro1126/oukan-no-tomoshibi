@@ -43,6 +43,20 @@
 .story-aftermath .story-leaf { background: linear-gradient(180deg, #201e29 0, #211e25 100%); }
 .story-aftermath .story-gate-illustrated { border-bottom-color: #464052; }
 
+.story-person{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);align-items:center;gap:.75rem;margin:.8rem 0;padding:.45rem .65rem;border:1px solid #806b53;border-radius:.65rem;background:radial-gradient(ellipse at 22% 52%,#5b4636 0%,#302933 58%,#26232d 100%);text-align:left}
+.story-person img{display:block;width:100%;height:clamp(105px,35vw,180px);object-fit:contain;filter:drop-shadow(0 .25rem .4rem #130f17a8)}
+.story-person figcaption{display:grid;gap:.3rem;min-width:0;color:#f4e4c4}
+.story-person figcaption span{color:#dbc08b;font-size:.78rem}
+.story-person figcaption strong{font-size:clamp(1rem,4.2vw,1.22rem);overflow-wrap:anywhere}
+.story-person figcaption .story-person-quote{font-family:Georgia,"Noto Serif JP",serif;font-size:.87rem;color:#eee0cf;line-height:1.55}
+.cloth-merchant summary{position:relative;display:block;list-style:none;cursor:pointer}
+.cloth-merchant summary::-webkit-details-marker{display:none}
+.cloth-merchant .story-person{margin:0;border:0;padding:.15rem 1rem .15rem 0;background:none}
+.cloth-merchant .story-person img{height:clamp(88px,26vw,135px)}
+.cloth-merchant-arrow{position:absolute;right:0;top:50%;color:#dbc08b;transform:translateY(-50%);font-size:1.2rem}
+.cloth-merchant[open] .cloth-merchant-arrow{transform:translateY(-50%) rotate(180deg)}
+.cloth-merchant[open]>p{padding-top:.55rem;border-top:1px solid #725c46;margin-top:.4rem}
+
 /* Face the returning family member, not the edge of the frame. */
 .ending-illustration[data-ending-scene="arrival"] .ending-illustration-portrait[data-ending-speaker="malena"],
 .ending-illustration[data-ending-scene="reunion"] .ending-illustration-portrait[data-ending-speaker="yuan"] { transform: scaleX(-1); }

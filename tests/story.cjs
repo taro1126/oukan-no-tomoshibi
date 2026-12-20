@@ -11,6 +11,7 @@ vm.runInContext(`
  assert.equal(story.title,'往還の灯火');
  showCampaignStory('intro');
  assert.match(root.innerHTML,/リュノ村.*小さな市場.*荷車の護衛で北へ.*村の南にあるヴェルナへ.*渡り門.*両方の灯り.*石の回廊が現れる.*いつもより早く門が閉じられた.*翌朝になっても門は開かず.*初めてヴェルナに来た.*門前広場の入口に番兵.*向こうの門の灯りがかすかに見えた/);
+ assert.match(root.innerHTML,/story-person-malena.*assets.story.finale.malena.webp.*ユアンの姉.*マレナ・ベルン/);
  assert.doesNotMatch(root.innerHTML,/奇人|冥界/);
  assert.match(story.scenes.crossing.lines.join(''),/石の回廊.*小窓.*底の見えない狭間.*壁が一か所大きく破れている/);
  assert.match(story.scenes.arrival.lines.join(''),/ユアン？.*確かめて戻る/);
@@ -46,7 +47,7 @@ vm.runInContext(`
  showForestCard();assert.match(root.innerHTML,/預かったランタン/);assert.match(root.innerHTML,/灰盾の番兵のカード/);
  assert.doesNotMatch(root.innerHTML,/勝った日の絵/);
  assert.match(kijinResultUI.recruit({name:'冥灯の騎士',place:story.recruitPlaces.冥灯の騎士,line:story.recruits.冥灯の騎士}),/街に戻って.*通行札.*向こうまで渡り切っていたなら/);
- progress=normalProgress({xp:0});showArena();
+ progress=normalProgress({xp:0});const earlyMerchant=clothMerchantStory();assert.match(earlyMerchant,/story-person-saphia.*サフィア・ルクス.*門の向こうの街で布を売ってる/);assert.doesNotMatch(earlyMerchant,/冥界|アステラ/);showArena();
  assert.match(campaignNext().desc,/姉を迎えに/);
  assert.doesNotMatch(campaignNext().desc,/試合|手合わせ|火紋/);
  assert.match(root.innerHTML,/ユアン・ベルン.*姉を迎えに行きたい.*止まれ.*あの日、向こうで仕事.*まず腕を見せて.*門前広場の入口/);
@@ -59,7 +60,7 @@ vm.runInContext(`
  {const old=progress,screen=root.innerHTML;progress=normalProgress({xp:0,best:{0:1,1:1},dungeonClears:{forest:1,cave:1}});
   assert.match(campaignHome(),/道具屋の軒先にいる布商人/);assert.ok(!campaignHome().includes(story.merchantLine));
   showDungeons('frost');assert.ok(!root.innerHTML.includes(story.merchantLine));assert.match(root.innerHTML,/data-start="frost" >/);
-  showShop();assert.match(root.innerHTML,/軒先の布商人 サフィア/);assert.ok(root.innerHTML.includes(story.merchantLine));
+  showShop();assert.match(root.innerHTML,/軒先の布商人.*サフィア・ルクス/);assert.ok(root.innerHTML.includes(story.merchantLine));assert.match(root.innerHTML,/story-person-saphia.*assets.story.finale.saphia.webp/);
   progress=old;root.innerHTML=screen;
  }
  assert.match(campaignEncounterLine({e:2},foes[2]),/セドリク・ヴェイル/);

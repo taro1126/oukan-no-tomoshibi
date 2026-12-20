@@ -690,10 +690,14 @@ function merchantWelcome(venue,ordinary){
  }
  return merchantScene(venue,rumor?(venue==='shop'?'いらっしゃい！ ':'')+story.rumors[rumor.i][0]:ordinary)+recruitHints(true);
 }
+const storyPeopleArt=Object.freeze({malena:'assets/story/finale/malena.webp',saphia:'assets/story/finale/saphia.webp'});
+function storyPerson(id,role,name,quote=''){
+ return '<figure class="story-person story-person-'+id+'"><img src="'+storyPeopleArt[id]+'" alt="" decoding="async"><figcaption><span>'+role+'</span><strong>'+name+'</strong>'+(quote?'<span class="story-person-quote">'+quote+'</span>':'')+'</figcaption></figure>';
+}
 function clothMerchantStory(){
  if(!globalThis.kijinStory)return '';
- if(!dungeonClearCount('cave'))return '<details class="story-note cloth-merchant"><summary>軒先の布商人</summary><p>店の軒先で、布商人が包み布のほつれを縫っている。「子どもの上着にするはずだったんだ。向こうに帰れたら、仕立ててやらないとな」</p></details>';
- return '<details class="story-note cloth-merchant"'+(dungeonClearCount('underworld')?'':' open')+'><summary>軒先の布商人 サフィア</summary><p>'+globalThis.kijinStory.merchantLine+'</p></details>';
+ const line=!dungeonClearCount('cave')?'店の軒先で包み布のほつれを縫う女がいた。「サフィアよ。門の向こうの街で布を売ってるんだ。あの日こっちに布を届けに来て、そのまま帰れなくなっちゃってね。向こうに子どもを待たせてるんだ」':globalThis.kijinStory.merchantLine;
+ return '<details class="story-note cloth-merchant"'+(dungeonClearCount('underworld')?'':' open')+'><summary>'+storyPerson('saphia','軒先の布商人','サフィア・ルクス')+'<span class="cloth-merchant-arrow" aria-hidden="true">⌄</span></summary><p>'+line+'</p></details>';
 }
 function bladeOwnedBy(i,state){
  const b=blades[i];if(!b||!state)return false;
@@ -896,7 +900,7 @@ function showCampaignStory(which){
  }else if(which==='arrival'&&memory.at==='arrival')lines.splice(2,0,...memory.lines);
  else if(which==='reunion'&&memory.at==='reunion')lines.splice(2,0,...memory.lines);
  const actorArt=(i)=>spriteData.figures[heroSprite(i)];
- const illustrated=globalThis.oukanEndingIllustration?.art(which,path,{...party,ines:party.inesPresent},{yuan:actorArt(0),sera:actorArt(1),ines:actorArt(2),gareth:actorArt(3),edren:actorArt(4),vald:spriteData.figures[enemySprites[foes[FINAL_DUEL].name]],malena:'assets/story/finale/malena.webp',saphia:'assets/story/finale/saphia.webp'})||'';
+ const illustrated=globalThis.oukanEndingIllustration?.art(which,path,{...party,ines:party.inesPresent},{yuan:actorArt(0),sera:actorArt(1),ines:actorArt(2),gareth:actorArt(3),edren:actorArt(4),vald:spriteData.figures[enemySprites[foes[FINAL_DUEL].name]],...storyPeopleArt})||'';
  const filmPath='assets/ui/gate-opening';
  const still=which==='crossing'&&(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches||globalThis.document?.documentElement?.classList.contains('reduce-effects'));
  const film=which!=='crossing'?'':still?'<img class="gate-film-still" src="'+filmPath+'-poster.webp?v=7" alt="">':
@@ -907,7 +911,7 @@ function showCampaignStory(which){
  const controls=menu.length?'<div class="story-decisions" role="group" aria-label="行動を選ぶ">'+menu.map((label,i)=>'<button type="button" data-gate-choice="'+i+'">'+label+'</button>').join('')+'</div>':
   '<button type="button" data-story-continue="'+which+'">'+(s.action||'向こうの門へ進む')+'</button>';
  root.innerHTML='<section class="card campaign-story story-'+s.theme+'" aria-labelledby="campaign-story-title"><div class="story-gate'+(illustrated?' story-gate-illustrated':'')+'"'+(illustrated?'':' aria-hidden="true"')+'>'+art+'</div>'+
-  '<div class="story-leaf"><p class="kicker">'+story.title+(which==='aftermath'?'':' ／ ')+(which==='intro'?'序幕':which==='aftermath'?'':'終幕')+(which==='choice'&&path.length<3?' ・ '+(path.length+1)+' / 3':'')+'</p><h2 id="campaign-story-title" tabindex="-1">'+title+'</h2>' +lines.map(line=>'<p>'+line+'</p>').join('')+(which==='reunion'?'<p class="story-end-stamp">終</p>':'')+controls+'</div></section>';
+  '<div class="story-leaf"><p class="kicker">'+story.title+(which==='aftermath'?'':' ／ ')+(which==='intro'?'序幕':which==='aftermath'?'':'終幕')+(which==='choice'&&path.length<3?' ・ '+(path.length+1)+' / 3':'')+'</p><h2 id="campaign-story-title" tabindex="-1">'+title+'</h2>' +lines.map((line,i)=>'<p>'+line+'</p>'+(which==='intro'&&i===0?storyPerson('malena','ユアンの姉','マレナ・ベルン','「気をつけてね、ユアン」'):'' )).join('')+(which==='reunion'?'<p class="story-end-stamp">終</p>':'')+controls+'</div></section>';
  if(which==='crossing'&&!replayEnding&&globalThis.kijinRTA?.displayVisible&&progress.rta?.gate!=null){
   root.querySelector('#campaign-story-title')?.insertAdjacentHTML?.('afterend','<p class="gold" role="status">開門RTA：'+globalThis.kijinRTA.format(progress.rta.gate)+'</p>');
  }
@@ -1194,7 +1198,7 @@ function battleResultTablet(state,enemy){
  const clear=state.run&&won&&run.round===run.def.rounds-1;
  const cleared=clear?'<h3 class="gold trail-clear-title">'+run.def.name+'・'+run.def.rounds+'連戦クリア！</h3>':'';
  const dialogue=state.finale||(openingWin?'閉門の晩のことなら、盾守が知っている。話を聞いてみるといい。':forestReturn?'拠点で工房の職人が待っている。':'');
- return globalThis.kijinResultUI.render({won:state.end==='win',dialogue,speaker:openingWin?enemy.name:forestReturn?'森からの帰還':state.storySpeaker,events,loot,levelUp:state.levelUp,levelDeferred:state.run})+cleared+dropResult(state)+globalThis.kijinResultUI.render({events:unlocks,separated:true})+(clue?campaignStoryNote(clue[0],clue[1]):'');
+ return globalThis.kijinResultUI.render({won:state.end==='win',dialogue,speaker:openingWin?enemy.name:forestReturn?'森からの帰還':state.storySpeaker,events,loot,levelUp:state.levelUp,levelDeferred:state.run})+cleared+dropResult(state)+globalThis.kijinResultUI.render({events:unlocks,separated:true})+(clue?campaignStoryNote(clue[0],clue[1])+(state.storyTrail==='forest'?storyPerson('malena','閉門の夜のマレナ','マレナ・ベルン'):''):'');
 }
 let recruitSceneIndex=0;
 function showRecruitScene(index=0){
