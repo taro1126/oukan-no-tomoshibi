@@ -19,7 +19,7 @@ vm.runInContext('('+(()=>{
  assert.deepEqual(checkpoint.run.cards,[0,1,2,3]);
  const stats={};for(const [,stat,value] of cardRows)(stats[stat]??=[]).push(value);
  const caps={};for(const [stat,values] of Object.entries(stats)){values.sort((a,b)=>b-a);caps[stat]=[3,4].map(n=>values.slice(0,n).reduce((a,b)=>a+b,0))}
- assert.deepEqual(caps.guardKi,[7,7]);assert.deepEqual(caps.spell,[13,15]);assert.deepEqual(caps.def,[5,6]);assert.deepEqual(caps.heal,[8,10]);
+ assert.deepEqual(caps.guardKi,[5,5]);assert.deepEqual(caps.spell,[12,14]);assert.deepEqual(caps.def,[3,3]);assert.deepEqual(caps.heal,[5,5]);
  const worstCases=[[31,16,26,2],[28,38,6,19],[14,30,10,24],[32,25,15,31]];
  const sample=(lv,cards,hero,b,a,rngValue)=>{
   const init={...fresh(ODD_DUEL,b,a,lv,false,hero,cards),trueBoss:true,rift:true,foe:globalThis.oukanTrueBattle.foe.hp};

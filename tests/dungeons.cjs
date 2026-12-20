@@ -431,7 +431,7 @@ check(()=>{
  for(const stat of Object.keys(cardTierEffects.common)){
   for(let n=1;n<tier.length;n++)assert.ok(cardTierEffects[tier[n]][stat]>=cardTierEffects[tier[n-1]][stat]);
  }
- assert.ok(cardRows.every((x,i)=>x[2]===(customCardEffects.has(allMonsters[i])?cardSourceRows[i][2]:cardTierEffects[allMonsters[i].rank][x[1]])&&x[3].includes(String(x[2]))));
+ assert.ok(cardRows.every((x,i)=>x[2]===(cardRebalances[i]?.[1]??(customCardEffects.has(allMonsters[i])?cardSourceRows[i][2]:cardTierEffects[cardRank(allMonsters[i])][x[1]]))&&x[3].includes(String(x[2]))));
  const ranks=Object.fromEntries(tier.map(r=>[r,allMonsters.filter(f=>f.rank===r).map(cardDropRate)]));
  for(let n=1;n<tier.length;n++)assert.ok(Math.min(...ranks[tier[n-1]])>Math.max(...ranks[tier[n]]));
  assert.ok(sealedCardArt(0,'').includes('seal-common'));assert.ok(sealedCardArt(1,'').includes('seal-uncommon'));

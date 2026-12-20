@@ -28,7 +28,7 @@ const levels=[0,3,7,12,19,28,39,52,67,84,103,124];
 // Preserve the original XP thresholds through Lv.12.
 const LEVEL_MAX=60;
 for(let lv=13;lv<=LEVEL_MAX;lv++)levels.push(levels.at(-1)+24+(lv-13)*3);
-const MP_MAX=12, weaponCost=b=>b.cost||3, spellCost=g=>weaponCost(blades[g.b]);
+const MP_MAX=12, weaponCost=b=>b.cost||3, spellCost=g=>Math.max(1,weaponCost(blades[g.b])-(g.perks?.spellDiscount||0));
 const weaponAttack=b=>5+(b.attack||0);
 // Historic Odd sword seals still count as spent, but the bonus is now built in.
 const breakBonus=i=>i!==ODD_BLADE&&progress.breakthroughs[i]===true?1:0;
@@ -132,9 +132,12 @@ function step(g,a,rand=Math.random){
   const charged=m!=='wall'&&g.chargeStreak?(blade.afterCharge||0):0;
   const echo=m!=='wall'&&g.lastAction==='spell'?(blade.afterSpell||0):0;
   const counterGap=m!=='wall'&&g.lastGuardedHeavy?(blade.afterHeavyGuard||0):0;
-  hit=m==='wall'&&!blade.attackPierce?1+(blade.chip||0):rollDamage(weaponAttack(blade)+atk+(perks.atk||0)+lanternPower+chain+finish+charged+echo+counterGap,rand);
+  const firstAttack=(!g.firstAttackProc&&(m!=='wall'||blade.attackPierce))?(perks.firstAtk||0):0;
+  hit=m==='wall'&&!blade.attackPierce?1+(blade.chip||0):rollDamage(weaponAttack(blade)+atk+(perks.atk||0)+lanternPower+chain+finish+charged+echo+counterGap+firstAttack,rand);
   msg='こうげき：'+hit+'ダメージ。'+(lanternPower?' 冥灯の加護！':'')+(chain?' 連撃！':'')+(finish?' 追い打ち！':'')+(charged?' ため斬り！':'')+(echo?' 残響斬り！':'')+(counterGap?' 踏み返し！':'');
   if(hit>0){
+   if(m!=='wall'||blade.attackPierce)n.firstAttackProc=true;
+   if(firstAttack)msg+=' 岩尾のサソリでダメージ＋'+firstAttack+'。';
    if(m==='wall'){
     if(blade.attackPierce){markProc('attackPierce');msg+=' 盾を貫通！';}
     else if(blade.chip){markProc('chip');msg+=' 盾越しに打ち込んだ。';}
@@ -146,7 +149,7 @@ function step(g,a,rand=Math.random){
   if(blade.attackKi&&m!=='wall'){const gained=addKi(blade.attackKi);if(gained){markProc('chargeHit');msg+=' 気力＋'+gained+'。'}}
  }
  if(a==='charge'){
-  const baseKi=chargeGain(g),gained=addKi(chargeGain(g,m==='wall'));hurt=d?d+chargeRisk(g):0;
+  const baseKi=chargeGain(g),gained=addKi(chargeGain(g,m==='wall'));n.firstChargeProc=true;hurt=d?d+chargeRisk(g):0;
   const heal=m==='wall'?healHp(armor.chargeWallHeal||0):0;
   msg='ため：気力＋'+gained+(gained>baseKi?'（霞の獣 ＋'+(gained-baseKi)+'）':'')+'。'+(d&&!covered?' 無防備で被ダメージ＋'+chargeRisk(g)+'。':'')+(heal?' HP＋'+heal+'。':'');
  }
@@ -178,6 +181,8 @@ function step(g,a,rand=Math.random){
  const lastStand=g.hp*2<=g.max?(armor.lastStand||0):0;
  hurt=Math.max((a==='charge'&&d&&chargeRisk(g)>0)?1:0,hurt-armor.flat-lastStand-(perks.def||0)-(g.c===4&&g.hp*2<=g.max?1:0));
  n.foe=Math.max(0,g.foe-hit);
+ if(n.foe&&a==='spell'&&perks.spellDef&&hurt>0){const reduced=Math.min(hurt,perks.spellDef);hurt-=reduced;msg+=' 骸冠の竜で被ダメージ−'+reduced+'。';}
+ if(n.foe&&m==='heavy'&&d&&!g.firstHeavyProc){n.firstHeavyProc=true;if(perks.firstHeavy&&hurt>0){const reduced=Math.min(hurt,perks.firstHeavy);hurt-=reduced;msg+=' 蝕陽の闘王で被ダメージ−'+reduced+'。';}}
  if(covered&&n.foe&&hurt>0){
   const left=globalThis.oukanTrueBattle.coverDamage(g,move,hurt);
   if(left<hurt)msg+=' '+globalThis.oukanTrueBattle.coverLog;
@@ -201,6 +206,10 @@ function step(g,a,rand=Math.random){
  if(a==='guard'&&m==='wall'&&armor.wallGuardHeal&&n.hp>0){const healed=healHp(armor.wallGuardHeal);if(healed)msg+=' '+armor.name+'でHP＋'+healed+'。'}
  if(a==='guard'&&d&&armor.guardHeal&&n.hp>0&&!n.talismanSpent){const healed=healHp(armor.guardHeal);if(healed)msg+=' '+armor.name+'でHP＋'+healed+'。'}
  if(a==='guard'&&m==='heavy'&&d&&armor.guardHeavyHeal&&n.hp>0&&!n.talismanSpent){const healed=healHp(armor.guardHeavyHeal);if(healed)msg+=' '+armor.name+'でHP＋'+healed+'。';}
+ if(a==='guard'&&d&&n.hp>0&&!n.talismanSpent){
+  if(!g.firstGuardProc){n.firstGuardProc=true;const healed=healHp(perks.firstGuardHeal||0);if(healed)msg+=' 骸骨衛兵でHP＋'+healed+'。';}
+  if(m==='heavy'&&n.foe){const healed=healHp(perks.heavyGuardHeal||0);if(healed)msg+=' 雪崩の大猪でHP＋'+healed+'。';}
+ }
  if(armor.regen&&n.hp>0&&!n.talismanSpent){const healed=healHp(armor.regen);if(healed)msg+=' '+armor.name+'でHP＋'+healed+'。'}
  if(g.forestRules){
   n.forestLast=move;
@@ -209,7 +218,9 @@ function step(g,a,rand=Math.random){
   if(n.foe>0&&move==='rootJab')msg+=' 絡み根がほどけた。';
   if(g.e===9&&n.foe>0&&g.foe*2>combatFoe(g).hp&&n.foe*2<=combatFoe(g).hp)msg+=' 巨樹が根を張り、動きが変わった。';
  }
- n.lastGuardedHeavy=a==='guard'&&m==='heavy'&&d>0;n.attackStreak=a==='attack'&&m!=='wall';n.turn++;n.chargeStreak=a==='charge'?(g.chargeStreak||0)+1:0;n.end=n.foe===0?'win':n.hp===0?'loss':null;n.nextMove=n.end?null:planIntent(n,rand);n.lastAction=a;n.logs.unshift(msg);return n;
+ n.lastGuardedHeavy=a==='guard'&&m==='heavy'&&d>0;n.attackStreak=a==='attack'&&m!=='wall';n.turn++;n.chargeStreak=a==='charge'?(g.chargeStreak||0)+1:0;n.end=n.foe===0?'win':n.hp===0?'loss':null;n.nextMove=n.end?null:planIntent(n,rand);n.lastAction=a;
+ if(n.end==='win'&&g.run&&!g.endless){n.cardWinHeal=healHp(perks.winHeal||0);if(n.cardWinHeal)msg+=' 虚ろ灯でHP＋'+n.cardWinHeal+'。';}
+ n.logs.unshift(msg);return n;
 }
 function medal(g){return g.end==='win'?1+(g.turn<=7?1:0)+(g.hp>=Math.ceil(g.max*.4)?1:0):0}
 function victories(p){return Object.values(p).filter(v=>Number(v)>0).length}
@@ -270,7 +281,7 @@ function trailCombatFoe(id,forestRules,zone){
  return (zone&&Object.hasOwn(depthProfiles,zone)?depthProfiles[zone][id]:null)||forestTrailFoe(id,forestRules);
 }
 function isHidden(g){return Boolean(foeOf(g).masked&&g.turn%3===1)}
-function chargeGain(g,enemyGuards=false){return armorGain(armors[g.a])+(g.c===3?1:0)+(enemyGuards?(g.perks?.wallCharge||0):0)}
+function chargeGain(g,enemyGuards=false){return armorGain(armors[g.a])+(g.c===3?1:0)+(enemyGuards?(g.perks?.wallCharge||0):0)+(!g.firstChargeProc?(g.perks?.firstCharge||0):0)}
 const heavyGuardKi=(g,isAttack,move)=>isAttack&&(moves[move]?.base||move)==='heavy'?(g.perks?.heavyGuardKi||0):0;
 function guardGain(g,isAttack,move){
  const w=effectiveWeapon(g.b),a=armors[g.a];
@@ -545,7 +556,7 @@ function equipmentChoices(key){
  if(!/^c\d$/.test(key)||Number(key[1])>=cardSlots())return [];
  const slot=Number(key[1]);
  const owned=allMonsters.flatMap((f,i)=>canEquipCard(slot,i)?[i]:[]);
- owned.sort((a,b)=>cardEquipRanks.indexOf(allMonsters[a].rank)-cardEquipRanks.indexOf(allMonsters[b].rank)||a-b);
+ owned.sort((a,b)=>cardEquipRanks.indexOf(cardRank(allMonsters[a]))-cardEquipRanks.indexOf(cardRank(allMonsters[b]))||a-b);
  return [...owned,-1];
 }
 function equipButton(key){
@@ -925,6 +936,7 @@ function battleResultTablet(state,enemy){
  const events=[],unlocks=[],won=state.end==='win';
  const loot=won?[{label:'ゴールド',value:(state.gold??0)+' G'},{label:'経験値',value:state.reward?'＋'+state.reward:progress.xp>=levels.at(-1)?'上限':'＋0'}]:[];
  if(state.modeUnlock)unlocks.push({kind:'mode',label:'行き先・機能',text:state.modeUnlock});
+ if(state.cardWinHeal)events.push({kind:'notice',label:'カード効果',text:'虚ろ灯で HP＋'+state.cardWinHeal});
  if(state.shopUnlock)unlocks.push({kind:'shop',label:'道具屋の品ぞろえ',text:state.shopUnlock,art:state.shopUnlock.split('・').flatMap(name=>goods.filter(x=>!x.gear&&x.name===name).map(x=>'assets/items/'+x.id+'.svg'))});
  if(state.firstCard)unlocks.push({kind:'mode',label:'初カード',text:'工房のカード枠拡張・カード交換'});
  if(state.rtaFinish&&globalThis.kijinRTA?.displayVisible)events.push({kind:'rta',text:state.rtaFinish});
@@ -1138,7 +1150,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.di
    if(g.end==='loss')finishEndless(g);
    save();fight(b.dataset.act,true);return;
  }if(g.end==='win'){
-   g.gold=earnGold(g);
+   g.gold=earnGold(g)+(g.perks?.gold||0);
    const before=heroes.map((_,i)=>eligibleHero(i));const beforeStep=campaignNext().key;let xp;if(g.run){xp=winTrail()}else if(g.targeted){xp=foeOf(g).xp||2}else if(g.wild){progress.wildWins[g.e]=(progress.wildWins[g.e]||0)+1;xp=wild[g.e].xp}
    else {
     const rematchWin=Boolean(progress.best[g.e]);xp=rematchWin?(foeOf(g).repeatXp||2):(foeOf(g).xp||3);
@@ -1318,7 +1330,7 @@ function catalogEntries(kind){
  if(kind==='hero')return heroes.map((x,i)=>({...x,name:typeof heroDisplayName==='function'?heroDisplayName(i):x.name,originalName:x.name,lore:catalogLore(kind,x.name),known:eligibleHero(i),set:'figures',sprite:heroSprite(i)}));
  if(kind==='weapon')return equip(blades,'b',eligibleBlade).filter(x=>x.sprite!==ODD_BLADE);
  if(kind==='armor')return equip(armors,'a',eligibleArmor).filter(x=>x.sprite!==ODD_ARMOR);
- if(kind==='card')return bookMonsters().map(f=>{const i=allMonsters.indexOf(f);return {name:cardName(i),lore:catalogLore('card',f.name),known:cardOwned(i),cardId:i,group:cardRankNames[f.rank],desc:cardRows[i][3]+(i===0?" ／ 入手：森の初クリア後、工房 ／ "+duelPlaceName(0):" ／ 入手："+(dungeonForEnemy(f)?.name||(wild.includes(f)?"遠征の探索":duelPlaceName(foes.indexOf(f)))))}});
+ if(kind==='card')return bookMonsters().map(f=>{const i=allMonsters.indexOf(f);return {name:cardName(i),lore:catalogLore('card',f.name),known:cardOwned(i),cardId:i,group:cardRankNames[cardRank(f)],desc:cardRows[i][3]+(i===0?" ／ 入手：森の初クリア後、工房 ／ "+duelPlaceName(0):" ／ 入手："+(dungeonForEnemy(f)?.name||(wild.includes(f)?"遠征の探索":duelPlaceName(foes.indexOf(f)))))}});
  const enemy=(f,known,group,record)=>({f,monsterId:allMonsters.indexOf(f),name:f.name,known,group:isLegend(f)?'レジェンド':isBoss(f)?'ボス':isRare(f)?'レア':group,
    lore:catalogLore('enemy',f.name),desc:(f.quote||((progress.trailWins[trail.indexOf(f)]||0)>0?f.style:'')||'')+' HP '+f.hp+' ・'+record+(dungeonForEnemy(f)?' ／ 出現：'+dungeonForEnemy(f).name:wild.includes(f)?' ／ 出現：遠征':foes.includes(f)?' ／ 出現：'+duelPlaceName(foes.indexOf(f)):''),set:'figures',sprite:enemySprites[f.name]});
  return bookMonsters().map(f=>{
@@ -1829,7 +1841,7 @@ function playEndless(player,state){
  const n=state.wins+1;
  const {base,foe}=endlessFoe(n,state.previous,state.previousBoss);
  state.previous=base;if(isBoss(base))state.previousBoss=base;state.foe=foe;
- g={...player,endless:state,e:-1,turn:0,foe:foe.hp,logs:[],end:null,turnDamage:null,chargeStreak:0,attackStreak:false,healRemainder:0,lastAction:null};
+ g={...player,endless:state,e:-1,turn:0,foe:foe.hp,logs:[],end:null,turnDamage:null,chargeStreak:0,attackStreak:false,healRemainder:0,lastAction:null,lastGuardedHeavy:false,firstAttackProc:false,firstChargeProc:false,firstHeavyProc:false,firstGuardProc:false};
  startIntent(g);save();fight('attack');
 }
 function startEndless(){
@@ -1866,6 +1878,25 @@ const cardSourceRows=[...lootData.rows,...dungeonData.additions.slice(0,PRE_RARE
 ];
 const cardRankNames={common:'コモン',uncommon:'アンコモン',rare:'レア',boss:'ボス',legend:'レジェンド'};
 const cardEquipRanks=['legend','boss','rare','uncommon','common'];
+// Card rarity is independent of the monster's encounter and material classifications.
+const cardRank=f=>f===trail[3]?'uncommon':f.rank;
+const cardRebalances=Object.freeze({
+ 3:['hp',2],5:['atk',1],10:['spell',1],11:['guard',2],13:['firstAtk',4],19:['gold',3],
+ 21:['firstGuardHeal',2],22:['materialExtra',25],23:['spell',3],25:['spellDiscount',1],26:['spellDef',3],
+ 28:['firstHeavy',5],30:['winHeal',3],33:['firstCharge',1],34:['atk',3],37:['heavyGuardHeal',2]
+});
+const specialCardText={
+ firstAtk:n=>'各戦闘で最初に通した通常攻撃のダメージ＋'+n,
+ gold:n=>'勝利時のゴールド＋'+n+'（無限連戦を除く）',
+ firstGuardHeal:n=>'各戦闘で最初に敵の攻撃をまもるとHP＋'+n,
+ materialExtra:n=>'遠征で素材を拾うと'+n+'%でもう1個（鍵・装備・カードは対象外）',
+ spellDiscount:n=>'必殺の消費気力−'+n+'（最低1）',
+ spellDef:n=>'必殺を使った手の被ダメージ−'+n,
+ firstHeavy:n=>'各戦闘で最初に受ける大振りのダメージ−'+n,
+ winHeal:n=>'通常の連戦で勝つたびHP＋'+n+'（無限連戦を除く）',
+ firstCharge:n=>'各戦闘で最初の「ため」の気力＋'+n,
+ heavyGuardHeal:n=>'大振りをまもるとHP＋'+n
+};
 const cardTierEffects={
  common:  {rareFind:7,atk:1,spell:1,hp:3,start:1,def:1,risk:1,guard:1,heal:1,reward:1,guardKi:1},
  uncommon:{rareFind:12,atk:2,spell:2,hp:4,start:1,def:1,risk:2,guard:2,heal:2,reward:1,guardKi:1,heavyGuardKi:1},
@@ -1878,8 +1909,9 @@ const cardEffectsText={atk:'通常攻撃＋',spell:'必殺ダメージ＋',hp:'�
 const customCardEffects=new Set([foes[3],trail[4]]);
 const cardRows=cardSourceRows.map(([material,stat,sourceValue,, ...drops],i)=>{
  // Named card variants use their explicit source value rather than the rank default.
- const value=customCardEffects.has(allMonsters[i])?sourceValue:cardTierEffects[allMonsters[i].rank][stat];
- return [material,stat,value,cardEffectsText[stat]+value+(stat==='rareFind'?'ポイント（遠征・乱入・連戦）':''),...drops];
+ const [effect,value]=cardRebalances[i]||[stat,customCardEffects.has(allMonsters[i])?sourceValue:cardTierEffects[cardRank(allMonsters[i])][stat]];
+ const desc=specialCardText[effect]?.(value)??(cardEffectsText[effect]+value+(effect==='rareFind'?'ポイント（遠征・乱入・連戦）':''));
+ return [material,effect,value,desc,...drops];
 });
 for(const i of [2,6])delete trail[i].loot;
 trail[7].loot='b3';
@@ -2051,6 +2083,12 @@ function collectMonsterDrops(f,rand=Math.random,state={b:progress.weapon,a:progr
   const record=kind+':'+key;progress.dropSeen[record]=true;
   items.push({...item,qty,marked,duplicate,shards});
  }
+ const bonus=state.wild&&!state.endless?(state.perks?.materialExtra||0):0;
+ const material=bonus&&items.find(item=>item.kind==='material');
+ if(material&&rand()<bonus/100){
+  material.qty++;material.cardBonus=true;
+  progress.materials[material.key]=Math.min(1000000000,(progress.materials[material.key]||0)+1);
+ }
  return items;
 }
 function dropWasSeen(item){
@@ -2081,7 +2119,7 @@ function dropResult(state=g){
   if(x.kind==='slotKey')return keyDropResult(x);
   const image=x.kind==='card'&&allMonsters[x.key]?sealedCardArt(x.key,'battle-loot-card'):
    x.kind==='gear'&&typeof x.key==='string'&&/^[ab]\d+$/.test(x.key)&&itemFor(x.key)?gearArt(x.key[0],Number(x.key.slice(1)),'battle-loot-gear'):materialRewardArt(x.key);
-  const note=x.clearReward?'攻略報酬':x.shards?'重複：カードの欠片 ＋'+x.shards:x.duplicate?'重複：'+x.salvage+' G に換金':x.kind==='gear'?'装備':x.kind==='card'?'カード':'素材'+(x.marked?' ・ 素材の目印':'');
+  const note=x.clearReward?'攻略報酬':x.shards?'重複：カードの欠片 ＋'+x.shards:x.duplicate?'重複：'+x.salvage+' G に換金':x.kind==='gear'?'装備':x.kind==='card'?'カード':'素材'+(x.marked?' ・ 素材の目印':'')+(x.cardBonus?' ・ 骨羽の鴉':'');
   return '<li><span class="battle-loot-art" aria-hidden="true">'+image+'</span><span class="battle-loot-label"><strong>'+x.name+(x.kind==='material'?' ×'+(x.qty||1):'')+'</strong><small>'+note+'</small></span></li>';
  }).join('')+'</ul></section>';
 }
@@ -2222,7 +2260,7 @@ function showBreakDetail(i,notice=''){
 }
 const cardShardCosts={common:5,uncommon:8,rare:12,boss:18,legend:25};
 const exchangeCardVisible=i=>Number.isInteger(i)&&Boolean(allMonsters[i])&&huntSeen(allMonsters[i]);
-const exchangeCost=i=>cardShardCosts[allMonsters[i].rank];
+const exchangeCost=i=>cardShardCosts[cardRank(allMonsters[i])];
 const canExchangeCard=i=>forgeTabOpen('exchange')&&exchangeCardVisible(i)&&!cardOwned(i)&&progress.cardShards>=exchangeCost(i);
 function exchangeCard(i){
  if(!canExchangeCard(i))return false;
@@ -2232,7 +2270,7 @@ function exchangeCard(i){
 const exchangeLabel=i=>cardOwned(i)?'✓ 入手済み':'欠片 '+exchangeCost(i)+'個';
 function cardExchangeList(){
  const groups=Object.entries(cardRankNames).map(([rank,label])=>{
-  const ids=allMonsters.flatMap((f,i)=>f.rank===rank&&exchangeCardVisible(i)?[i]:[]);
+  const ids=allMonsters.flatMap((f,i)=>cardRank(f)===rank&&exchangeCardVisible(i)?[i]:[]);
   if(!ids.length)return '';
   return '<h3 class="catalog-section">'+label+' <small>欠片 '+cardShardCosts[rank]+'個</small></h3><div class="forge-list">'+ids.map(i=>
    '<button type="button" class="forge-tile'+(cardOwned(i)?' is-owned':'')+'" data-card-exchange-preview="'+i+'" aria-haspopup="dialog">'+sealedCardArt(i,'forge-icon')+
@@ -2246,7 +2284,7 @@ function showCardExchange(i,notice=''){
  if(!box||!forgeTabOpen('exchange')||!exchangeCardVisible(i))return;
  const owned=cardOwned(i),cost=exchangeCost(i);
  box.innerHTML='<button type="button" data-forge-close aria-label="閉じる" autofocus>✕</button>'+
- sealedCardArt(i,'catalog-large-art')+'<p class="kicker">'+cardRankNames[allMonsters[i].rank]+'</p><h3 id="forge-detail-title">'+cardName(i)+'</h3><p>'+cardRows[i][3]+'</p>'+
+ sealedCardArt(i,'catalog-large-art')+'<p class="kicker">'+cardRankNames[cardRank(allMonsters[i])]+'</p><h3 id="forge-detail-title">'+cardName(i)+'</h3><p>'+cardRows[i][3]+'</p>'+
  '<p>カードの欠片：所持 '+progress.cardShards+'個'+(owned?'':' ／ 必要 '+cost+'個')+'</p><p class="gold" role="status">'+notice+'</p>'+
  (owned?'<p>入手済み</p>':'<button type="button" data-card-exchange="'+i+'" '+(canExchangeCard(i)?'':'disabled')+'>'+(canExchangeCard(i)?'欠片 '+cost+'個で交換':'欠片が足りない')+'</button>');
  if(!box.open)box.showModal();else box.querySelector('[data-forge-close]')?.focus({preventScroll:true});
@@ -2461,14 +2499,14 @@ function showForgeDetail(id,notice=''){
 const cardRankMarks={common:'●',uncommon:'■',rare:'◆',boss:'★',legend:'✦'};
 // Focal point (x, y) and scale for each square enemy sprite; card framing never changes battle art.
 const cardPortraits={"armored-beetle":[43,46,165],"ash-guard":[52,24,205],"bone-crown-dragon":[26,32,186],"bone-raven":[32,55,168],"crystal-bat":[39,60,160],"crystal-centipede":[37,55,170],"eclipse-champion":[54,29,226],"ferryman":[55,23,215],"forest-veteran":[50,30,195],"frost-mask":[53,24,216],"gate-golem":[50,36,187],"ghost-fox":[34,57,170],"golden-shadow":[35,50,175],"grassland-charger":[38,53,169],"grave-hound":[27,56,190],"hollow-lantern":[50,46,164],"howling-wolf":[24,34,190],"kijin-god":[53,26,212],"kijin-odd":[48,24,209],"mirror-knight":[57,22,210],"mist-beast":[33,57,168],"moss-sentinel":[43,38,185],"ore-mimic":[54,52,164],"prism-mole":[36,52,165],"rocktail-scorpion":[44,58,153],"shadow-king":[45,32,245],"skeletal-sentry":[44,22,218],"spectral-wheels":[30,45,155],"stone-guardian":[45,33,213],"swamp-slime":[48,57,183],"weeping-tree":[52,48,161],"whitehorn":[32,29,176],"wind-weasel":[32,58,174]};
-const cardSealTone=f=>isLegend(f)?'legend':isBoss(f)?'royal':f.rank;
+const cardSealTone=f=>isLegend(f)?'legend':isBoss(f)?'royal':cardRank(f);
 function sealedCardArt(i,extra){
  const f=allMonsters[i],tone=cardSealTone(f);
  const source=spriteData.figures[enemySprites[f.name]];
  const key=source?.split('/').at(-1).split('.')[0];
  const [x,y,zoom]=cardPortraits[key]||[50,48,155];
  const focus='--portrait-x:'+(-x)+'%;--portrait-y:'+(-y)+'%;--portrait-scale:'+zoom+'%';
- const emblem=tone==='legend'?'<span class="visually-hidden">✦</span><svg class="legend-glyph" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 .8 12.6 7.4 19.2 10 12.6 12.6 10 19.2 7.4 12.6 .8 10 7.4 7.4Z" fill="currentColor"/><path d="m10 5 1.5 3.5L15 10l-3.5 1.5L10 15l-1.5-3.5L5 10l3.5-1.5z" fill="#fff4df"/></svg>':tone==='royal'&&(extra==='battle-card-icon'||extra==='battle-detail-card')?'<svg class="battle-boss-glyph" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 1l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L1 7.6l6.2-.9Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round" stroke-width=".6"/></svg>':cardRankMarks[f.rank];
+ const emblem=tone==='legend'?'<span class="visually-hidden">✦</span><svg class="legend-glyph" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 .8 12.6 7.4 19.2 10 12.6 12.6 10 19.2 7.4 12.6 .8 10 7.4 7.4Z" fill="currentColor"/><path d="m10 5 1.5 3.5L15 10l-3.5 1.5L10 15l-1.5-3.5L5 10l3.5-1.5z" fill="#fff4df"/></svg>':tone==='royal'&&(extra==='battle-card-icon'||extra==='battle-detail-card')?'<svg class="battle-boss-glyph" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 1l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L1 7.6l6.2-.9Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round" stroke-width=".6"/></svg>':cardRankMarks[cardRank(f)];
  // Detail art is a losslessly encoded upscale of the same battle sprite.
  // Keep lightweight battle sprites in compact lists and quick-access rows.
  const isLarge=extra==='catalog-large-art'||extra==='rift-card'||extra==='altar-card';
