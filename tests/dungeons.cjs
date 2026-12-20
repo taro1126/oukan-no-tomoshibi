@@ -536,7 +536,7 @@ check(()=>{
  click({},'data-rift-battle');assert.equal(foeOf(g).name,'ラウル');assert.ok(rootMock.innerHTML.includes('kijin-odd.webp'));
  assert.equal(planIntent({...g,chargeStreak:0},()=>.8),'heavy');
  assert.equal(isHidden({...g,turn:1}),true);
- finish();assert.ok(rootMock.innerHTML.includes('閉めろと言ったのは、僕なのに')&&rootMock.innerHTML.includes('限界突破の印'));assert.ok(normalProgress(progress).best[6]);
+ finish();assert.ok(rootMock.innerHTML.includes('消せと言ったのは、僕なのに')&&rootMock.innerHTML.includes('限界突破の印'));assert.ok(normalProgress(progress).best[6]);
  assert.ok(forgeTabOpen('limit'));const base=fresh(0);const oldHit=step({...base,nextMove:'wall',foe:99,mp:5},'spell',()=>.5).turnDamage.dealt;
  assert.ok(breakWeapon(0));assert.ok(!breakWeapon(0));assert.ok(normalProgress(progress).breakthroughs[0]);
  assert.equal(weaponAttack(effectiveWeapon(0)),weaponAttack(blades[0])+5);

@@ -8,6 +8,8 @@ assert.match(s.sigulDescent,/小屋を越えて峠の奥へ進め。そこにあ
 assert.match(s.firstClear.frost[1],/峠の奥に古い石段/);
 assert.match(s.gateJournal.find(([name])=>name==='イネスの覚え書き')[1],/ランタンに覆い布/);
 assert.match(s.scenes.intro.lines[0],/リュノ村.*小さな市場.*荷車の護衛で北へ.*姉は反対に.*荷馬車で村の南にあるヴェルナへ/);
+assert.match(s.gateJournal.find(([name])=>name==='セラの記録')[1],/扉を閉めても衝撃が止まらなかった.*火を消せ.*回廊が消え、衝撃も止んだ/);
+assert.match(s.scenes.intro.lines[1],/扉を閉めても道は残る.*どちらかの灯りが消えれば、回廊そのものが消える/);
 assert.match(s.scenes.intro.lines[1],/渡り門.*両方の灯り.*石の回廊.*普段なら日暮れ.*まだ人が渡っているうちに.*いつもより早く門が閉じられた.*翌朝になっても門は開かず/);
 assert.match(s.scenes.intro.lines[2],/初めてヴェルナに来た.*門前広場の入口に番兵.*向こうの門の灯りがかすかに見えた/);
 assert.doesNotMatch(s.scenes.intro.lines.join(''),/アステラ|冥界|奇人/);
