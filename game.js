@@ -519,7 +519,12 @@ function bladeOwnedBy(i,state){
   i===STARTER_BLADE||i===0&&(state.loot?.b0||state.best?.[0]||d?.forest>0)||i===1&&d?.forest>0||i===2&&d?.cave>0);
 }
 function eligibleBlade(i){return bladeOwnedBy(i,progress)}
-function eligibleArmor(i){const a=armors[i];return a&&(a.godReward?Boolean(progress.best[FINAL_DUEL]):a.drop?Boolean(progress.loot['a'+i]||i===17&&dungeonClearCount('cave')):a.level<=level(progress.xp)&&(i!==2||dungeonClearCount('forest')>0))}
+function armorOwnedBy(i,state){
+ const a=armors[i];if(!a||!state)return false;
+ const d=state.dungeonClears;
+ return Boolean(a.godReward?state.best?.[FINAL_DUEL]:a.drop?state.loot?.['a'+i]||i===17&&d?.cave>0:a.level<=level(state.xp)&&(i!==2||d?.forest>0));
+}
+function eligibleArmor(i){return armorOwnedBy(i,progress)}
 const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 const equipmentGroups={
  hero:{name:'キャラクター',get items(){return heroes},eligible:eligibleHero,draw:i=>art('figures',heroSprite(i),'equip-art')},
@@ -558,11 +563,35 @@ function weaponSortControls(choices){
    Object.entries(weaponSortNames).map(([id,name])=>'<button type="button" data-weapon-sort="'+id+'" aria-pressed="'+(id===current)+'">'+name+'</button>').join('')+
    '</div>'+(label?'<p class="weapon-sort-note">'+label+'</p>':'');
 }
+const armorSortNames={catalog:'図鑑順',hp:'HP順',defense:'防御力順',acquired:'入手順'};
+function armorCatalogIds(){
+ const preset=catalogSections.armor.flatMap(([,ids])=>ids);
+ return [...new Set([...preset,...armors.map((_,i)=>i)])];
+}
+function sortedArmorIds(owned,mode=progress.armorSort){
+ const ordered=armorCatalogIds().filter(i=>owned.includes(i));
+ if(mode==='hp'||mode==='defense'){
+  const stat=mode==='hp'?'max':'flat';
+  return ordered.sort((a,b)=>armors[b][stat]-armors[a][stat]);
+ }
+ if(mode==='acquired'){
+  const logged=(progress.armorAcquisition||[]).filter(i=>ordered.includes(i));
+  return [...ordered.filter(i=>!logged.includes(i)),...logged];
+ }
+ return ordered;
+}
+function armorSortControls(choices){
+ const current=progress.armorSort||'catalog';
+ const label=current==='hp'?'最大HPの加算が高い順。':current==='defense'?'表示上の防御力が高い順。':current==='acquired'?(choices.some(i=>!progress.armorAcquisition?.includes(i))?'記録前の防具は先頭に図鑑順。以降は古く入手した順。':'古く入手した防具から表示。'):'';
+ return '<div class="weapon-sort armor-sort" role="group" aria-label="防具の並び替え"><span>並び替え</span>'+
+  Object.entries(armorSortNames).map(([id,name])=>'<button type="button" data-armor-sort="'+id+'" aria-pressed="'+(id===current)+'">'+name+'</button>').join('')+
+  '</div>'+(label?'<p class="weapon-sort-note">'+label+'</p>':'');
+}
 function equipmentChoices(key){
  const group=equipmentGroups[key];
  if(group){
   const owned=group.items.flatMap((_,i)=>group.eligible(i)?[i]:[]);
-  return key==='weapon'?sortedWeaponIds(owned):owned;
+  return key==='weapon'?sortedWeaponIds(owned):key==='armor'?sortedArmorIds(owned):owned;
  }
  if(!/^c\d$/.test(key)||Number(key[1])>=cardSlots())return [];
  const owned=allMonsters.flatMap((_,i)=>cardOwned(i)?[i]:[]);
@@ -615,7 +644,7 @@ function openEquip(key,highlight=null){
  const equipped=isCard?validCardEquipment(progress.cardEquip,cardSlots(),progress.cards):[];
  dialog.classList.toggle('card-picker',isCard);
  dialog.innerHTML='<div class="equip-sheet-head"><div><p class="kicker">装備</p><h2 id="equip-picker-title">'+equipSlotName(key)+'を選ぶ</h2></div><button type="button" data-equip-close aria-label="閉じる" autofocus>✕</button></div>'+
- '<p class="equip-instruction">画像をタップすると切り替わる。'+(key==='weapon'||key==='armor'?' 数値は装備の基礎値。':isCard?' 別の枠に装備中のカードを選ぶと、枠を入れ替える。':'')+'</p>'+(key==='armor'?armorHelp(armors[progress.armor]):'')+(key==='hero'?recruitHints():'')+(key==='weapon'?weaponSortControls(choices):'')+'<div class="equip-grid">'+choices.map(i=>{
+ '<p class="equip-instruction">画像をタップすると切り替わる。'+(key==='weapon'||key==='armor'?' 数値は装備の基礎値。':isCard?' 別の枠に装備中のカードを選ぶと、枠を入れ替える。':'')+'</p>'+(key==='armor'?armorHelp(armors[progress.armor]):'')+(key==='hero'?recruitHints():'')+(key==='weapon'?weaponSortControls(choices):key==='armor'?armorSortControls(choices):'')+'<div class="equip-grid">'+choices.map(i=>{
   const x=equipEntry(key,i),selected=i===equipCurrent(key),broken=key==='weapon'&&breakBonus(i);
   const otherSlot=i>=0&&!selected?equipped.indexOf(i):-1;
   const equippedNote=otherSlot>=0?'<span class="equip-other-slot">枠'+(otherSlot+1)+'に装備中</span>':'';
@@ -627,6 +656,16 @@ function openEquip(key,highlight=null){
  if(highlighted){highlighted.focus({preventScroll:true});highlighted.scrollIntoView({block:'nearest',behavior:'instant'});}
 }
 function tapLoadout(b){
+ const armorSort=b.dataset.armorSort;
+ if(armorSort!==undefined){
+  const dialog=root.querySelector('#equip-picker');
+  if(dialog?.open&&dialog.dataset.key==='armor'&&Object.hasOwn(armorSortNames,armorSort)&&progress.armorSort!==armorSort){
+   const old=progress.armorSort;progress.armorSort=armorSort;
+   if(!save()){progress.armorSort=old;return true}
+   openEquip('armor');dialog.querySelector('[data-armor-sort="'+armorSort+'"]')?.focus({preventScroll:true});
+  }
+  return true;
+ }
  const sort=b.dataset.weaponSort;
  if(sort!==undefined){
   const dialog=root.querySelector('#equip-picker');
@@ -1385,14 +1424,14 @@ function catalogEntries(kind){
 const catalogNumber=i=>String(i+1).padStart(3,'0');
 // These are display positions only. Saves, drops, gear and encounter IDs are unchanged.
 const monsterSections=[
- ['街と街道',[0,1,2,27,28,31]],['遠征',[3,4,5,6,7]],['森',[8,9,10,14,17]],
- ['洞窟',[18,11,13,19,29,15,20]],['冥界',[22,21,12,23,24,30,16,25,26]],['霜の峠',frostCatalogIds]
+ ['街と街道',[0,1,2,27,28,31],'arena'],['遠征',[3,4,5,6,7],'roam'],['森',[8,9,10,14,17],'forest'],
+ ['洞窟',[18,11,13,19,29,15,20],'cave'],['霜の峠',frostCatalogIds,'frost'],['冥界',[22,21,12,23,24,30,16,25,26],'underworld']
 ];
 const catalogSections={
  weapon:[['旅立ち・遠征',[STARTER_BLADE,0,5,6]],['森',[1,13]],
-  ['洞窟',[3,17,8,9,14,2,12]],['冥界',[4,10,15]],['街と街道',[11,7,16,18]],['道具屋',[19,20]],['霜の峠',[23,24]]],
+  ['洞窟',[3,17,8,9,14,2,12]],['霜の峠',[23,24]],['冥界',[4,10,15]],['街と街道',[11,7,16,18]],['道具屋',[19,20]]],
  armor:[['旅立ち',[0,1,11,3]],['森',[5,6,2,16,13]],
-  ['洞窟',[7,8,12,17,14]],['冥界',[4,9,10,15]],['街と街道',[18]],['道具屋',[19,20]],['霜の峠',[22]]],
+  ['洞窟',[7,8,12,17,14]],['霜の峠',[22]],['冥界',[4,9,10,15]],['街と街道',[18]],['道具屋',[19,20]]],
  enemy:monsterSections,card:monsterSections.map(([label,ids])=>[label==='遠征'?'遠征の探索（専用の敵）':label,ids])
 };
 function catalogDisplay(kind,entries=catalogEntries(kind)){
@@ -1611,7 +1650,7 @@ function expeditionResult(g){
 }
 function bossTicketPanel(){
  if(!expeditionsUnlocked())return '';
- const zones=[...dungeonData.dungeons,...(dungeonClearCount('frost')?[frostPass]:[])].map(def=>{
+ const zones=dungeonRoute.filter(def=>def.id!=='frost'||dungeonClearCount('frost')).map(def=>{
   const n=bossHuntPool(def.id).length;
   return '<button type="button" data-boss-ticket-zone="'+def.id+'" '+(n&&progress.bossTickets?'':'disabled')+'>'+def.name+' <small>'+(n?n+'体から抽選':'遭遇済みなし')+'</small></button>';
  }).join('');
@@ -1626,7 +1665,7 @@ function refreshBossTicketPanel(){
 
 function adventureHome(){
  return '<section class="adventure-home" aria-labelledby="adventure-title"><h2 id="adventure-title">冒険に出る</h2><nav class="hub-tools adventure-places" aria-label="冒険の行き先">'+
-  roomButton('arena','街と街道','門前広場・各地の決闘')+roomButton('roam','遠征','探索と素材集め','roam-open',!count())+roomButton('dungeons','連戦','森・洞窟・霜の峠・冥界','dungeons',!dungeonOpen(dungeonById.forest))+'</nav></section>';
+  roomButton('arena','街と街道','門前広場・各地の決闘')+roomButton('roam','遠征','探索と素材集め','roam-open',!count())+roomButton('dungeons','連戦','森・洞窟・峠・冥界','dungeons',!dungeonOpen(dungeonById.forest))+'</nav></section>';
 }
 function venueHeader(title,id){
  return '<div class="catalog-top"><button data-home>← 拠点</button><h2>'+title+'</h2><span></span></div>'+roomArt(id,'room-banner');
@@ -1694,6 +1733,7 @@ function showRoam(){
  root.querySelector('[data-home]')?.focus();
 }
 const dungeonById=Object.fromEntries([...dungeonData.dungeons,frostPass].map(d=>[d.id,d]));
+const dungeonRoute=['forest','cave','frost','underworld'].map(id=>dungeonById[id]);
 const dungeonRewards={forest:['b13'],cave:['b14','a17'],frost:['a22']};
 function dungeonClearCount(id){return progress.dungeonClears[id]||0}
 function hasEnteredUnderworld(p=progress){
@@ -1780,7 +1820,7 @@ function stageArt(id,locked=false){
 function showDungeons(goal){
  g=null;run=null;
  const saphia=dungeonClearCount('cave')&&!dungeonClearCount('frost')&&!dungeonOpen(dungeonById.underworld)&&globalThis.kijinStory?.merchantLine;
- root.innerHTML='<section class="card dungeon-list venue">'+venueHeader('連戦','dungeons')+(saphia?campaignStoryNote('道具屋の軒先で',saphia):'')+'<p>道中は2択。戦闘後に自動回復せず、残りHPと気力を次の戦闘に持ち越す。</p><div class="stack">'+[...dungeonData.dungeons.slice(0,2),...(dungeonOpen(frostPass)?[frostPass]:[]),...dungeonData.dungeons.slice(2)].map(d=>{
+ root.innerHTML='<section class="card dungeon-list venue">'+venueHeader('連戦','dungeons')+(saphia?campaignStoryNote('道具屋の軒先で',saphia):'')+'<p>道中は2択。戦闘後に自動回復せず、残りHPと気力を次の戦闘に持ち越す。</p><div class="stack">'+dungeonRoute.filter(d=>d.id!=='frost'||dungeonOpen(d)).map(d=>{
  const opened=dungeonOpen(d), clear=dungeonClearCount(d.id);
  const intro=d.id==='frost'&&!clear?'冥界への古い道を知る人が、峠の見張り小屋にいる。雪を踏み、灯りを目指す。':d.id==='underworld'&&!opened?'峠の見張り小屋に、渡し場へ下る古い道を知る者がいる。':d.text;
  const lockedRoad=d.id==='cave'&&!opened&&dungeonClearCount('forest');
@@ -2624,8 +2664,7 @@ function markMaterial(i){
  progress.supplies.mark=before;progress.materialTarget=oldTarget;return false;
 }
 function materialMarkGroups(){
- const zones=['arena','roam','forest','cave','underworld','frost'];
- return [...monsterSections.map(([label,ids],i)=>({id:zones[i],label,ids})),
+ return [...monsterSections.map(([label,ids,id])=>({id,label,ids})),
   {id:'rift',label:'空間の狭間',ids:[ODD_CATALOG_ID]}].flatMap(({id,label,ids})=>{
   const found=ids.filter(i=>allMonsters[i]&&huntSeen(allMonsters[i]));
   return found.length?[{id,label,ids:found}]:[];

@@ -100,7 +100,7 @@ assert.ok(dungeonOpen(dungeonById.underworld)&&!eligibleHero(4));
 assert.equal(allMonsters.length,39);
 assert.deepEqual(frostCatalogIds,[33,34,35,36,37,38]);
 assert.ok(!catalogEntries('enemy').some(x=>x.monsterId===32));
-assert.equal(catalogDisplay('card').at(-1).items[0].id,33);
+assert.equal(catalogDisplay('card').at(-2).items[0].id,33);
 progress.trailSeen[frostTrailIds[0]]=true;progress.materials[33]=2;
 assert.equal(supplyMaterialQuantity('frostSalve',33),2);
 assert.ok(craftSupply('frostSalve',33));assert.ok(!buyFromShop('frostSalve'));

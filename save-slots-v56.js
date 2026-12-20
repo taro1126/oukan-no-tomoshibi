@@ -4,7 +4,7 @@ let activeRaw=null, saveFailure=null;
 const slotFormat='tame-no-itte-save';
 let activeSlot=null, importSlot=null, pendingDeletion=null;
 function blankProgress(){
- return {xp:0,gold:0,bossTickets:0,tutorialRead:false,endlessRecords:[],breakthroughs:{},godEngravings:{},breakSeals:0,oddWins:0,rareMisses:{forest:0,cave:0,underworld:0,frost:0,roam:0},supplies:{heal:0,ki:0,mark:0,incense:0,talisman:0},materialTarget:null,best:{},wildWins:{},seen:{},weapon:STARTER_BLADE,armor:0,hero:0,heroUnlocks:{},loot:{},trailSeen:{},trailWins:{},duelSeen:{},clears:0,dungeonClears:null,materials:{},cards:{},rumorClippings:{},rumorMisses:0,cardShards:0,cardEquip:[],openedCardSlots:0,dropSeen:{},catalogRead:{},weaponSort:'catalog',weaponAcquisition:[STARTER_BLADE]};
+ return {xp:0,gold:0,bossTickets:0,tutorialRead:false,endlessRecords:[],breakthroughs:{},godEngravings:{},breakSeals:0,oddWins:0,rareMisses:{forest:0,cave:0,underworld:0,frost:0,roam:0},supplies:{heal:0,ki:0,mark:0,incense:0,talisman:0},materialTarget:null,best:{},wildWins:{},seen:{},weapon:STARTER_BLADE,armor:0,hero:0,heroUnlocks:{},loot:{},trailSeen:{},trailWins:{},duelSeen:{},clears:0,dungeonClears:null,materials:{},cards:{},rumorClippings:{},rumorMisses:0,cardShards:0,cardEquip:[],openedCardSlots:0,dropSeen:{},catalogRead:{},weaponSort:'catalog',weaponAcquisition:[STARTER_BLADE],armorSort:'catalog',armorAcquisition:[0]};
 }
 const countValue=v=>Number.isSafeInteger(v)&&v>=0?Math.min(v,1000000000):0;
 function validCardEquipment(source,size,counts){
@@ -67,6 +67,8 @@ function normalProgress(v){
   :{forest:0,cave:0,underworld:0,frost:0};
  out.weaponSort=['catalog','power','acquired'].includes(v.weaponSort)?v.weaponSort:'catalog';
  out.weaponAcquisition=Array.isArray(v.weaponAcquisition)?[...new Set(v.weaponAcquisition.slice(0,blades.length*2).filter(i=>Number.isInteger(i)&&bladeOwnedBy(i,out)))]:[];
+ out.armorSort=['catalog','hp','defense','acquired'].includes(v.armorSort)?v.armorSort:'catalog';
+ out.armorAcquisition=Array.isArray(v.armorAcquisition)?[...new Set(v.armorAcquisition.slice(0,armors.length*2).filter(i=>Number.isInteger(i)&&armorOwnedBy(i,out)))]:[];
  out.materials=ints(v.materials,allMonsters.length);
  const copies=ints(v.cards,allMonsters.length);
  out.cards=Object.fromEntries(Object.keys(copies).map(id=>[id,1]));
@@ -122,14 +124,16 @@ function slotWrite(i,p,at=new Date().toISOString(),checkpoint=null,expected=null
  const key=slotStorageKeys[i];if(!key)return false;
  try{
   if(localStorage.getItem(key)!==expected){setSaveFailure('changed');return false}
-  let weaponAcquisition=p.weaponAcquisition||[];
+  let weaponAcquisition=p.weaponAcquisition||[],armorAcquisition=p.armorAcquisition||[];
   if(expected!==null){
    const prior=JSON.parse(expected).progress;
    const added=weaponCatalogIds().filter(i=>bladeOwnedBy(i,p)&&!weaponAcquisition.includes(i)&&!bladeOwnedBy(i,prior)&&!(i===0&&prior?.weapon===0));
    if(added.length)weaponAcquisition=[...weaponAcquisition,...added];
+   const addedArmor=armorCatalogIds().filter(i=>armorOwnedBy(i,p)&&!armorAcquisition.includes(i)&&!armorOwnedBy(i,prior));
+   if(addedArmor.length)armorAcquisition=[...armorAcquisition,...addedArmor];
   }
-  const raw=JSON.stringify({progress:{...p,weaponAcquisition},at,checkpoint});
-  localStorage.setItem(key,raw);p.weaponAcquisition=weaponAcquisition;globalThis.kijinRTA?.commit(p);
+  const raw=JSON.stringify({progress:{...p,weaponAcquisition,armorAcquisition},at,checkpoint});
+  localStorage.setItem(key,raw);p.weaponAcquisition=weaponAcquisition;p.armorAcquisition=armorAcquisition;globalThis.kijinRTA?.commit(p);
   if(i===activeSlot)activeRaw=raw;
   setSaveFailure(null);return true;
  }catch{setSaveFailure('storage');return false}

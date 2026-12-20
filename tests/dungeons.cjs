@@ -288,7 +288,7 @@ check(()=>{
   assert.ok(flat.every((x,i)=>x.number===catalogNumber(i)));
  }
  const by=(kind,id)=>catalogDisplay(kind).flatMap(s=>s.items).find(e=>e.id===id);
- assert.equal(by('weapon',0).number,'002');assert.equal(by('weapon',5).number,'003');assert.equal(by('weapon',16).number,'019');
+ assert.equal(by('weapon',0).number,'002');assert.equal(by('weapon',5).number,'003');assert.equal(by('weapon',16).number,'021');
  assert.equal(by('enemy',25).number,by('card',25).number);assert.equal(by('enemy',25).name,'冥府の渡し守');
  assert.equal(catalogDisplay('enemy').find(s=>s.label==='洞窟').items.at(-1).id,20);
  assert.ok(!showLockedEnemy());
@@ -334,7 +334,7 @@ check(()=>{
  assert.deepEqual(old.cardEquip,[0,-1,31]);assert.equal(old.cards[0],1);assert.equal(old.cards[31],1);assert.equal(old.cardShards,7);
  assert.equal(normalProgress(old).cardShards,7);
  const all=catalogDisplay('enemy');assert.deepEqual(all[0].items.map(x=>x.id),[0,1,2,27,28,31]);assert.ok(!all.some(x=>x.label==='闘技場・追加試合'));
- assert.equal(all.flatMap(s=>s.items).find(x=>x.id===25).number,'031');
+ assert.equal(all.flatMap(s=>s.items).find(x=>x.id===25).number,'037');
 });
 check(()=>{
  startNew();progress.cards[0]=1;progress.loot.a11=true;begin(0);g.foe=1;g.nextMove='wall';
@@ -633,8 +633,16 @@ check(()=>{
  for(let i=0;i<wild.length;i++)progress.seen[i]=true;
  for(let i=0;i<trail.length;i++)progress.trailSeen[i]=true;
  const groups=directedHuntGroups();
- assert.deepEqual(groups.map(x=>x.label),['街と街道','遠征','森','洞窟','冥界','霜の峠']);
+ assert.deepEqual(groups.map(x=>x.label),['街と街道','遠征','森','洞窟','霜の峠','冥界']);
  assert.deepEqual(groups[0].targets,[0,1,2,27]);
+ for(const kind of ['enemy','card','weapon','armor']){
+  const labels=catalogDisplay(kind).map(x=>x.label);
+  assert.ok(labels.includes('霜の峠')&&labels.indexOf('霜の峠')<labels.indexOf('冥界'),kind);
+ }
+ assert.deepEqual(materialMarkGroups().map(x=>x.id).slice(2,6),['forest','cave','frost','underworld']);
+ assert.ok(!bossTicketPanel().includes('data-boss-ticket-zone="frost"'));
+ progress.dungeonClears.frost=1;
+ assert.deepEqual([...bossTicketPanel().matchAll(/data-boss-ticket-zone="([a-z]+)"/g)].map(m=>m[1]),['forest','cave','frost','underworld']);
  assert.deepEqual(groups.flatMap(x=>x.targets).sort((a,b)=>a-b),allMonsters.flatMap((_,i)=>canHunt(i)?[i]:[]));
  assert.ok(directedHuntList().includes('霜面の剣客'));
  assert.ok(!directedHuntList().includes('蝕陽の闘王'));
