@@ -1601,7 +1601,7 @@ const catalogNumber=i=>String(i+1).padStart(3,'0');
 // These are display positions only. Saves, drops, gear and encounter IDs are unchanged.
 const monsterSections=[
  ['街と街道',[0,1,2,27,28,31],'arena'],['遠征',[3,4,5,6,7],'roam'],['森',[8,9,10,14,17],'forest'],
- ['洞窟',[18,11,13,19,29,15,20],'cave'],['霜の峠',[...frostCatalogIds.slice(0,3),...frostCatalogIds.slice(6),...frostCatalogIds.slice(3,6)],'frost'],['冥界',[22,21,12,23,24,...lateUnderworldCatalogIds,30,16,25,26],'underworld']
+ ['洞窟',[18,11,13,19,29,15,20],'cave'],['霜の峠',[frostCatalogIds[0],frostCatalogIds[6],...frostCatalogIds.slice(1,3),frostCatalogIds[7],...frostCatalogIds.slice(3,6)],'frost'],['冥界',[22,21,12,23,24,...lateUnderworldCatalogIds,30,16,25,26],'underworld']
 ];
 const catalogSections={
  weapon:[['旅立ち・遠征',[STARTER_BLADE,0,5,6]],['森',[1,13]],
