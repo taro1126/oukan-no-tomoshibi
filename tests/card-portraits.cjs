@@ -15,7 +15,7 @@ for(const [i,f] of allMonsters.entries()){
   const html=sealedCardArt(i,mode);
   const [x,y,z]=cardPortraits[key];
   assert.ok(html.includes('--portrait-x:-'+x+'%;--portrait-y:-'+y+'%;--portrait-scale:'+z+'%'));
-  if(frostRoster.some(([,asset])=>asset===key))assert.ok(!html.includes('<source'),key+' should use existing original');
+  if([...frostRoster,...lateUnderworldRoster].some(([,asset])=>asset===key))assert.ok(!html.includes('<source'),key+' should use existing original');
   files.push(...[...html.matchAll(/src(?:set)?="(assets\\/[^"?]+)(?:\\?[^"]*)?"/g)].map(m=>m[1]));
  }
 }
@@ -25,4 +25,4 @@ showTrueRoute();assert.match(root.innerHTML,/裂け目だけを閉じる/);asser
 `,c);
 for(const file of files)assert.ok(fs.existsSync(file),'missing image '+file);
 assert.doesNotMatch(fs.readFileSync('style.css','utf8'),/\.story-leaf>button\+button\{margin-left/);
-console.log('PASS 39 portrait points, five card contexts, no missing image, and story navigation regression');
+console.log('PASS 42 portrait points, five card contexts, no missing image, and story navigation regression');

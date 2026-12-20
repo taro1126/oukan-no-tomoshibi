@@ -159,7 +159,7 @@ function step(g,a,rand=Math.random){
  if(a==='charge'){
   const baseKi=chargeGain(g),gained=addKi(chargeGain(g,m==='wall'));n.firstChargeProc=true;hurt=d?d+chargeRisk(g):0;
   const heal=m==='wall'?healHp(armor.chargeWallHeal||0):0;
-  msg='ため：気力＋'+gained+(gained>baseKi?'（霞の獣 ＋'+(gained-baseKi)+'）':'')+'。'+(d&&!covered?' 無防備で被ダメージ＋'+chargeRisk(g)+'。':'')+(heal?' HP＋'+heal+'。':'');
+  msg='ため：気力＋'+gained+(gained>baseKi?'（'+perkCardLabel(g,'wallCharge','霞の獣')+' ＋'+(gained-baseKi)+'）':'')+'。'+(d&&!covered?' 無防備で被ダメージ＋'+chargeRisk(g)+'。':'')+(heal?' HP＋'+heal+'。':'');
  }
  if(a==='guard'){
   hurt=Math.ceil(d/armor.block)-(perks.guard||0);msg='まもり：被ダメージを抑えた。';
@@ -191,7 +191,7 @@ function step(g,a,rand=Math.random){
  hurt=Math.max((a==='charge'&&d&&chargeRisk(g)>0)?1:0,hurt-armor.flat-lastStand-(perks.def||0)-(g.c===4&&g.hp*2<=g.max?1:0));
  n.foe=Math.max(0,g.foe-hit);
  if(n.foe&&a==='spell'&&perks.spellDef&&hurt>0){const reduced=Math.min(hurt,perks.spellDef);hurt-=reduced;msg+=' 骸冠の竜で被ダメージ−'+reduced+'。';}
- if(n.foe&&m==='heavy'&&d&&!g.firstHeavyProc){n.firstHeavyProc=true;if(perks.firstHeavy&&hurt>0){const reduced=Math.min(hurt,perks.firstHeavy);hurt-=reduced;msg+=' 蝕陽の闘王で被ダメージ−'+reduced+'。';}}
+ if(n.foe&&m==='heavy'&&d&&!g.firstHeavyProc){n.firstHeavyProc=true;if(perks.firstHeavy&&hurt>0){const reduced=Math.min(hurt,perks.firstHeavy);hurt-=reduced;msg+=' '+perkCardLabel(g,'firstHeavy','蝕陽の闘王')+'で被ダメージ−'+reduced+'。';}}
  if(covered&&n.foe&&hurt>0){
   const left=globalThis.oukanTrueBattle.coverDamage(g,move,hurt);
   if(left<hurt)msg+=' '+globalThis.oukanTrueBattle.coverLog;
@@ -254,6 +254,9 @@ const trail=[
 for(const [monster] of dungeonData.additions)trail.push(monster);
 const legacyTrailLength=trail.length;
 for(const [monster] of frostRoster)trail.push(monster);
+const lateUnderworldTrailIds=lateUnderworldRoster.map((_,i)=>trail.length+i);
+for(const [monster] of lateUnderworldRoster)trail.push(monster);
+dungeonData.dungeons.find(d=>d.id==='underworld').normal.push(...lateUnderworldTrailIds);
 // Tuned after the starter forest: more HP and dangerous openings deeper down.
 const trailTuning={
  3:{hp:24,heavyBonus:2},5:{hp:25,heavyBonus:2},10:{hp:22,jabBonus:1},11:{hp:25,heavyBonus:2},
@@ -280,7 +283,8 @@ const legacyFrostPass={id:'frost',name:'霜の峠',title:'霜の峠',rounds:7,le
 const ODD_CATALOG_ID=32;
 const frostCatalogIds=frostRoster.map((_,i)=>ODD_CATALOG_ID+1+i);
 const frostTrailIds=frostRoster.map((_,i)=>legacyTrailLength+i);
-const frostPass={...legacyFrostPass,text:'街道宿へ向かう雪道。見張り小屋の先には、冥界の渡し場へ下る古い道がある。',revision:2,normal:frostTrailIds.slice(0,3),rare:[frostTrailIds[3]],bosses:frostTrailIds.slice(4)};
+const lateUnderworldCatalogIds=lateUnderworldRoster.map((_,i)=>ODD_CATALOG_ID+1+frostRoster.length+i);
+const frostPass={...legacyFrostPass,text:'街道宿へ向かう雪道。見張り小屋の先には、冥界の渡し場へ下る古い道がある。',revision:2,normal:[...frostTrailIds.slice(0,3),...frostTrailIds.slice(6)],rare:[frostTrailIds[3]],bosses:frostTrailIds.slice(4,6)};
 depthProfiles.frost=Object.fromEntries([...legacyFrostPass.normal,...legacyFrostPass.rare,...legacyFrostPass.bosses,...frostTrailIds].map(i=>{
  const f=trail[i];
  if(i>=legacyTrailLength)return [i,f];
@@ -339,7 +343,7 @@ function gearStats(type,x){
 
 const spriteData={"figures":["assets/characters/traveler.webp","assets/characters/shield-warden.webp","assets/characters/lamplighter-ines.webp","assets/characters/edgeblade.webp","assets/enemies/gate-golem.webp?v=24","assets/enemies/shadow-king.webp","assets/enemies/ghost-fox.webp","assets/enemies/golden-shadow.webp","assets/enemies/ash-guard.webp","assets/enemies/whitehorn.webp","assets/enemies/mirror-knight.webp","assets/enemies/moss-sentinel.webp","assets/enemies/wind-weasel.webp","assets/enemies/howling-wolf.webp","assets/enemies/stone-guardian.webp","assets/enemies/swamp-slime.webp","assets/enemies/grassland-charger.webp","assets/enemies/forest-veteran.webp","assets/enemies/armored-beetle.webp","assets/enemies/mist-beast.webp","assets/enemies/rocktail-scorpion.webp"],"gear":["assets/weapons/fire-rune-sword.webp","assets/weapons/frost-sword.webp","assets/weapons/moon-eater-sword.webp","assets/weapons/thunder-sword.webp","assets/weapons/twilight-sword.webp","assets/armor/traveler-clothes.webp","assets/armor/leather-breastplate.webp","assets/armor/iron-armor.webp","assets/armor/fur-mantle.webp","assets/armor/obsidian-armor.webp"]};
 const enemySprites={'鉱脈ゴーレム':4,'影喰いの王':5,'幻灯の狐':6,'金色の影':7,'灰盾の番兵':8,'白角の魔獣':9,'鏡の剣士':10,'苔むす番人':11,'風切りイタチ':12,'遠吠えの狼':13,'石の守護者':14,'沼地のスライム':15,'草原の突進獣':16,'森の古兵':17,'洞窟の鎧虫':18,'霞の獣':19,'岩尾のサソリ':20};
-for(const [monster,asset] of [...dungeonData.additions,...frostRoster]){enemySprites[monster.name]=spriteData.figures.length;spriteData.figures.push('assets/enemies/'+asset+'.webp');}
+for(const [monster,asset] of [...dungeonData.additions,...frostRoster,...lateUnderworldRoster]){enemySprites[monster.name]=spriteData.figures.length;spriteData.figures.push('assets/enemies/'+asset+'.webp');}
 for(const [i,asset] of [[3,'frost-mask'],[4,'eclipse-champion'],[5,'kijin-god'],[6,'kijin-odd']]){
  enemySprites[foes[i].name]=spriteData.figures.push('assets/enemies/'+asset+'.webp')-1;
 }
@@ -1425,7 +1429,7 @@ const catalogNumber=i=>String(i+1).padStart(3,'0');
 // These are display positions only. Saves, drops, gear and encounter IDs are unchanged.
 const monsterSections=[
  ['街と街道',[0,1,2,27,28,31],'arena'],['遠征',[3,4,5,6,7],'roam'],['森',[8,9,10,14,17],'forest'],
- ['洞窟',[18,11,13,19,29,15,20],'cave'],['霜の峠',frostCatalogIds,'frost'],['冥界',[22,21,12,23,24,30,16,25,26],'underworld']
+ ['洞窟',[18,11,13,19,29,15,20],'cave'],['霜の峠',[...frostCatalogIds.slice(0,3),...frostCatalogIds.slice(6),...frostCatalogIds.slice(3,6)],'frost'],['冥界',[22,21,12,23,24,...lateUnderworldCatalogIds,30,16,25,26],'underworld']
 ];
 const catalogSections={
  weapon:[['旅立ち・遠征',[STARTER_BLADE,0,5,6]],['森',[1,13]],
@@ -1954,7 +1958,7 @@ const cardSourceRows=[...lootData.rows,...dungeonData.additions.slice(0,PRE_RARE
  ...dungeonData.additions.slice(PRE_RARE_ADDITIONS).map(row=>row[2]),
  ['鬼神の角片','spell'],
  ['奇人の仮面片','guardKi'],
- ...frostRoster.map(row=>row[2])
+ ...frostRoster.map(row=>row[2]),...lateUnderworldRoster.map(row=>row[2])
 ];
 const cardRankNames={common:'コモン',uncommon:'アンコモン',rare:'レア',boss:'ボス',legend:'レジェンド'};
 const cardEquipRanks=['legend','boss','rare','uncommon','common'];
@@ -1963,7 +1967,8 @@ const cardRank=f=>f===trail[3]?'uncommon':f.rank;
 const cardRebalances=Object.freeze({
  3:['hp',2],5:['atk',1],10:['spell',1],11:['guard',2],13:['firstAtk',4],19:['gold',3],
  21:['firstGuardHeal',2],22:['materialExtra',25],23:['spell',3],25:['spellDiscount',1],26:['spellDef',3],
- 28:['firstHeavy',5],30:['winHeal',3],33:['firstCharge',1],34:['atk',3],37:['heavyGuardHeal',2]
+ 28:['firstHeavy',5],30:['winHeal',3],33:['firstCharge',1],34:['atk',3],37:['heavyGuardHeal',2],
+ [frostCatalogIds[7]]:['firstHeavy',2],[lateUnderworldCatalogIds[0]]:['wallCharge',2]
 });
 const specialCardText={
  firstAtk:n=>'各戦闘で最初に通した通常攻撃のダメージ＋'+n,
@@ -2114,6 +2119,9 @@ const maxCardSlots=()=>globalThis.kijinSlotKeys?.maxSlots??3;
 function cardSlots(){return Number.isInteger(progress.openedCardSlots)?Math.min(maxCardSlots(),Math.max(0,progress.openedCardSlots)):0}
 function cardOwned(i){return Number.isInteger(i)&&Boolean(allMonsters[i])&&(progress.cards[i]||0)>0}
 function loadoutCards(){return validCardEquipment(progress.cardEquip,cardSlots(),progress.cards).filter(i=>i>=0)}
+function perkCardLabel(g,stat,fallback){
+ return (g.cards||[]).filter(id=>cardRows[id]?.[1]===stat).map(id=>allMonsters[id].name).join('・')||fallback;
+}
 function cardBoost(ids=[]){const x={};for(const i of new Set(ids)){const [,stat,value]=cardRows[i];x[stat]=(x[stat]||0)+value}return x}
 function setCard(slot,i){
  const slots=cardSlots();
@@ -2188,7 +2196,7 @@ const materialArtKinds=Object.freeze([
  'metal','bone','metal','plant','fur','bone','stone','dust','slime','fur','plant',
  'shell','fur','bone','fur','crystal','crystal','plant','crystal','metal','shell','bone',
  'bone','ember','bone','coin','bone','shell','coin','stone','ember','bone','shell',
- 'fur','bone','fur','bone','bone','fur'
+ 'fur','bone','fur','bone','bone','fur','fur','shell','metal'
 ]);
 function materialRewardArt(key){
  const kind=materialArtKinds[key]||'stone';
@@ -2390,7 +2398,7 @@ function forgeList(){
 const supplyRecipes={
  heal:{ranks:['common','uncommon'],qty:3},ki:{ranks:['common','uncommon'],qty:4},
  mark:{ranks:['common','uncommon'],qty:4},incense:{ranks:['uncommon','rare'],qty:3},talisman:{ranks:['rare'],qty:4,alternatives:{28:2,[frostCatalogIds[5]]:2}},
- frostSalve:{ranks:[],qty:0,alternatives:Object.fromEntries(frostCatalogIds.slice(0,4).map((i,n)=>[i,n===3?1:2]))}
+ frostSalve:{ranks:[],qty:0,alternatives:Object.fromEntries([...frostCatalogIds.slice(0,4),...frostCatalogIds.slice(6)].map((i,n)=>[i,n===3?1:2]))}
 };
 const supplyFor=id=>Object.hasOwn(supplyRecipes,id)?goods.find(x=>x.id===id):null;
 function supplyMaterialQuantity(id,i){
@@ -2584,7 +2592,7 @@ function showForgeDetail(id,notice=''){
 
 const cardRankMarks={common:'●',uncommon:'■',rare:'◆',boss:'★',legend:'✦'};
 // Focal point (x, y) and scale for each square enemy sprite; card framing never changes battle art.
-const cardPortraits={"armored-beetle":[30,43,155],"ash-guard":[53,19,195],"bone-crown-dragon":[15,37,161],"bone-raven":[16,57,154],"crystal-bat":[33,69,152],"crystal-centipede":[17,66,156],"eclipse-champion":[53,28,192],"ferryman":[47,29,189],"forest-veteran":[47,28,183],"frost-bear":[24,27,165],"frost-boar":[44,51,119],"frost-hare":[23,59,161],"frost-mask":[53,19,194],"frost-owl":[19,63,156],"frost-stag":[41,48,126],"frost-wolf":[43,51,128],"gate-golem":[47,27,174],"ghost-fox":[16,49,152],"golden-shadow":[40,47,116],"grassland-charger":[22,57,160],"grave-hound":[14,52,157],"hollow-lantern":[47,43,162],"howling-wolf":[16,27,168],"kijin-god":[54,16,197],"kijin-odd":[47,15,197],"mirror-knight":[59,17,192],"mist-beast":[43,51,116],"moss-sentinel":[42,42,164],"ore-mimic":[46,47,128],"prism-mole":[27,53,164],"rocktail-scorpion":[39,61,157],"shadow-king":[46,27,183],"skeletal-sentry":[43,23,186],"spectral-wheels":[28,29,157],"stone-guardian":[53,33,177],"swamp-slime":[45,54,155],"weeping-tree":[44,52,157],"whitehorn":[41,33,169],"wind-weasel":[19,56,159]};
+const cardPortraits={"armored-beetle":[30,43,155],"ash-guard":[53,19,195],"bone-crown-dragon":[15,37,161],"bone-raven":[16,57,154],"crystal-bat":[33,69,152],"crystal-centipede":[17,66,156],"eclipse-champion":[53,28,192],"ferryman":[47,29,189],"forest-veteran":[47,28,183],"frost-bear":[24,27,165],"frost-boar":[44,51,119],"frost-hare":[23,59,161],"frost-mask":[53,19,194],"frost-owl":[19,63,156],"frost-stag":[41,48,126],"frost-wolf":[43,51,128],"frost-ibex":[45,49,116],"frost-skink":[45,52,116],"chain-haunt":[47,44,124],"gate-golem":[47,27,174],"ghost-fox":[16,49,152],"golden-shadow":[40,47,116],"grassland-charger":[22,57,160],"grave-hound":[14,52,157],"hollow-lantern":[47,43,162],"howling-wolf":[16,27,168],"kijin-god":[54,16,197],"kijin-odd":[47,15,197],"mirror-knight":[59,17,192],"mist-beast":[43,51,116],"moss-sentinel":[42,42,164],"ore-mimic":[46,47,128],"prism-mole":[27,53,164],"rocktail-scorpion":[39,61,157],"shadow-king":[46,27,183],"skeletal-sentry":[43,23,186],"spectral-wheels":[28,29,157],"stone-guardian":[53,33,177],"swamp-slime":[45,54,155],"weeping-tree":[44,52,157],"whitehorn":[41,33,169],"wind-weasel":[19,56,159]};
 const cardSealTone=f=>isLegend(f)?'legend':isBoss(f)?'royal':cardRank(f);
 function sealedCardArt(i,extra){
  const f=allMonsters[i],tone=cardSealTone(f);
@@ -2596,8 +2604,8 @@ function sealedCardArt(i,extra){
  // Detail art is a losslessly encoded upscale of the same battle sprite.
  // Keep lightweight battle sprites in compact lists and quick-access rows.
  const isLarge=extra==='catalog-large-art'||extra==='rift-card'||extra==='altar-card';
- // The six newer frost sprites have no separate enlarged copy; use their original WebP.
- const portrait=isLarge&&key&&!frostRoster.some(([,asset])=>asset===key)
+ // Newer creatures without a separate enlarged sprite use their original WebP.
+ const portrait=isLarge&&key&&![...frostRoster,...lateUnderworldRoster].some(([,asset])=>asset===key)
   ?'<picture><source srcset="assets/cards/sprites/'+key+'.webp"><img alt="" class="sealed-creature" src="'+source+'"></picture>'
   :art('figures',enemySprites[f.name],'sealed-creature');
  return '<span aria-hidden="true" class="sealed-card seal-'+tone+' '+extra+'" style="'+focus+'"><span class="sealed-window">'+

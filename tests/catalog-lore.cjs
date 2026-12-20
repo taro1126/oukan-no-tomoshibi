@@ -20,7 +20,7 @@ vm.runInContext(`
   }
   for(const x of catalogEntries(kind))assert.ok(x.lore,kind+':'+x.name);
  }
- assert.equal(texts.length,131);assert.equal(new Set(texts).size,texts.length);
+ assert.equal(texts.length,137);assert.equal(new Set(texts).size,texts.length);
  const spoiler=/ラウル・セヴラン|ラウルの/;
  for(const [kind,list] of Object.entries(data))for(const [name,lore] of Object.entries(list)){
   if(name!=='奇人')assert.doesNotMatch(lore,spoiler,kind+':'+name);
@@ -55,7 +55,7 @@ vm.runInContext(`
    shown++;
   }
  }
- assert.equal(shown,127);
+ assert.equal(shown,133);
  showRift();
  assert.match(root.innerHTML,/ラウル・セヴラン/);
  assert.doesNotMatch(root.innerHTML,/試し斬りの跡|日焼けしなかった四角い跡|旅人に下げた手/);
@@ -136,7 +136,7 @@ vm.runInContext(`
  assert.deepEqual(imported.catalogRead,{'hero:0':3});
  assert.equal(normalProgress({xp:0,catalogRead:null}).catalogRead,null);
  console.log('Per-save NEW: fresh, legacy, locked, multiple milestones, one item count, saved reload, rumor archive');
- console.log('131 unique fragments; 127 catalog detail screens and four spoiler-gated rift records passed');
+ console.log('137 unique fragments; 133 catalog detail screens and four spoiler-gated rift records passed');
 `,c);
 const out=process.argv[2];
 if(out){

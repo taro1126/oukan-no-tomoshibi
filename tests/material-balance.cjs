@@ -67,7 +67,7 @@ vm.runInContext(`
  assert.equal(progress.materials[29],0);
  assert.equal(progress.supplies.talisman,2);
  assert.equal(craftSupply('talisman',28),false);
- console.log('PASS 39 materials, 20 forge recipes, 4/4/4 Underworld demand, frost weapon unlock/crafting/charging, old saves and unchanged drop rates');
+ console.log('PASS 42 materials, 20 forge recipes, 4/4/4 Underworld demand, frost weapon unlock/crafting/charging, old saves and unchanged drop rates');
 `,c);
 const file=process.argv[2];
 if(file){
