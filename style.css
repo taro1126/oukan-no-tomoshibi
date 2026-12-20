@@ -389,7 +389,12 @@ body:has(.equip-sheet[open]){overflow:hidden}
 .forge-tabs button{min-width:0;white-space:nowrap;font-size:clamp(.71rem,3vw,.91rem)}
 .catalog-section small{font-weight:normal;color:#cdc0cc}
 
-.trail-incense{margin-left:.4rem;margin-top:.35rem}.shop-mark-panel:not(:empty){margin-top:14px;padding:10px;border:1px solid var(--line);border-radius:10px}.shop-mark-panel summary{cursor:pointer}.shop-mark-panel details p{margin:.45rem 0}
+.dungeon-actions{display:flex;align-items:stretch;flex-wrap:wrap;gap:6px}
+.dungeon-actions button{margin:0}
+.dungeon-actions [data-start]{white-space:nowrap}
+.dungeon-tile.theme-frost .dungeon-actions{flex-wrap:nowrap}
+.dungeon-tile.theme-frost .trail-incense{min-width:0;padding-inline:clamp(5px,1.8vw,12px);font-size:clamp(.75rem,3.55vw,1rem)}
+.shop-mark-panel:not(:empty){margin-top:14px;padding:10px;border:1px solid var(--line);border-radius:10px}.shop-mark-panel summary{cursor:pointer}.shop-mark-panel details p{margin:.45rem 0}
 
 .lock-glyph{display:inline-block;vertical-align:-.18em;flex:none;color:var(--gold)}.room-lock{position:absolute;top:6px;right:6px;display:grid;place-items:center;background:#211a27e8;border:1px solid #a88358;border-radius:7px;padding:4px}.dungeon-heading .lock-glyph{margin-right:.35em}
 
@@ -805,8 +810,8 @@ body:has(.opening-screen) .game-header,body:has(.opening-screen) main>small{disp
 .ki-pip.is-threshold::after{content:"";position:absolute;right:-3px;bottom:-5px;border-left:2px solid transparent;border-right:2px solid transparent;border-bottom:3px solid #f4cf8c}
 .battle-overview .battle-loadout{margin-left:auto}
 
-/* The endgame hub has no intervening goal panel. Keep the two entries distinct. */
-.save-bar + .loadout-door{margin-top:11px}
+/* Reserve breathing room even when the ledger is hidden. */
+.save-bar:has(~ .loadout-door){margin-bottom:12px}
 
 /* Keep the complete combat pad above the phone toolbar, not the site masthead. */
 body:has(#screen > .battle-screen) main{padding-top:8px}
@@ -1300,7 +1305,10 @@ img.story-prop-art.rift-resonance-item{height:auto;width:100%}
 .special-catalog-art .slot-key-icon{height:auto;width:70%;object-fit:contain}
 img.slot-key-icon.is-frost-key.frost-key-25{filter:hue-rotate(145deg) saturate(.88) brightness(1.14) drop-shadow(0 2px 3px #0a192b)}
 img.slot-key-icon.is-frost-key.frost-key-26{filter:hue-rotate(258deg) saturate(.85) brightness(1.16) drop-shadow(0 2px 3px #0a192b)}
-.loadout-scene.has-four-cards .loadout-hand-card{width:24%;flex-basis:24%;height:auto;aspect-ratio:3/4}
+.loadout-scene.has-cards{padding-inline-end:12px}
+.loadout-scene.has-four-cards{grid-template-columns:minmax(0,.76fr) minmax(0,1.04fr) minmax(0,.79fr) minmax(0,1.52fr)}
+.loadout-scene.has-four-cards .loadout-hand{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:0;width:min(100%,189px);justify-self:end}
+.loadout-scene.has-four-cards .loadout-hand-card{width:100%;min-width:0;height:auto;aspect-ratio:3/4}
 @media(max-width:375px){.card-altar .altar-name{font-size:.69rem}.slot-forge-tile small{font-size:.61rem}}
 .special-catalog-art.catalog-large-art{height:112px;width:112px;margin:0 auto}
 .catalog-tabs.has-special{grid-template-columns:repeat(6,minmax(0,1fr))}
