@@ -6,7 +6,16 @@ const root={innerHTML:'',listeners:{},querySelector(s){return s==='#catalog-deta
 const c=vm.createContext({assert,console,root,box,localStorage:{getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v),removeItem:k=>db.delete(k)},document:{getElementById:()=>root}});
 for(const f of ['dungeon-data.js','loot-data.js','slot-keys.js','rta.js','story.js','catalog-lore.js','rumor-fragments.js','save-slots-v56.js','battle-result-ui.js','true-battle.js','game.js'])vm.runInContext(fs.readFileSync(f,'utf8'),c,{filename:f});
 vm.runInContext(String.raw`
+assert.equal(catalogLabels().enemy,'遭遇記録');
+assert.equal(heroDisplayName(0),'護衛剣士 ユアン');
+assert.equal(catalogEntries('hero')[0].name,'護衛剣士 ユアン');
+assert.match(catalogEntries('hero')[0].lore,/リュノ村.*荷馬車の護衛.*初めてのヴェルナ/);
 const rows=oukanRumorFragments;
+for(const form of ['memo','letter','ledger','tag','diary'])for(const cls of ['catalog-art','catalog-large-art','battle-loot-material']){
+ const html=rumorArt(form,cls);
+ assert.ok(html.startsWith('<img ')&&html.includes(cls)&&html.includes('assets/items/rumor-'+form+'.webp'));
+}
+assert.equal(rumorArt('unexpected','catalog-art'),'');
 assert.equal(rows.length,30);assert.equal(new Set(rows.map(x=>x.title)).size,30);assert.equal(new Set(rows.map(x=>x.form)).size,5);
 assert.ok(rows.every(x=>x.text.length>=20&&x.text.length<=145&&!/[<>]/.test(x.title+x.text)));
 openSlotAtTitle(0);
@@ -45,3 +54,8 @@ assert.equal(g.end,'win');assert.ok(g.drops.some(d=>d.kind==='rumor'));assert.eq
 assert.equal(Object.keys(slotRead(activeSlot).progress.rumorClippings).length,1);
 console.log('PASS 30 independent fragments; spoiler gates, duplicate prevention, dry streak, real victory save, catalog/read and exclusion from main completion');
 `,c);
+
+for(const id of ['memo','letter','ledger','tag','diary']){
+ const image=fs.readFileSync('assets/items/rumor-'+id+'.webp');
+ assert.equal(image.toString('ascii',0,4),'RIFF');assert.equal(image.toString('ascii',8,12),'WEBP');
+}

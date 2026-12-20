@@ -47,7 +47,7 @@ const hpGrowth=lv=>2*(Math.min(20,lv)-1)+Math.max(0,lv-20);
 const rageBoost=(f,turn)=>f.pressure&&turn>=f.pressure?2+2*Math.floor((turn-f.pressure)/3):0;
 const foeDamage=(f,m,turn=0)=>f===globalThis.oukanTrueBattle?.foe&&Object.hasOwn(globalThis.oukanTrueBattle.moves,m)?globalThis.oukanTrueBattle.moves[m].damage:Object.hasOwn(forestMoves,m)?forestMoves[m].damage:Object.hasOwn(frostBearMoves,m)?frostBearMoves[m].damage:m==='wall'?0:moves[m].damage+(m==='jab'?(f.jabBonus||0):(f.heavyBonus||0))+rageBoost(f,turn);
 const heroes=[
- {name:'旅の剣士',hint:'最初から',desc:'各戦闘で最初に通した通常攻撃で気力＋1。盾に弾かれた攻撃は数えない。'},
+ {name:'ユアン',hint:'最初から',desc:'各戦闘で最初に通した通常攻撃で気力＋1。盾に弾かれた攻撃は数えない。'},
  {name:'盾守',hint:'決闘で1勝',desc:'最大HP＋4。「まもり」で気力＋1。'},
  {name:'灯り番',desc:'最大HP−4。開始気力＋1、必殺ダメージ＋3。必殺は敵の盾構えで半減されない。連戦の開始気力は最初のみ。'},
  {name:'剣鬼',desc:'最大HP−8。「ため」で気力がさらに＋1、ため中の被ダメージはさらに＋3。気力満タンからの必殺「渾身」はダメージ＋12。'},
@@ -384,7 +384,7 @@ function godEngravingArt(kind){
   '<path fill="#e36f52" d="m83 30 4-9 5-2zm16 10 11-4-5 5zM36 85l-13 6 7-6z"/></g></svg>';
 }
 const heroNames=[['ユアン','ユアン・ベルン'],['セラ','セラ・ハルト'],['イネス','イネス・フェルン'],['ガレス','ガレス・ローク'],['エドレン','エドレン・ノルド']];
-function heroDisplayName(i){const role=heroes[i]?.name||heroes[0].name;return Number.isInteger(i)&&i>0&&heroNames[i]?role+' '+heroNames[i][0]:role}
+function heroDisplayName(i){if(i===0)return '護衛剣士 '+heroNames[0][0];const role=heroes[i]?.name||heroes[0].name;return Number.isInteger(i)&&i>0&&heroNames[i]?role+' '+heroNames[i][0]:role}
 function faceoff(g,f,animateGear=false){
  const flash=g.turnDamage&&(g.lastAction==='guard'&&g.a===GOD_ARMOR&&hasGodEngraving('a18')?'ward':(g.lastAction==='attack'||g.lastAction==='spell')&&g.b===GOD_BLADE&&hasGodEngraving('b18')?(g.lastAction==='spell'?'special':'slash'):'');
  const arena=!g.run&&!g.wild&&!g.rift&&!g.endless&&!g.targeted&&!g.flickFoe;
@@ -1261,7 +1261,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.di
 });
 
 
-const catalogTabs={hero:'キャラ',weapon:'武器',armor:'防具',enemy:'モンスター',card:'カード'};
+const catalogTabs={hero:'キャラ',weapon:'武器',armor:'防具',enemy:'遭遇記録',card:'カード'};
 let catalogTab='hero',catalogTouch=null;
 const catalogKeys=Object.keys(catalogTabs);
 const catalogLabels=()=>({...catalogTabs,...(specialCatalogEntries().length?{special:'大切なもの'}:{}),...(globalThis.oukanRumorFragments?.length?{rumor:'うわさの断片'}:{})});
@@ -1401,10 +1401,10 @@ function awardRumor(state,rand){
  progress.rumorClippings={...progress.rumorClippings,[id]:true};progress.rumorMisses=0;
  return {kind:'rumor',name:'No. '+String(id+1).padStart(2,'0')+'　'+row.title,rumorForm:row.form};
 }
+const rumorArtwork=new Set(['memo','letter','ledger','tag','diary']);
 function rumorArt(form,cls){
- const shapes={memo:'M11 8h25v32H10l2-5-2-4 2-5-2-4z',letter:'M7 12h34v24H7z M8 13l16 13 16-13',ledger:'M7 9q9-3 17 2 8-5 17-2v29q-10-3-17 2-8-5-17-2z M24 12v26',tag:'M16 8h20l6 8-12 25L8 31z M31 13a2 2 0 1 0 .01 0',diary:'M10 10h19l8 8v22H10z M29 10v8h8'};
- const lines=form==='letter'?'M14 29l4-3m14 0 4 3':form==='tag'?'m18 22 13 5m-15 0 9 5':'M15 23h17m-17 5h13m-13 5h15';
- return '<svg class="rumor-paper rumor-'+form+' '+cls+'" viewBox="0 0 48 48" aria-hidden="true"><path d="'+shapes[form]+'" class="rumor-paper-shape"/><path d="'+lines+'" class="rumor-paper-lines"/></svg>';
+ if(!rumorArtwork.has(form))return '';
+ return '<img class="rumor-paper '+cls+'" src="assets/items/rumor-'+form+'.webp" width="384" height="384" alt="" decoding="async">';
 }
 function catalogEntries(kind){
  if(kind==='rumor')return rumorEntries();
@@ -2592,7 +2592,7 @@ function showForgeDetail(id,notice=''){
 
 const cardRankMarks={common:'●',uncommon:'■',rare:'◆',boss:'★',legend:'✦'};
 // Focal point (x, y) and scale for each square enemy sprite; card framing never changes battle art.
-const cardPortraits={"armored-beetle":[30,43,155],"ash-guard":[53,19,195],"bone-crown-dragon":[15,37,161],"bone-raven":[16,57,154],"crystal-bat":[33,69,152],"crystal-centipede":[17,66,156],"eclipse-champion":[53,28,192],"ferryman":[47,29,189],"forest-veteran":[47,28,183],"frost-bear":[24,27,165],"frost-boar":[44,51,119],"frost-hare":[23,59,161],"frost-mask":[53,19,194],"frost-owl":[19,63,156],"frost-stag":[41,48,126],"frost-wolf":[43,51,128],"frost-ibex":[45,49,116],"frost-skink":[45,52,116],"chain-haunt":[47,44,124],"gate-golem":[47,27,174],"ghost-fox":[16,49,152],"golden-shadow":[40,47,116],"grassland-charger":[22,57,160],"grave-hound":[14,52,157],"hollow-lantern":[47,43,162],"howling-wolf":[16,27,168],"kijin-god":[54,16,197],"kijin-odd":[47,15,197],"mirror-knight":[59,17,192],"mist-beast":[43,51,116],"moss-sentinel":[42,42,164],"ore-mimic":[46,47,128],"prism-mole":[27,53,164],"rocktail-scorpion":[39,61,157],"shadow-king":[46,27,183],"skeletal-sentry":[43,23,186],"spectral-wheels":[28,29,157],"stone-guardian":[53,33,177],"swamp-slime":[45,54,155],"weeping-tree":[44,52,157],"whitehorn":[41,33,169],"wind-weasel":[19,56,159]};
+const cardPortraits={"armored-beetle":[30,43,155],"ash-guard":[53,19,195],"bone-crown-dragon":[15,37,161],"bone-raven":[16,57,154],"crystal-bat":[33,69,152],"crystal-centipede":[17,66,156],"eclipse-champion":[53,28,205],"ferryman":[47,29,189],"forest-veteran":[47,28,183],"frost-bear":[24,27,165],"frost-boar":[44,51,119],"frost-hare":[23,59,161],"frost-mask":[53,19,194],"frost-owl":[19,63,156],"frost-stag":[41,48,126],"frost-wolf":[43,51,128],"frost-ibex":[45,49,116],"frost-skink":[45,52,116],"chain-haunt":[47,44,124],"gate-golem":[47,27,174],"ghost-fox":[16,49,152],"golden-shadow":[40,47,116],"grassland-charger":[22,57,160],"grave-hound":[14,52,157],"hollow-lantern":[47,43,162],"howling-wolf":[16,27,168],"kijin-god":[54,16,197],"kijin-odd":[47,15,211],"mirror-knight":[59,17,192],"mist-beast":[43,51,116],"moss-sentinel":[42,42,164],"ore-mimic":[46,47,128],"prism-mole":[27,53,164],"rocktail-scorpion":[39,61,157],"shadow-king":[46,27,183],"skeletal-sentry":[43,23,186],"spectral-wheels":[28,29,157],"stone-guardian":[53,33,177],"swamp-slime":[45,54,155],"weeping-tree":[44,52,157],"whitehorn":[41,33,169],"wind-weasel":[19,56,159]};
 const cardSealTone=f=>isLegend(f)?'legend':isBoss(f)?'royal':cardRank(f);
 function sealedCardArt(i,extra){
  const f=allMonsters[i],tone=cardSealTone(f);
@@ -2823,7 +2823,7 @@ function supplyPanel(notice){
 function showOpening(){
  root.innerHTML='<section class="opening-screen title-screen" aria-labelledby="opening-title">'+
   '<button type="button" class="opening-audio" data-game-audio aria-label="ゲーム全体の音" aria-pressed="false">音 OFF</button>'+
-  '<button type="button" class="opening-settings" data-settings>設定</button><div class="opening-content launch-aligned"><div class="title-lockup"><span class="title-gate"><img class="title-gate-frame" src="assets/ui/okan-title-halo.svg?v=125" width="512" height="512" alt=""><img class="title-gate-detail" src="assets/ui/okan-title-gate.webp?v=125" width="680" height="720" alt=""></span>'+
+  '<button type="button" class="opening-settings" data-settings>設定</button><div class="opening-content launch-aligned"><div class="title-lockup"><span class="title-gate"><img class="title-gate-frame" src="assets/ui/okan-title-halo.svg?v=125" width="512" height="512" alt=""><img class="title-gate-detail" src="assets/ui/okan-title-gate.webp?v=125" width="680" height="720" alt=""><svg class="title-lantern-fire" aria-hidden="true" viewBox="0 0 24 30" focusable="false"><ellipse class="title-flame-bed" cx="12" cy="16" rx="8" ry="13"/><g class="title-flame-tongue"><path fill="#fda343" d="M12 3c1 5 5 8 5 13 0 4-2 7-5 7s-5-3-5-6c0-4 3-7 5-14Z"/><path fill="#fff6c5" d="M12 9c0 4 3 5 3 8 0 2-1 4-3 4s-3-2-3-4c0-3 2-4 3-8Z"/></g></svg></span>'+
   '<h1 id="opening-title" class="grimoire-wordmark"><span>往還の灯火</span></h1><p class="opening-reading" aria-hidden="true">おうかんのともしび</p></div>'+
   '<div class="opening-rule" aria-hidden="true"></div>'+
   '<button type="button" class="opening-start" data-opening-start>冒険をはじめる <span class="arrow" aria-hidden="true">›</span></button></div></section>';
