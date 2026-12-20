@@ -1614,7 +1614,7 @@ function bossTicketPanel(){
   return '<button type="button" data-boss-ticket-zone="'+def.id+'" '+(n&&progress.bossTickets?'':'disabled')+'>'+def.name+' <small>'+(n?n+'体から抽選':'遭遇済みなし')+'</small></button>';
  }).join('');
  return '<div class="roam-panel boss-ticket-panel"><div class="boss-ticket-heading"><h3>討伐券</h3><strong class="gold">所持 '+progress.bossTickets+'枚</strong></div>'+
-  '<p>1枚で、選んだ場所の遭遇済みボスからランダムに1戦。HPは満タンから。</p><p class="muted">洞窟・冥界のボスが持つカード枠の鍵も狙える。</p>'+
+  '<p>1枚で、選んだ場所の遭遇済みボスからランダムに1戦。HPは満タンから。</p>'+
   '<div class="boss-ticket-zones">'+zones+'</div><p class="purse">'+goldText()+'</p>'+
   '<button type="button" data-buy-boss-tickets '+(canBuyBossTickets()?'':'disabled')+'>'+BOSS_TICKET_PRICE+' Gで'+BOSS_TICKET_PACK+'枚買う</button></div>';
 }
@@ -2541,7 +2541,7 @@ function showForgeDetail(id,notice=''){
 
 const cardRankMarks={common:'●',uncommon:'■',rare:'◆',boss:'★',legend:'✦'};
 // Focal point (x, y) and scale for each square enemy sprite; card framing never changes battle art.
-const cardPortraits={"armored-beetle":[30,43,155],"ash-guard":[53,19,195],"bone-crown-dragon":[15,37,161],"bone-raven":[16,57,154],"crystal-bat":[33,69,152],"crystal-centipede":[17,66,156],"eclipse-champion":[53,28,192],"ferryman":[47,29,189],"forest-veteran":[47,28,183],"frost-bear":[24,27,165],"frost-boar":[19,63,159],"frost-hare":[23,59,161],"frost-mask":[53,19,194],"frost-owl":[19,63,156],"frost-stag":[22,38,151],"frost-wolf":[15,54,155],"gate-golem":[47,27,174],"ghost-fox":[16,49,152],"golden-shadow":[15,48,153],"grassland-charger":[22,57,160],"grave-hound":[14,52,157],"hollow-lantern":[47,43,162],"howling-wolf":[16,27,168],"kijin-god":[54,16,197],"kijin-odd":[47,15,197],"mirror-knight":[59,17,192],"mist-beast":[14,50,156],"moss-sentinel":[42,42,164],"ore-mimic":[43,46,162],"prism-mole":[27,53,164],"rocktail-scorpion":[39,61,157],"shadow-king":[46,27,183],"skeletal-sentry":[43,23,186],"spectral-wheels":[28,29,157],"stone-guardian":[53,33,177],"swamp-slime":[45,54,155],"weeping-tree":[44,52,157],"whitehorn":[41,33,169],"wind-weasel":[19,56,159]};
+const cardPortraits={"armored-beetle":[30,43,155],"ash-guard":[53,19,195],"bone-crown-dragon":[15,37,161],"bone-raven":[16,57,154],"crystal-bat":[33,69,152],"crystal-centipede":[17,66,156],"eclipse-champion":[53,28,192],"ferryman":[47,29,189],"forest-veteran":[47,28,183],"frost-bear":[24,27,165],"frost-boar":[19,63,159],"frost-hare":[23,59,161],"frost-mask":[53,19,194],"frost-owl":[19,63,156],"frost-stag":[22,38,151],"frost-wolf":[15,54,155],"gate-golem":[47,27,174],"ghost-fox":[16,49,152],"golden-shadow":[15,48,153],"grassland-charger":[22,57,160],"grave-hound":[14,52,157],"hollow-lantern":[47,43,162],"howling-wolf":[16,27,168],"kijin-god":[54,16,197],"kijin-odd":[47,15,197],"mirror-knight":[59,17,192],"mist-beast":[14,50,156],"moss-sentinel":[42,42,164],"ore-mimic":[46,47,128],"prism-mole":[27,53,164],"rocktail-scorpion":[39,61,157],"shadow-king":[46,27,183],"skeletal-sentry":[43,23,186],"spectral-wheels":[28,29,157],"stone-guardian":[53,33,177],"swamp-slime":[45,54,155],"weeping-tree":[44,52,157],"whitehorn":[41,33,169],"wind-weasel":[19,56,159]};
 const cardSealTone=f=>isLegend(f)?'legend':isBoss(f)?'royal':cardRank(f);
 function sealedCardArt(i,extra){
  const f=allMonsters[i],tone=cardSealTone(f);

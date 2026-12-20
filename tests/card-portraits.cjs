@@ -6,6 +6,7 @@ const c=vm.createContext({assert,console,root,document:{getElementById:()=>root}
 for(const f of ['dungeon-data.js','loot-data.js','slot-keys.js','rta.js','story.js','catalog-lore.js','rumor-fragments.js','save-slots-v56.js','battle-result-ui.js','true-battle.js','game.js'])vm.runInContext(fs.readFileSync(f,'utf8'),c,{filename:f});
 const files=vm.runInContext(`
 assert.equal(Object.keys(cardPortraits).length,allMonsters.length);
+assert.equal(cardPortraits['ore-mimic'][2],128);
 const files=[];
 for(const [i,f] of allMonsters.entries()){
  const key=spriteData.figures[enemySprites[f.name]].split('/').at(-1).split('.')[0];
