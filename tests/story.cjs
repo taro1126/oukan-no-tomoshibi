@@ -19,7 +19,8 @@ vm.runInContext(`
  assert.doesNotMatch(JSON.stringify([story.recruits,story.rumors,story.scenes,story.firstClear]),/奇人|空間の狭間/);
  assert.match(story.recruits.盾守,/姉さんのことは分からない.*森の休み小屋/);
  assert.match(story.firstClear.forest[1],/石の回廊をこっちへ渡ってきてた.*怪物が街側への道を塞いだ.*荷車を置いて.*向こうの門へ.*一緒に引き返した.*私も知らない/);
- assert.match(story.firstClear.underworld[1],/ここは姉が渡った世界ではない/);
+ assert.match(story.firstClear.underworld[1],/流れ着いた荷.*姉の持ち物は見つからなかった.*通行札.*渡り門と同じ印/);
+ assert.doesNotMatch(story.firstClear.underworld[1],/姉が渡った世界ではない|アステラ|ラウル/);
  assert.match(story.merchantLine,/うちの子.*冥界の渡し場/);
  assert.doesNotMatch(dungeonById.cave.text,/門|灯り/);
  assert.equal(story.normalize({rumorsHeard:[4,4,'3',1,200]}).rumorsHeard.join(','),'1,4');
