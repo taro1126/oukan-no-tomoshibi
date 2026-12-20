@@ -8,7 +8,7 @@ assert.match(s.scenes.intro.lines[2],/初めてヴェルナに来た.*門前広�
 assert.doesNotMatch(s.scenes.intro.lines.join(''),/アステラ|冥界|奇人/);
 assert.match(s.merchantLine,/サフィア・ルクス.*門の向こうに街.*布を売って暮らしてる.*リオ.*冥界の渡し場/);
 assert.doesNotMatch(s.merchantLine,/アステラ/);
-assert.match(s.merchantLine,/流れ着いたらしい。峠の荷主から聞いた話/);
+assert.match(s.merchantLine,/峠の荷主が、気になる噂を聞いたそうだよ。.*流れ着いたらしい/);
 assert.match(s.scenes.bells.lines.join(''),/二つ鳴った.*サフィア.*アステラ/);
 assert.match(s.atTheGate.join(''),/俺たち番兵の長/);
 assert.doesNotMatch(s.atTheGate.join(''),/ヴァルド/);
