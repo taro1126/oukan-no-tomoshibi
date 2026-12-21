@@ -227,6 +227,15 @@ check(()=>{
 });
 check(()=>{
  startNew();showForge();assert.ok(rootMock.innerHTML.includes('data-forge-tab="b"'));assert.ok(rootMock.innerHTML.includes('data-forge-tab="a"'));
+ assert.match(rootMock.innerHTML,/data-material-bag-open.*所持 0種.*id="forge-pane".*id="material-bag-dialog"/);
+ assert.doesNotMatch(rootMock.innerHTML,/data-material-bag-item|class="forge-materials"/);
+ assert.match(materialList(),/まだ素材を持っていない/);
+ progress.materials[0]=2;progress.materials[1]=0;progress.materials[8]=7;
+ assert.deepEqual(ownedMaterialIds(),[0,8]);assert.equal(materialBagCount(),'所持 2種');
+ const mat=materialList();assert.match(mat,/data-material-bag-item="0".*assets\/materials\/metal\.svg.*×2.*灰盾の欠片/);assert.match(mat,/data-material-bag-item="8".*×7/);
+ assert.doesNotMatch(mat,/data-material-bag-item="1"|×0/);
+ assert.match(materialBagDetail(0),/灰盾の欠片.*所持 2個.*入手先.*作成に使えるもの/);
+ progress.materials[0]=0;progress.materials[8]=0;assert.match(materialList(),/まだ素材を持っていない/);
  assert.equal((rootMock.innerHTML.match(/data-forge-detail="/g)||[]).length,forgeRecipes.filter(e=>e.id.startsWith('b')&&forgeRecipeVisible(e)).length);
  assert.ok(!forgeList().includes('通常攻撃'));assert.ok(!rootMock.innerHTML.includes('data-forge-craft='));
  forgeTab='a';showForge();assert.ok(rootMock.innerHTML.includes('data-forge-detail="a5"'));assert.ok(!rootMock.innerHTML.includes('data-forge-detail="b5"'));

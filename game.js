@@ -1352,6 +1352,10 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.di
  if(b.hasAttribute('data-forge')){showForge();return}
  if(b.hasAttribute('data-slot-expand')){if(openSlot()){playGameSound('craft');refreshForge();transactionNotice('カード装備の第'+cardSlots()+'枠が開いた！')}return}
  if(b.dataset.forgeTab!==undefined){switchForge(b.dataset.forgeTab);return}
+ if(b.hasAttribute('data-material-bag-open')){showMaterialBag();return}
+ if(b.dataset.materialBagItem!==undefined){showMaterialBag(Number(b.dataset.materialBagItem));return}
+ if(b.hasAttribute('data-material-bag-back')){showMaterialBag(null,true);return}
+ if(b.hasAttribute('data-material-bag-close')){root.querySelector('#material-bag-dialog')?.close();return}
  if(b.dataset.supplyRecipe!==undefined){showSupplyRecipe(b.dataset.supplyRecipe);return}
  if(b.dataset.craftSupply!==undefined){const id=b.dataset.craftSupply,i=Number(b.dataset.craftMaterial);if(craftSupply(id,i)){playGameSound('craft');refreshForge();showSupplyRecipe(id,'作成した！')}return}
  if(b.dataset.engravePreview!==undefined){showEngraving(b.dataset.engravePreview);return}
@@ -2693,22 +2697,62 @@ function gearSources(type,i){
  }
  return rows.length?'<details class="game-explain"><summary>入手先</summary><ul>'+[...new Set(rows)].map(row=>'<li>'+row+'</li>').join('')+'</ul></details>':'';
 }
+function ownedMaterialIds(){
+ return cardRows.flatMap((_,i)=>(progress.materials[i]||0)>0&&(i!==ODD_CATALOG_ID||progress.duelSeen[ODD_DUEL]||progress.best[ODD_DUEL])?[i]:[]);
+}
+function materialBagGroups(){
+ const remaining=new Set(ownedMaterialIds()),groups=[];
+ for(const [label,ids] of [...monsterSections,['狭間',[ODD_CATALOG_ID]]]){
+  const owned=ids.filter(i=>remaining.delete(i));
+  if(owned.length)groups.push([label,owned]);
+ }
+ if(remaining.size)groups.push(['その他',[...remaining]]);
+ return groups;
+}
+function materialBagCount(){return '所持 '+ownedMaterialIds().length+'種'}
+function materialBagEntry(){
+ return '<button type="button" class="material-bag-entry" data-material-bag-open aria-haspopup="dialog"><span class="material-bag-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M11 5h10l-3 7c6 3 10 9 10 14 0 3-24 3-24 0 0-5 4-11 10-14L11 5Z" fill="#57402f"/><path d="M11 12h10M13 14l-2 6m8-6 2 6M15 7l1 4m1 9h3"/></svg></span><strong>素材袋</strong><small data-material-bag-stock>'+materialBagCount()+'</small><span aria-hidden="true">›</span></button>';
+}
 function materialList(){
- return cardRows.map(([name],i)=>{
-  if(i===ODD_CATALOG_ID&&!progress.duelSeen[ODD_DUEL]&&!progress.best[ODD_DUEL])return '';
-  const uses=forgeRecipes.filter(entry=>forgeRecipeVisible(entry)&&entry.recipe.some(([material])=>material===i)).map(entry=>itemFor(entry.id).name);
-  const consumables=Object.keys(supplyRecipes).filter(id=>supplyUnlocked(id)&&supplyMaterialFits(id,i)).map(id=>supplyFor(id).name);
-  if(i===godMaterialId&&godEngravingOpen())uses.push('鬼神装備の限界突破');
-  return '<li>'+materialSource(i)+'<small class="material-use">'+([...uses,...consumables].join('・')||'現在使えるレシピなし')+'</small></li>';
- }).join('');
+ const groups=materialBagGroups();
+ return groups.length?groups.map(([label,ids])=>'<section class="material-bag-zone"><h4>'+label+'</h4><div class="material-bag-grid">'+ids.map(i=>'<button type="button" class="material-bag-tile" data-material-bag-item="'+i+'">'+
+  '<span class="material-bag-art">'+materialRewardArt(i)+'<span class="material-bag-qty">×'+progress.materials[i]+'</span></span><strong>'+cardRows[i][0]+'</strong></button>').join('')+'</div></section>').join(''):'<p class="material-bag-empty">まだ素材を持っていない。</p>';
+}
+function materialBagUses(i){
+ const gear=forgeRecipes.filter(entry=>forgeRecipeVisible(entry)&&entry.recipe.some(([material])=>material===i)).map(entry=>({name:itemFor(entry.id).name,art:gearArt(entry.id[0],Number(entry.id.slice(1)))}));
+ const consumables=Object.keys(supplyRecipes).filter(id=>supplyUnlocked(id)&&supplyMaterialFits(id,i)).map(id=>({name:supplyFor(id).name,art:supplyArt(id)}));
+ if(i===godMaterialId&&godEngravingOpen())gear.push({name:'鬼神装備の限界突破',art:gearArt('b',18)});
+ return [...gear,...consumables];
+}
+function materialBagDetail(i){
+ const f=allMonsters[i],name=cardRows[i][0],known=huntSeen(f),uses=materialBagUses(i);
+ return '<div class="material-bag-detail-hero"><span class="material-bag-art">'+materialRewardArt(i)+'</span><div><h3>'+name+'</h3><span class="gold">所持 '+progress.materials[i]+'個</span></div></div>'+
+  '<h4 class="material-bag-label">入手先</h4><div class="material-bag-source">'+(known?art('figures',enemySprites[f.name]):'')+'<div><strong>'+sourceEnemy(f)+'</strong><small>'+dropLocation(f)+'</small>'+(known&&canHunt(i)?'<small>指名遠征で狙える</small>':'')+'</div></div>'+
+  '<h4 class="material-bag-label">作成に使えるもの</h4>'+(uses.length?'<div class="material-bag-grid material-bag-uses">'+uses.map(x=>'<div class="material-bag-tile">'+
+  '<span class="material-bag-art">'+x.art+'</span><strong>'+x.name+'</strong></div>').join('')+'</div>':'<p class="muted">現在使えるレシピなし</p>');
+}
+let bagListScroll=0,bagSelected=null;
+function showMaterialBag(i=null,back=false){
+ const dialog=root.querySelector('#material-bag-dialog');
+ if(!dialog||(i!==null&&(!Number.isInteger(i)||!ownedMaterialIds().includes(i))))return false;
+ const previous=dialog.querySelector('.material-bag-scroll');
+ if(i!==null){bagListScroll=previous?.scrollTop||0;bagSelected=i}
+ else if(!back){bagListScroll=0;bagSelected=null}
+ dialog.innerHTML='<header class="material-bag-head">'+(i!==null?'<button type="button" data-material-bag-back aria-label="素材袋の一覧へ">← 一覧</button>':'')+
+  '<div><h3 id="material-bag-title">素材袋</h3><small>'+materialBagCount()+'</small></div><button type="button" data-material-bag-close aria-label="閉じる">×</button></header><div class="material-bag-scroll">'+(i===null?materialList():materialBagDetail(i))+'</div>';
+ if(!dialog.open)dialog.showModal();
+ const scroll=dialog.querySelector('.material-bag-scroll');if(scroll)scroll.scrollTop=back?bagListScroll:0;
+ const focus=back&&bagSelected!==null?dialog.querySelector('[data-material-bag-item="'+bagSelected+'"]'):dialog.querySelector(i===null?'[data-material-bag-close]':'[data-material-bag-back]');
+ focus?.focus({preventScroll:true});
+ return true;
 }
 function showForge(fromLoadout=false){
  if(!forgeTabOpen(forgeTab))forgeTab='b';
  root.innerHTML='<section class="card forge"><div class="catalog-top">'+(fromLoadout?'<button data-loadout-open>← 装備</button>':'<button data-home>← 拠点</button>')+'<h2>工房</h2><span class="purse">'+goldText()+'</span></div>'+merchantWelcome('forge','素材があるなら見せてみな。何が作れるか、見てやる。')+
   '<nav class="forge-tabs" aria-label="工房のカテゴリ">'+Object.entries(forgeTabs).filter(([key])=>forgeTabOpen(key)).map(([key,label])=>
    '<button type="button" data-forge-tab="'+key+'" aria-pressed="'+(forgeTab===key)+'">'+label+'</button>'
-  ).join('')+'</nav><details class="forge-materials" '+(forgeTab==='exchange'?'hidden':'')+'><summary>素材袋</summary><ul class="material-bag">'+materialList()+'</ul></details>'+
-  '<div id="forge-pane">'+forgeList()+'</div>'+transactionStatus()+'<dialog id="forge-detail" class="catalog-detail forge-detail" aria-labelledby="forge-detail-title"></dialog></section>';
+  ).join('')+'</nav>'+materialBagEntry()+
+  '<div id="forge-pane">'+forgeList()+'</div>'+transactionStatus()+'<dialog id="forge-detail" class="catalog-detail forge-detail" aria-labelledby="forge-detail-title"></dialog><dialog id="material-bag-dialog" class="material-bag-dialog" aria-labelledby="material-bag-title"></dialog></section>';
  root.querySelector('[data-home],[data-loadout-open]')?.focus({preventScroll:true});
  root.querySelector('.forge')?.scrollIntoView({block:'start'});
 }
@@ -2716,14 +2760,13 @@ function switchForge(tab){
  if(!Object.hasOwn(forgeTabs,tab)||!forgeTabOpen(tab)||tab===forgeTab)return;
  const pane=root.querySelector('#forge-pane');if(!pane)return;
  forgeTab=tab;
- const bag=root.querySelector('.forge-materials');if(bag)bag.hidden=tab==='exchange';
  root.querySelectorAll('[data-forge-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.forgeTab===tab)));
  pane.innerHTML=forgeList();
 }
 function refreshForge(){
- const pane=root.querySelector('#forge-pane'),purse=root.querySelector('.forge .purse'),materials=root.querySelector('.forge .material-bag');
+ const pane=root.querySelector('#forge-pane'),purse=root.querySelector('.forge .purse'),materials=root.querySelector('[data-material-bag-stock]');
  if(purse)purse.innerHTML=goldText();
- if(materials)materials.innerHTML=materialList();
+ if(materials)materials.textContent=materialBagCount();
  if(!pane)return;
  if(forgeTab==='exchange'){
   pane.querySelector('[data-shard-stock]').textContent='カードの欠片 '+progress.cardShards+' 個';
