@@ -690,7 +690,7 @@ function merchantWelcome(venue,ordinary){
  }
  return merchantScene(venue,rumor?(venue==='shop'?'いらっしゃい！ ':'')+story.rumors[rumor.i][0]:ordinary)+recruitHints(true);
 }
-const storyPeopleArt=Object.freeze({malena:'assets/story/finale/malena.webp',saphia:'assets/story/finale/saphia.webp'});
+const storyPeopleArt=Object.freeze({malena:'assets/story/finale/malena.webp',saphia:'assets/story/finale/saphia.webp',ines:spriteData.figures[heroSprite(2)]});
 function storyPerson(id,role,name,quote=''){
  return '<figure class="story-person story-person-'+id+'"><img src="'+storyPeopleArt[id]+'" alt="" decoding="async"><figcaption><span>'+role+'</span><strong>'+name+'</strong>'+(quote?'<span class="story-person-quote">'+quote+'</span>':'')+'</figcaption></figure>';
 }
@@ -1201,7 +1201,7 @@ function battleResultTablet(state,enemy){
  const clear=state.run&&won&&run.round===run.def.rounds-1;
  const cleared=clear?'<h3 class="gold trail-clear-title">'+run.def.name+'・'+run.def.rounds+'連戦クリア！</h3>':'';
  const dialogue=state.finale||(openingWin?'閉門の晩のことなら、盾守が知っている。街の番兵詰所に行ってみるといい。':forestReturn?'拠点で工房の職人が待っている。':'');
- return globalThis.kijinResultUI.render({won:state.end==='win',dialogue,speaker:openingWin?enemy.name:forestReturn?'森からの帰還':state.storySpeaker,events,loot,levelUp:state.levelUp,levelDeferred:state.run})+cleared+dropResult(state)+globalThis.kijinResultUI.render({events:unlocks,separated:true})+(clue?campaignStoryNote(clue[0],clue[1])+(state.storyTrail==='forest'?storyPerson('malena','閉門の夜のマレナ','マレナ・ベルン'):''):'');
+ return globalThis.kijinResultUI.render({won:state.end==='win',dialogue,speaker:openingWin?enemy.name:forestReturn?'森からの帰還':state.storySpeaker,events,loot,levelUp:state.levelUp,levelDeferred:state.run})+cleared+dropResult(state)+globalThis.kijinResultUI.render({events:unlocks,separated:true})+(clue?campaignStoryNote(clue[0],clue[1])+(state.storyTrail==='forest'?storyPerson('ines','森の灯り番','イネス・フェルン'):''):'');
 }
 let recruitSceneIndex=0;
 function showRecruitScene(index=0){

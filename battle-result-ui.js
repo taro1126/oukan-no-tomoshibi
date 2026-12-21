@@ -51,7 +51,7 @@
  }
 
  function images(input){
-  const urls=(Array.isArray(input)?input:[input]).filter(x=>typeof x==='string'&&/^assets\/[a-zA-Z0-9_.\/-]+\.(?:png|webp|svg|jpe?g)(?:\?v=\d+)?$/i.test(x)&&!x.includes('..')).slice(0,3);
+  const urls=(Array.isArray(input)?input:[input]).filter(x=>typeof x==='string'&&/^assets\/[a-zA-Z0-9_.\/-]+\.(?:png|webp|svg|jpe?g)(?:\?v=[a-zA-Z0-9_-]+)?$/i.test(x)&&!x.includes('..')).slice(0,3);
   if(!urls.length)return {markup:'',count:0};
   return {count:urls.length,markup:'<span class="result-event-gallery" aria-hidden="true">'+urls.map(src=>'<span class="result-event-frame"><img src="'+escape(src)+'" alt="" decoding="async" width="52" height="52"></span>').join('')+'</span>'};
  }

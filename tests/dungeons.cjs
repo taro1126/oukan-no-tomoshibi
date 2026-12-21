@@ -71,7 +71,7 @@ check(()=>{
    if(r<def.rounds-1){assert.equal(progress.clears,before);click({},'data-next')}
    else{assert.equal(progress.clears,before+1);assert.equal(g.modeUnlock,after);assert.equal(dungeonClearCount(id),1);assert.equal(run.history.length,def.rounds);assert.ok(rootMock.innerHTML.includes(def.rounds+'連戦クリア'));click({act:'attack'});assert.equal(dungeonClearCount(id),1)}
   }
-  if(id!=='underworld'){const i={forest:1,cave:2,frost:3}[id];assert.ok(duelOpen(i));assert.equal(g.gearReward,dungeonRewards[id].map(key=>itemFor(key).name).join('・'));if(id==='forest'){assert.ok(eligibleBlade(0)&&progress.loot.b0);progress.best[1]=1;}if(id==='frost'){assert.ok(!dungeonOpen(dungeonById.underworld));begin(3);finish();assert.equal(g.modeUnlock,'冥界・10連戦');}}
+  if(id!=='underworld'){const i={forest:1,cave:2,frost:3}[id];assert.ok(duelOpen(i));assert.equal(g.gearReward,dungeonRewards[id].map(key=>itemFor(key).name).join('・'));if(id==='forest'){assert.ok(eligibleBlade(0)&&progress.loot.b0);assert.match(rootMock.innerHTML,/私はイネス・フェルン/);assert.match(rootMock.innerHTML,/story-person-ines.*assets\/characters\/lamplighter-ines\.webp.*森の灯り番.*イネス・フェルン/);assert.doesNotMatch(rootMock.innerHTML,/story-person-malena/);progress.best[1]=1;}if(id==='frost'){assert.ok(!dungeonOpen(dungeonById.underworld));begin(3);finish();assert.equal(g.modeUnlock,'冥界・10連戦');}}
  }
 });
 check(()=>{assert.equal(cardRows[26][0],'骸冠竜の角');assert.equal(allMonsters[15].name,'鉱脈ゴーレム');assert.equal(allMonsters[16].name,'影喰いの王');for(const [f] of dungeonData.additions){assert.match(art('figures',enemySprites[f.name]),/\.webp(?:\?v=\w+)?">$/);assert.equal(monsterDropTable(f).at(-1).rate,cardDropRate(f))}});
@@ -171,11 +171,11 @@ check(()=>{
  click({enemy:'0'});assert.ok(rootMock.innerHTML.includes(foes[0].name));assert.ok(rootMock.innerHTML.includes('class="battle-player-level">Lv. '+g.lv));finish();
  const report=rootMock.innerHTML;
  assert.match(report,/result-amounts.*ゴールド.*経験値.*result-level-up.*戦利品.*火紋の剣.*攻略報酬.*result-unlocks.*森・3連戦.*data-recruit-open/);
- assert.ok(!report.includes(kijinStory.recruits['盾守'])&&!report.includes('data-retry'));
+ assert.ok(!report.includes(kijinStory.recruits['盾守'])&&!report.includes('data-retry'));assert.ok(report.match(/class="recruit-notice".*?<\/section>/)?.[0].includes('src="'+spriteData.figures[heroSprite(1)]+'"'),'Sera battle result portrait');
  const win=slotRead(activeSlot).checkpoint;assert.deepEqual(win.g.unlocked,['盾守']);
  const gold=progress.gold,xp=progress.xp;
  click({},'data-recruit-open');assert.match(rootMock.innerHTML,/recruit-scene.*仲間になった.*盾守.*拠点へ戻る/);
- assert.ok(rootMock.innerHTML.includes(kijinStory.recruits['盾守']));
+ assert.ok(rootMock.innerHTML.includes(kijinStory.recruits['盾守']));assert.ok(rootMock.innerHTML.match(/class="recruit-portrait".*?<\/div>/)?.[0].includes('src="'+spriteData.figures[heroSprite(1)]+'"'),'Sera recruitment portrait');
  const query=rootMock.querySelector;rootMock.querySelector=sel=>sel==='.recruit-scene'?{}:null;
  try{click({},'data-recruit-next')}finally{rootMock.querySelector=query}
  assert.ok(rootMock.innerHTML.includes('campaign-next')&&rootMock.innerHTML.includes('森の休み小屋')&&!rootMock.innerHTML.includes('battle-screen'));assert.equal(slotRead(activeSlot).checkpoint,null);
@@ -188,7 +188,7 @@ check(()=>{
  startNew();assert.equal(heroes.length,5);assert.deepEqual(equipmentChoices('hero'),[0]);assert.ok(recruitHints().includes('No. 002'));assert.ok(!recruitHints().includes('No. 003'));
  progress.best[0]=3;assert.deepEqual(equipmentChoices('hero'),[0,1]);assert.ok(recruitHints().includes('苔色の上着'));assert.ok(!recruitHints().includes('苔織りの服'));assert.ok(!recruitHints().includes('No. 002'));progress.clears=99;assert.equal(eligibleHero(2),false);
  const boss=(id,c,b,a)=>{startTrail(id);run.c=c;run.b=b;run.a=a;run.round=run.def.rounds-1;run.options=optionsFor(run.def,run.round,[]);beginTrail(run.options[0]);finish();};
- const leaveJoin=(i)=>{const gold=progress.gold,xp=progress.xp;assert.ok(slotRead(activeSlot).checkpoint.g.unlocked.includes(heroes[i].name));click({},'data-recruit-open');assert.ok(rootMock.innerHTML.includes(heroDisplayName(i)));assert.match(rootMock.innerHTML,/拠点へ戻る/);const query=rootMock.querySelector;rootMock.querySelector=sel=>sel==='.recruit-scene'?{}:null;try{click({},'data-recruit-next')}finally{rootMock.querySelector=query}assert.match(rootMock.innerHTML,/campaign-next/);assert.doesNotMatch(rootMock.innerHTML,/battle-screen|recruit-scene/);assert.equal(slotRead(activeSlot).checkpoint,null);assert.equal(progress.gold,gold);assert.equal(progress.xp,xp);assert.ok(eligibleHero(i));};
+ const leaveJoin=(i)=>{const gold=progress.gold,xp=progress.xp;assert.ok(slotRead(activeSlot).checkpoint.g.unlocked.includes(heroes[i].name));click({},'data-recruit-open');assert.ok(rootMock.innerHTML.includes(heroDisplayName(i)));assert.ok(rootMock.innerHTML.match(/class="recruit-portrait".*?<\/div>/)?.[0].includes('src="'+spriteData.figures[heroSprite(i)]+'"'),'Recruitment portrait: '+heroDisplayName(i));assert.match(rootMock.innerHTML,/拠点へ戻る/);const query=rootMock.querySelector;rootMock.querySelector=sel=>sel==='.recruit-scene'?{}:null;try{click({},'data-recruit-next')}finally{rootMock.querySelector=query}assert.match(rootMock.innerHTML,/campaign-next/);assert.doesNotMatch(rootMock.innerHTML,/battle-screen|recruit-scene/);assert.equal(slotRead(activeSlot).checkpoint,null);assert.equal(progress.gold,gold);assert.equal(progress.xp,xp);assert.ok(eligibleHero(i));};
  boss('forest',1,0,0);assert.equal(eligibleHero(2),false);
  boss('forest',1,0,5);assert.ok(eligibleHero(2));click({},'data-recruit-open');assert.ok(rootMock.innerHTML.includes('仲間になった')&&rootMock.innerHTML.includes('灯り番')&&rootMock.innerHTML.includes('assets/characters/lamplighter-ines.webp'));leaveJoin(2);assert.match(rootMock.innerHTML,/data-forest-card-meet/);
  progress.best[1]=3;
