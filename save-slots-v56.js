@@ -73,7 +73,7 @@ function normalProgress(v){
  const copies=ints(v.cards,allMonsters.length);
  out.cards=Object.fromEntries(Object.keys(copies).map(id=>[id,1]));
  out.rumorClippings=flags(v.rumorClippings,range(globalThis.oukanRumorFragments?.length||0));
- out.rumorMisses=Math.min((globalThis.oukanRumorDrop?.guaranteedWin??16)-1,countValue(v.rumorMisses));
+ out.rumorMisses=Math.min((globalThis.oukanRumorDrop?.guaranteedWin??40)-1,countValue(v.rumorMisses));
  out.cardShards=Math.min(1000000000,countValue(v.cardShards)+Object.values(copies).reduce((n,c)=>n+c-1,0));
  const slotRules=globalThis.kijinSlotKeys;
  out.openedCardSlots=Math.min(slotRules?.maxSlots??3,countValue(v.openedCardSlots));

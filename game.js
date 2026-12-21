@@ -1602,7 +1602,7 @@ function awardRumor(state,rand){
  const stage=rumorStage(progress),pool=(globalThis.oukanRumorFragments||[]).flatMap((r,i)=>r.stage<=stage&&!progress.rumorClippings?.[i]?[i]:[]);
  if(!pool.length)return null;
  const misses=progress.rumorMisses||0;
- const {rate,guaranteedWin}=globalThis.oukanRumorDrop??{rate:.08,guaranteedWin:16};
+ const {rate,guaranteedWin}=globalThis.oukanRumorDrop??{rate:.02,guaranteedWin:40};
  if(misses<guaranteedWin-1&&rand()>=rate){progress.rumorMisses=misses+1;return null;}
  const id=pool[Math.floor(rand()*pool.length)],row=globalThis.oukanRumorFragments[id];
  baselineCatalogRead();
