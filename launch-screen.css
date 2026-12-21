@@ -86,17 +86,17 @@ html.app-standalone,html.app-standalone body{touch-action:pan-x pan-y}
 html.app-standalone body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html.app-standalone :is(input,textarea,[contenteditable="true"]){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 html.app-standalone .opening-screen{min-height:100dvh}
-/* Hold the splash anchor during the cross-fade, then gently settle lower. */
+/* Keep the visible title at its final position from the first frame. */
 html.app-standalone .opening-screen:has(.launch-aligned) .opening-content{
  --title-settle:clamp(14px,2.3svh,22px);
- transform:translate(-50%,var(--title-settle));transition:transform 480ms cubic-bezier(.2,.7,.25,1)
+ transform:translate(-50%,var(--title-settle))
 }
-html.app-cold-start.app-standalone .opening-screen .opening-content{--title-settle:0px}
+
 .title-lantern-fire{position:absolute;left:50.5%;top:51.77%;width:6.2%;height:7.8%;transform:translate(-50%,-50%);pointer-events:none;overflow:visible}
 .title-flame-bed{fill:#cb721c;opacity:.72;filter:blur(2.2px)}
 .title-flame-tongue{transform-box:view-box;transform-origin:12px 22px;animation:launch-flicker 1.22s ease-in-out infinite;filter:drop-shadow(0 0 2px #ffae4b)}
 .use-launch-fallback .title-lantern-fire{display:none}
-@media(max-height:500px) and (orientation:landscape){html.app-standalone:not(.app-cold-start) .opening-screen:has(.launch-aligned) .opening-content{--title-settle:7px}}
+@media(max-height:500px) and (orientation:landscape){html.app-standalone .opening-screen:has(.launch-aligned) .opening-content{--title-settle:7px}}
 @media(prefers-reduced-motion:reduce){
  html.app-standalone .opening-screen:has(.launch-aligned) .opening-content{transition:none}
  .title-flame-tongue{animation:none}
