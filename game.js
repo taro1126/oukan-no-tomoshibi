@@ -690,7 +690,7 @@ function merchantWelcome(venue,ordinary){
  }
  return merchantScene(venue,rumor?(venue==='shop'?'いらっしゃい！ ':'')+story.rumors[rumor.i][0]:ordinary)+recruitHints(true);
 }
-const storyPeopleArt=Object.freeze({malena:'assets/story/finale/malena.webp',saphia:'assets/story/finale/saphia.webp',ines:spriteData.figures[heroSprite(2)],gareth:spriteData.figures[heroSprite(3)]});
+const storyPeopleArt=Object.freeze({malena:'assets/story/finale/malena.webp',saphia:'assets/story/finale/saphia.webp',ines:spriteData.figures[heroSprite(2)],gareth:spriteData.figures[heroSprite(3)],sigul:spriteData.figures[enemySprites[foes[3].name]]});
 function storyPerson(id,role,name,quote=''){
  return '<figure class="story-person story-person-'+id+'"><img src="'+storyPeopleArt[id]+'" alt="" decoding="async"><figcaption><span>'+role+'</span><strong>'+name+'</strong>'+(quote?'<span class="story-person-quote">'+quote+'</span>':'')+'</figcaption></figure>';
 }
@@ -1201,7 +1201,7 @@ function battleResultTablet(state,enemy){
  const clear=state.run&&won&&run.round===run.def.rounds-1;
  const cleared=clear?'<h3 class="gold trail-clear-title">'+run.def.name+'・'+run.def.rounds+'連戦クリア！</h3>':'';
  const dialogue=state.finale||(openingWin?'閉門の晩のことなら、盾守が知っている。街の番兵詰所に行ってみるといい。':forestReturn?'拠点で工房の職人が待っている。':'');
- return globalThis.kijinResultUI.render({won:state.end==='win',dialogue,speaker:openingWin?enemy.name:forestReturn?'森からの帰還':state.storySpeaker,events,loot,levelUp:state.levelUp,levelDeferred:state.run})+cleared+dropResult(state)+globalThis.kijinResultUI.render({events:unlocks,separated:true})+(clue?campaignStoryNote(clue[0],clue[1])+(state.storyTrail==='forest'?storyPerson('ines','森の灯り番','イネス・フェルン'):state.storyTrail==='cave'?storyPerson('gareth','救助に入った剣士','ガレス・ローク'):''):'');
+ return globalThis.kijinResultUI.render({won:state.end==='win',dialogue,speaker:openingWin?enemy.name:forestReturn?'森からの帰還':state.storySpeaker,events,loot,levelUp:state.levelUp,levelDeferred:state.run})+cleared+dropResult(state)+globalThis.kijinResultUI.render({events:unlocks,separated:true})+(clue?campaignStoryNote(clue[0],clue[1])+(state.storyTrail==='forest'?storyPerson('ines','森の灯り番','イネス・フェルン'):state.storyTrail==='cave'?storyPerson('gareth','救助に入った剣士','ガレス・ローク'):state.storyTrail==='frost'?storyPerson('sigul','峠の小屋番','シグル・ヴァン'):''):'');
 }
 let recruitSceneIndex=0;
 function showRecruitScene(index=0){
@@ -1740,7 +1740,7 @@ const duelPlaces=[
  {name:'旧闘技場',activity:'闘技場を預かるドラガンに会う',stage:'duel-old-arena'},
  {name:'渡り門の前',activity:'門を預かる者に会う',stage:'arena-threshold'}
 ];
-const townDuelPlaces=[0,1,2,4,5];
+const townDuelPlaces=[0,2,4,5];
 const duelVenueArt=['assets/locations/arena.webp','assets/stages/forest.webp','assets/stages/duel-training.webp','assets/stages/frost-pass.webp','assets/locations/arena.webp','assets/ui/okan-title-gate.webp'];
 const duelPlaceName=i=>duelPlaces[i]?.name||(i===ODD_DUEL?'空間の狭間':'決闘');
 const duelKnown=i=>Boolean(progress.duelSeen[i]||progress.best[i]);
@@ -1866,7 +1866,7 @@ function venueHeader(title,id){
  return '<div class="catalog-top"><button data-home>← 拠点</button><h2>'+title+'</h2><span></span></div>'+roomArt(id,'room-banner');
 }
 function duelVenueHeader(i){
- const pass=i===3,label=pass?'← 霜の峠':'← 街と街道',back=pass?'data-dungeons="frost"':'data-arena',title=pass?'峠の見張り小屋':duelPlaceName(i);
+ const pass=i===3,quarry=i===1,label=pass?'← 峠':quarry?'← 洞窟':'← 街と街道',back=pass?'data-dungeons="frost"':quarry?'data-dungeons="cave"':'data-arena',title=pass?'峠の見張り小屋':duelPlaceName(i);
  return '<div class="catalog-top"><button '+back+'>'+label+'</button><h2>'+title+'</h2><span></span></div><img class="room-banner" src="'+duelVenueArt[i]+'" alt="" width="720" height="230">';
 }
 function duelStoryScene(attr,title,lines,actions,i){
@@ -1915,7 +1915,7 @@ function showArena(goal){
   globalThis.scrollTo?.(0,0);
   ((i===2&&!progress.story?.cedricLeadSeen&&root.querySelector('[data-cedric-lead]'))||root.querySelector('[data-enemy="'+i+'"]'))?.focus({preventScroll:true});return;
  }
- root.innerHTML='<section class="card venue arena">'+venueHeader(meeting?'門前広場':'街と街道','arena')+introduction+'<div class="stack">'+townDuelPlaces.map(j=>{
+ root.innerHTML='<section class="card venue arena">'+venueHeader(meeting?'門前広場':'街と街道','arena')+introduction+(meeting?'<button type="button" class="challenge" data-dungeons="cave">旧採掘場へ向かう <span aria-hidden="true">›</span></button>':'')+'<div class="stack">'+townDuelPlaces.map(j=>{
   if(!duelOpen(j)&&j!==nextLocked)return '<button type="button" class="challenge venue-choice" disabled><strong>？？？</strong></button>';
   const place=duelPlaces[j],person=foes[j];
   const portrait=duelKnown(j)?art('figures',enemySprites[person.name]):'';
@@ -2047,7 +2047,7 @@ function showDungeons(goal){
  const intro=d.id==='frost'&&!opened?'吹雪が続く峠。雪道の先に、小さな見張り小屋がある。':d.id==='frost'&&!clear?'冥界への古い道を知る人が、峠の見張り小屋にいる。雪を踏み、灯りを目指す。':d.id==='underworld'&&!opened?(frostRouteKnown()?'峠の見張り小屋に、渡し場へ下る古い道を知る者がいる。':'まだ渡し場へ向かう道は分からない。'):d.text;
  const lockedRoad=d.id==='cave'&&!opened&&dungeonClearCount('forest');
  const key={forest:'門前広場の入口の番兵に勝つと解放',cave:lockedRoad?'旧採掘場への坂道を通れるようになると解放':'森をクリアすると解放',frost:dungeonClearCount('cave')?'街で峠への道を聞く':'晶石の洞窟をクリアすると解放',underworld:dungeonClearCount('frost')?'見張り小屋でシグルに勝つと解放':frostRouteKnown()?'霜の峠を越え、見張り小屋を訪ねると道が分かる':'未解放'}[d.id];
- return '<article class="dungeon-tile theme-'+d.id+'"><div class="dungeon-heading"><h3>'+(!opened?lockGlyph():'')+d.title+'</h3><strong>'+d.rounds+'連戦</strong></div>'+stageArt(d.id,!opened)+'<p>'+intro+'</p><small>'+(opened?'目安 Lv.'+d.level+' ・ クリア '+clear+'回':key)+'</small><div class="dungeon-actions"><button data-start="'+d.id+'" '+(opened?'':'disabled')+'>'+(opened?(d.id==='frost'?'峠':d.name)+'へ':'未解放')+'</button>'+(lockedRoad?'<button data-arena="1">旧採掘場への坂道を訪ねる</button>':'')+(opened&&progress.supplies.incense?'<button class="trail-incense" data-incense-start="'+d.id+'">誘い香を使って出発（'+progress.supplies.incense+'個）</button>':'')+'</div>'+(d.id==='frost'&&duelOpen(3)?'<aside class="story-note"><p class="kicker">峠の見張り小屋</p><p>峠を越えた先に、シグルがいる。</p><button type="button" data-arena="3">見張り小屋へ</button></aside>':'')+'</article>';
+ return '<article class="dungeon-tile theme-'+d.id+'"><div class="dungeon-heading"><h3>'+(!opened?lockGlyph():'')+d.title+'</h3><strong>'+d.rounds+'連戦</strong></div>'+stageArt(d.id,!opened)+'<p>'+intro+'</p><small>'+(opened?'目安 Lv.'+d.level+' ・ クリア '+clear+'回':key)+'</small><div class="dungeon-actions"><button data-start="'+d.id+'" '+(opened?'':'disabled')+'>'+(opened?(d.id==='frost'?'峠':d.name)+'へ':'未解放')+'</button>'+(opened&&progress.supplies.incense?'<button class="trail-incense" data-incense-start="'+d.id+'">誘い香を使って出発（'+progress.supplies.incense+'個）</button>':'')+'</div>'+(d.id==='cave'&&duelOpen(1)?'<aside class="story-note"><p class="kicker">旧採掘場への坂道</p><p>'+(duelKnown(1)?'白角の魔獣に挑む。':'坂道を確かめ、救助に向かう。')+'</p><button type="button" data-arena="1">坂道へ</button></aside>':'')+(d.id==='frost'&&duelOpen(3)?'<aside class="story-note"><p class="kicker">峠の見張り小屋</p><p>峠を越えた先に、シグルがいる。</p><button type="button" data-arena="3">見張り小屋へ</button></aside>':'')+'</article>';
  }).join('')+(endlessOpen()?endlessTile():'')+'</div></section>';
  (root.querySelector('[data-start="'+(goal??'')+'"]:not(:disabled)')||root.querySelector('[data-home]'))?.focus();
 }

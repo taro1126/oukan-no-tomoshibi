@@ -19,6 +19,7 @@ const oldBase={xp:45,best:{0:3,1:3},cards:{0:1},dungeonClears:{forest:1,cave:1}}
 progress=normalProgress({...oldBase,dungeonClears:{forest:1,cave:0}});
 home();
 assert.equal(campaignNext().key,'cave');
+showArena();assert.doesNotMatch(root.innerHTML,/data-arena="1"/);showDungeons('cave');assert.match(root.innerHTML,/theme-cave.*旧採掘場への坂道.*data-arena="1".*坂道へ.*theme-frost/);click({arena:'1'},'data-arena');assert.match(root.innerHTML,/data-dungeons="cave".*← 洞窟.*data-enemy="1"/);home();
 assert.doesNotMatch(root.innerHTML,/閉門の晩、冥界の渡し場に見慣れない荷/);
 clear('cave',5);
 assert.equal(g.modeUnlock,undefined);
@@ -38,7 +39,7 @@ click({enemy:'3'});assert.equal(g,null);
 clear('frost',7);
 assert.equal(campaignNext().key,'sigul');
 assert.equal(g.modeUnlock,'峠の見張り小屋へ');
-assert.match(root.innerHTML,/荷主と馬を中へ/);
+assert.match(root.innerHTML,/荷主と馬を中へ/);assert.match(root.innerHTML,/story-person-sigul.*シグル・ヴァン/);assert.ok(root.innerHTML.includes('src="'+spriteData.figures[enemySprites[foes[3].name]]+'"'));
 assert.equal(g.gearReward,'雪踏みの外套');
 assert.equal(dungeonOpen(dungeonById.underworld),false);
 showDungeons('underworld');

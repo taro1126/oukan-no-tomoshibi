@@ -167,7 +167,7 @@ check(()=>{
 });
 check(()=>{
  startNew();assert.ok(rootMock.innerHTML.includes('data-arena'));assert.ok(rootMock.innerHTML.includes('data-roam-open'));assert.ok(rootMock.innerHTML.includes('data-dungeons'));assert.ok(!rootMock.innerHTML.includes('data-enemy'));assert.ok(!rootMock.innerHTML.includes('data-start'));assert.ok(!rootMock.innerHTML.includes(foes[0].name));
- click({},'data-arena');assert.ok(rootMock.innerHTML.includes('門前広場の入口'));assert.ok(rootMock.innerHTML.includes('assets/locations/arena.webp'));assert.ok(!rootMock.innerHTML.includes(foes[0].name));assert.ok(rootMock.innerHTML.includes('data-arena="1" class="challenge venue-choice" disabled'));
+ click({},'data-arena');assert.ok(rootMock.innerHTML.includes('門前広場の入口'));assert.ok(rootMock.innerHTML.includes('assets/locations/arena.webp'));assert.ok(!rootMock.innerHTML.includes(foes[0].name));assert.ok(!rootMock.innerHTML.includes('data-arena="1"'));
  click({enemy:'0'});assert.ok(rootMock.innerHTML.includes(foes[0].name));assert.ok(rootMock.innerHTML.includes('class="battle-player-level">Lv. '+g.lv));finish();
  const report=rootMock.innerHTML;
  assert.match(report,/result-amounts.*ゴールド.*経験値.*result-level-up.*戦利品.*火紋の剣.*攻略報酬.*result-unlocks.*森・3連戦.*data-recruit-open/);
