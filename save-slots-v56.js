@@ -106,6 +106,7 @@ function slotState(i){
   if(p){
    const checkpoint=rec.checkpoint==null?null:decodeCheckpoint(rec.checkpoint);
    if(checkpoint?.run?.def.id==='underworld')p.underworldEntered=true;
+   if(checkpoint?.run?.def.id==='frost'&&globalThis.kijinStory)p.story={...globalThis.kijinStory.normalize(p.story),saphiaLeadSeen:true,cedricLeadSeen:true};
    if(rec.checkpoint==null||checkpoint)return {kind:'ready',raw,progress:p,checkpoint,at:typeof rec.at==='string'?rec.at:null};
   }
  }catch{}

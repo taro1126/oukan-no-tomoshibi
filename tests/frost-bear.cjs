@@ -6,7 +6,7 @@ for(const file of ['dungeon-data.js','loot-data.js','slot-keys.js','rta.js','sto
 vm.runInContext(String.raw`
 const click=(dataset={},...attrs)=>root.listeners.click({target:{closest:()=>({dataset,hasAttribute:key=>attrs.includes(key)})}});
 openSlotAtTitle(0);
-progress=normalProgress({xp:95,best:{0:3,1:3},cards:{0:1},dungeonClears:{forest:1,cave:1},weapon:0,armor:17,loot:{b0:true,a17:true}});
+progress=normalProgress({xp:95,best:{0:3,1:3},cards:{0:1},dungeonClears:{forest:1,cave:1},story:{saphiaLeadSeen:true,cedricLeadSeen:true},weapon:0,armor:17,loot:{b0:true,a17:true}});
 const [boar,bear]=frostPass.bosses;
 progress.slotKeys={held:{},misses:{[boar]:4,[bear]:4}};
 assert.deepEqual(frostPass.bosses,[25,26]);

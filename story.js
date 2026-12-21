@@ -396,7 +396,7 @@ globalThis.kijinStory=(()=>{
   'ベルン……マレナ・ベルンの家の人か。リュノ村から来る、あの行商人だな。行きはここで替えの金具や油を積んで、帰りは向こうで預かったランタンを置いていく。自分じゃ手に負えないやつだけ、次の便までに直しといてくれって。',
   'それ、持っていきな。門番の絵札だ。昔は無事に帰れって、森へ出るやつに一枚渡したもんだ。'
  ];
- const merchantLine='「サフィア・ルクス。渡り門の向こうに街があってね。あたしはそこで布を売って暮らしてる。あの日は布を届けにこっちへ来たんだ。日暮れには帰るつもりだったけど、門が閉まって帰れなくなった。うちの子のリオは、向こうの家で夕飯を待ってたのに。……峠の荷主が、気になる噂を聞いたそうだよ。閉門の晩、冥界の渡し場に見慣れない荷が流れ着いたらしい。姉さんにつながるものがあるかもね。行き方なら、峠の見張り小屋で聞いてみな」';
+ const merchantLine='「あたしはサフィア・ルクス。渡り門の向こうに街があってね。あたしはそこで布を売って暮らしてる。あの日は布を届けにこっちへ来たんだ。日暮れには帰るつもりだったけど、門が閉まって帰れなくなった。うちの子のリオは、向こうの家で夕飯を待ってたのに。……峠の荷主が、気になる噂を聞いたそうだよ。閉門の晩、冥界の渡し場に見慣れない荷が流れ着いたらしい。姉さんにつながるものがあるかもしれない。行き方までは分からないけど、板張りの稽古場で剣を教えている人なら、あの辺りの街道に詳しいよ」';
  const rumors={
   1:['あの晩、渡り門を守っていた大盾の番兵がいるよ。今は街の詰所にいるそうだ。ロデンなら、居場所を教えてくれると思うよ。'],
   2:['門の灯りを覆った灯り番なら、森で見かけたよ。あの晩、向こうから来た布商人をかばって、広場まで連れてきた人だ。苔色の上着で森を見回る盾守とは、前から顔なじみらしいよ。'],
@@ -417,10 +417,9 @@ globalThis.kijinStory=(()=>{
  const caveRoadWin='魔獣は落石の向こうへ退いた。坂の奥から救助の呼び声がする。声のする坑道へ急ごう。';
  const gateDecision='避難の手はドラガンが引き受けた。まずは俺とお前で一往復だ。無事に戻れたら、両方の番で人を通すか決めよう。';
  const cedricLead=Object.freeze([
-  ['ユアン','オルドから、ヴァルドの前に渡り門を預かってた人を知ってるって聞いた。門を開けるには何が要るのか、一度聞いてみたいんだ。'],
-  ['セドリク・ヴェイル','エドレンのことだな。ヴァルドの前に、こっち側の門を預かっていた。門番を辞めてからは、一緒に荷車を護衛してたよ。峠の向こうの街道宿によく仕事を取りに来た。探すなら、宿の人に聞いてみな。'],
-  ['セドリク','エドレンは、向こうの番が鐘を返すまでは、荷車が何台並んでも一台も通さなかった。それだけは、誰に急かされても譲らなかったな。'],
-  ['セドリク','本人を連れてこなくても、あの決まりはヴァルドも知ってる。いま聞くなら、『どう開けるか』より『開けたあと、誰が何をするか』じゃないか。']
+  ['ユアン','道具屋で、閉門の晩に冥界の渡し場へ荷が流れ着いたって聞いた。そこへ行くには、どうしたらいい？'],
+  ['セドリク・ヴェイル','俺はセドリク・ヴェイル。昔は荷車の護衛をしていた。霜の峠を越えた先に見張り小屋がある。そこの小屋番なら、冥界へ下る道を知っているはずだ。'],
+  ['セドリク','この時期は雪が深い。道標を見失わないように、気をつけてな。']
  ]);
  const beforeGateDuel=Object.freeze([
   ['ヴァルド','またあれが出てきたら、誰が街の人間を逃がす。'],
@@ -449,7 +448,7 @@ globalThis.kijinStory=(()=>{
  const firstClear={
   frost:['峠の見張り小屋','小屋番のシグル・ヴァンが戸を開け、荷主と馬を中へ入れた。荷主が炉のそばで礼を言う。人数を数え終えたシグルは、ユアンに向き直った。「助かった。まず荷主の手を温めよう。あんたも手を出しな。……冥界の渡し場？　峠の奥に古い石段がある。だが、先に見ておきたいことがある」'],
   forest:['森の休み小屋','灯り番は、ユアンのそばにいるセラに目を向けた。「セラ、あの夜のことはもう話した？」それからユアンに向き直った。「私はイネス・フェルン。森の道標の灯りを預かってる。閉門の晩、あんたの姉さんを見たよ。石の回廊をこっちへ渡ってきてた。でも怪物が街側への道を塞いだ。姉さんは荷車を置いて、『向こうの門へ！』って後ろの人たちに声をかけた。姉さんはその人たちと一緒に引き返したんだ。向こうまで無事に着いたかは、私も知らない」'],
-  cave:['坑道の外','梁の下で男が片膝をついていた。「俺はガレス。そこの子を先に頼む」。ユアンは足を痛めた弟子を抱えて外へ出た。トビンが自分の名を言い終えるより先に、オルドが肩を貸した。ガレスも救助に来た人たちと梁を固定し、そのあとで坑道を出た。「名前を聞いてなかったな。ユアンか。覚えとく」。オルドはトビンの肩を支えたまま言った。「街に戻ったら布商人のサフィアを訪ねな。閉門の晩に冥界の渡し場へ荷が流れ着いたという噂を聞いたそうだ。そこへ下る道なら、霜の峠の見張り小屋で聞ける。昔の渡り門の決まりを知りたければ、板張りの稽古場で剣を教えてる男に聞いてみな。元は荷車の護衛で、前の門番と一緒に働いてたそうだ」'],
+  cave:['坑道の外','梁の下で男が片膝をついていた。「俺はガレス。そこの子を先に頼む」ユアンは足を痛めた弟子を抱えて外へ出た。トビンが自分の名を言い終えるより先に、オルドが肩を貸した。ガレスも救助に来た人たちと梁を固定し、そのあとで坑道を出た。「名前を聞いてなかったな。ユアンか。覚えとく」。オルドはトビンの肩を支えたまま言った。「街に戻ったら、道具屋の軒先にいる布商人を訪ねな。閉門の晩のことで、何か聞いたらしい。姉さんのことを尋ねてみるといい」'],
   underworld:['冥界の渡し場','あの日に流れ着いた荷を、一つずつ調べた。壊れた荷車もあったが、姉の持ち物は見つからなかった。だが、渡し場の石段に一枚の通行札が落ちていた。濡れた札には、渡り門と同じ印が刻まれていた。']
  };
  const riftLine='「あいつは、自分が火を消したと言うだろうね。消せと言ったのは、僕なのに」';
@@ -465,7 +464,7 @@ globalThis.kijinStory=(()=>{
  const oddLine='「門の片側だけで、閉じた夜のことが分かると思うかい？」';
  function normalize(raw){
   const heard=Array.isArray(raw?.rumorsHeard)?[1,2,3,4].filter(i=>raw.rumorsHeard.includes(i)):[];
-  return {introPending:raw?.introPending===true,ending:['pending','seen'].includes(raw?.ending)?raw.ending:null,endingBeat:raw?.endingBeat==='doorstep'?'choice':endingOrder.includes(raw?.endingBeat)?raw.endingBeat:null,endingChoices:gatePath(raw?.endingChoices),rumorsHeard:heard,cedricLeadSeen:raw?.cedricLeadSeen===true,trueStage:['lesson','practice','search','raul','monster','seal','seen'].includes(raw?.trueStage)?raw.trueStage:null};
+  return {introPending:raw?.introPending===true,ending:['pending','seen'].includes(raw?.ending)?raw.ending:null,endingBeat:raw?.endingBeat==='doorstep'?'choice':endingOrder.includes(raw?.endingBeat)?raw.endingBeat:null,endingChoices:gatePath(raw?.endingChoices),rumorsHeard:heard,saphiaLeadSeen:raw?.saphiaLeadSeen===true,cedricLeadSeen:raw?.cedricLeadSeen===true,trueStage:['lesson','practice','search','raul','monster','seal','seen'].includes(raw?.trueStage)?raw.trueStage:null};
  }
  return Object.freeze({title,heroLore,recruits,recruitPlaces,heroChallenge,records,scenes,endingOrder,gatePath,gateMenu,gateChoice,gateReturn,gateReturnTitle,gateJournal,trueEnding,forgeGift,merchantLine,rumors,duelNames,atTheGate,whiteHornLine,sigulReward,sigulVisit,sigulDescent,caveRoadWin,cedricLead,beforeGateDuel,gateDecision,frostFirst,frostLegacyFirst,beforeGod,firstClear,riftLine,riftRecord,godLine,godReplies,oddLine,normalize});
 })();

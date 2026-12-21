@@ -59,7 +59,7 @@ check(()=>{startNew();assert.equal(dungeonOpen(dungeonById.forest),false);assert
 check(()=>{for(const def of dungeonData.dungeons){const bossRound=def.rounds-1,pool=new Set();for(let j=0;j<300;j++){const opts=optionsFor(def,bossRound,[],()=>j/300);assert.equal(opts.length,1);pool.add(opts[0]);const regular=optionsFor(def,0,[],()=>j/300);assert.equal(regular.length,2);assert.notEqual(regular[0],regular[1]);assert.ok(regular.every(id=>def.normal.includes(id)));}assert.equal(pool.size,def.bosses.length);assert.ok([...pool].every(i=>isBoss(trail[i])&&dungeonForEnemy(trail[i])===def))}});
 check(()=>{assert.deepEqual(optionsFor(dungeonById.forest,2,[],()=>.9),[9]);assert.ok(optionsFor(dungeonById.forest,1,[0],()=>0).includes(6));assert.ok(!optionsFor(dungeonById.cave,1,[3],()=>.2).includes(3));assert.ok(!optionsFor(dungeonById.underworld,5,[4,13,14,15,16],()=>.2).includes(16))});
 check(()=>{
- for(const [id,after] of [['forest','門前広場に戻る'],['cave','霜の峠・7連戦'],['frost','峠の見張り小屋へ'],['underworld','指名遠征']]){
+ for(const [id,after] of [['forest','門前広場に戻る'],['cave',undefined],['frost','峠の見張り小屋へ'],['underworld','指名遠征']]){
   const def=dungeonById[id]; click({start:id},'data-start');assert.equal(run.def,def);assert.equal(run.round,0);
   click({},'data-next');assert.equal(run.round,0);
   let last;
@@ -71,7 +71,7 @@ check(()=>{
    if(r<def.rounds-1){assert.equal(progress.clears,before);click({},'data-next')}
    else{assert.equal(progress.clears,before+1);assert.equal(g.modeUnlock,after);assert.equal(dungeonClearCount(id),1);assert.equal(run.history.length,def.rounds);assert.ok(rootMock.innerHTML.includes(def.rounds+'連戦クリア'));click({act:'attack'});assert.equal(dungeonClearCount(id),1)}
   }
-  if(id!=='underworld'){const i={forest:1,cave:2,frost:3}[id];assert.ok(duelOpen(i));assert.equal(g.gearReward,dungeonRewards[id].map(key=>itemFor(key).name).join('・'));if(id==='forest'){assert.ok(eligibleBlade(0)&&progress.loot.b0);assert.match(rootMock.innerHTML,/私はイネス・フェルン/);assert.match(rootMock.innerHTML,/story-person-ines.*assets\/characters\/lamplighter-ines\.webp.*森の灯り番.*イネス・フェルン/);assert.doesNotMatch(rootMock.innerHTML,/story-person-malena/);progress.best[1]=1;}if(id==='frost'){assert.ok(!dungeonOpen(dungeonById.underworld));begin(3);finish();assert.equal(g.modeUnlock,'冥界・10連戦');}}
+  if(id!=='underworld'){const i={forest:1,cave:2,frost:3}[id];assert.ok(duelOpen(i));assert.equal(g.gearReward,dungeonRewards[id].map(key=>itemFor(key).name).join('・'));if(id==='cave'){assert.equal(campaignNext().key,'saphia');assert.match(rootMock.innerHTML,/story-person-gareth.*assets\/characters\/edgeblade\.webp/);click({},'data-saphia-visit');click({},'data-saphia-heard');click({},'data-cedric-return');assert.ok(dungeonOpen(dungeonById.frost))}if(id==='forest'){assert.ok(eligibleBlade(0)&&progress.loot.b0);assert.match(rootMock.innerHTML,/私はイネス・フェルン/);assert.match(rootMock.innerHTML,/story-person-ines.*assets\/characters\/lamplighter-ines\.webp.*森の灯り番.*イネス・フェルン/);assert.doesNotMatch(rootMock.innerHTML,/story-person-malena/);progress.best[1]=1;}if(id==='frost'){assert.ok(!dungeonOpen(dungeonById.underworld));begin(3);finish();assert.equal(g.modeUnlock,'冥界・10連戦');}}
  }
 });
 check(()=>{assert.equal(cardRows[26][0],'骸冠竜の角');assert.equal(allMonsters[15].name,'鉱脈ゴーレム');assert.equal(allMonsters[16].name,'影喰いの王');for(const [f] of dungeonData.additions){assert.match(art('figures',enemySprites[f.name]),/\.webp(?:\?v=\w+)?">$/);assert.equal(monsterDropTable(f).at(-1).rate,cardDropRate(f))}});
@@ -125,7 +125,7 @@ check(()=>{
  assert.equal(g.foe,57);assert.equal(foeDamage(combatFoe(g),'heavy'),15);assert.equal(foeOf(g).hp,48);
  assert.ok(decodeCheckpoint(encodeCheckpoint()));progress.loot.a17=false;assert.ok(eligibleArmor(17));
 });
-check(()=>{startNew();progress.best[0]=1;assert.ok(!duelOpen(1)&&!dungeonOpen(dungeonById.cave));progress.dungeonClears.forest=1;assert.ok(duelOpen(1)&&!dungeonOpen(dungeonById.cave));progress.best[1]=1;assert.ok(dungeonOpen(dungeonById.cave)&&!duelOpen(2));progress.dungeonClears.cave=1;assert.ok(duelOpen(2)&&!dungeonOpen(dungeonById.underworld));assert.ok(!progress.best[2]);assert.equal(campaignNext().key,'frost');progress.dungeonClears.frost=1;assert.equal(campaignNext().key,'sigul');progress.best[3]=1;assert.equal(campaignNext().key,'underworld')});
+check(()=>{startNew();progress.best[0]=1;assert.ok(!duelOpen(1)&&!dungeonOpen(dungeonById.cave));progress.dungeonClears.forest=1;assert.ok(duelOpen(1)&&!dungeonOpen(dungeonById.cave));progress.best[1]=1;assert.ok(dungeonOpen(dungeonById.cave)&&!duelOpen(2));progress.dungeonClears.cave=1;assert.ok(duelOpen(2)&&!dungeonOpen(dungeonById.underworld));assert.ok(!progress.best[2]);assert.equal(campaignNext().key,'saphia');assert.ok(!dungeonOpen(dungeonById.frost));progress.story={saphiaLeadSeen:true};assert.equal(campaignNext().key,'cedric');progress.story.cedricLeadSeen=true;assert.equal(campaignNext().key,'frost');progress.dungeonClears.frost=1;assert.equal(campaignNext().key,'sigul');progress.best[3]=1;assert.equal(campaignNext().key,'underworld')});
 check(()=>{
  startNew();begin(0);const start={...g,nextMove:'jab'};
  const exchange=step(start,'attack',()=>.5);

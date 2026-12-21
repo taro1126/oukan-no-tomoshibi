@@ -60,7 +60,7 @@ vm.runInContext(`
  assert.doesNotMatch(story.merchantLine,/アステラ/);
  {const old=progress,screen=root.innerHTML;progress=normalProgress({xp:0,best:{0:1,1:1},dungeonClears:{forest:1,cave:1}});
   assert.match(campaignHome(),/道具屋の軒先にいる布商人/);assert.ok(!campaignHome().includes(story.merchantLine));
-  showDungeons('frost');assert.ok(!root.innerHTML.includes(story.merchantLine));assert.match(root.innerHTML,/data-start="frost" >/);
+  showDungeons('frost');assert.ok(!root.innerHTML.includes(story.merchantLine));assert.match(root.innerHTML,/data-start="frost" disabled/);
   showShop();assert.match(root.innerHTML,/軒先の布商人.*サフィア・ルクス/);assert.ok(root.innerHTML.includes(story.merchantLine));assert.match(root.innerHTML,/story-person-saphia.*assets.story.finale.saphia.webp/);
   progress=old;root.innerHTML=screen;
  }

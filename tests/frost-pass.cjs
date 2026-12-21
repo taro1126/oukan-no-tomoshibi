@@ -12,7 +12,7 @@ click({},'data-dungeons');
 assert.match(rootMock.innerHTML,/theme-forest.*theme-cave.*theme-frost.*theme-underworld/);
 assert.match(rootMock.innerHTML,/霜の峠.*7連戦.*晶石の洞窟をクリアすると解放.*data-start="frost" disabled/);
 progress.best={0:3,1:3};progress.dungeonClears.forest=1;progress.dungeonClears.cave=1;
-progress.cards[0]=1;
+progress.cards[0]=1;progress.story={saphiaLeadSeen:true,cedricLeadSeen:true};
 assert.ok(dungeonOpen(dungeonById.frost)&&!duelOpen(3)&&!duelOpen(4));
 click({dungeons:'frost'},'data-dungeons');
 assert.match(rootMock.innerHTML,/霜の峠.*7連戦.*frost-pass\.webp.*峠の見張り小屋/);

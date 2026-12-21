@@ -31,7 +31,7 @@
  const targets={
   'data-retry':'replay','data-arena':'gate','data-home':'hub','data-rift-enter':'rift',
   'data-endless':'infinity','data-forge-limit':'forge','data-forge-slots':'forge',
-  'data-true-route':'arrow','data-cedric-return':'arrow','data-gate-duel-start':'sword','data-next':'arrow','data-endless-next':'arrow','data-start':'replay',
+  'data-true-route':'arrow','data-cedric-return':'arrow','data-saphia-visit':'shop','data-gate-duel-start':'sword','data-next':'arrow','data-endless-next':'arrow','data-start':'replay',
   'data-dungeons':'gate','data-roam':'replay','data-roam-open':'gate','data-hunt':'gate',
   'data-recruit-open':'ally','data-recruit-next':'arrow','data-title':'scroll','data-suspend':'scroll','data-hunt-menu':'gate','data-invasion':'flare'
  };
