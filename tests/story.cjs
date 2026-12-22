@@ -9,6 +9,20 @@ vm.runInContext(`
  assert.ok(Object.values(story.rumors).every(lines=>lines.length===1));
  assert.doesNotMatch(Object.values(story.rumors).flat().join(' '),/連戦|クリア|装備し|苔織りの服|巨樹の枝剣|晶洞の穿槍/);
  assert.equal(story.title,'往還の灯火');
+ {const prior=progress;
+  progress=normalProgress({xp:0,best:{0:1,1:1,2:1,3:1},dungeonClears:{forest:1}});
+  assert.match(recruitRumorLine(3,'shop'),/オルドさんの弟子.*まだ戻っていないの.*灯り番さん/);assert.doesNotMatch(recruitRumorLine(3,'shop'),/俺の弟子|くれりゃ|戻ってねえ/);
+  assert.match(recruitRumorLine(3,'forge'),/俺の弟子.*戻ってねえ.*心強いんだがな/);assert.doesNotMatch(recruitRumorLine(3,'forge'),/オルドの弟子|オルドさん/);
+  for(const i of [1,2,3,4])assert.notEqual(recruitRumorLine(i,'shop'),recruitRumorLine(i,'forge'));
+  for(const venue of ['shop','forge',false]){assert.match(recruitRumorLine(2,venue),/魔獣が足を止めた隙に.*布商人.*広場まで/);assert.doesNotMatch(recruitRumorLine(2,venue),/かばって/);}
+  progress=normalProgress({xp:0,best:{0:1,1:1,2:1,3:1},dungeonClears:{forest:1,cave:1,frost:1,underworld:1}});
+  assert.deepEqual(visibleRecruitRumors().map(x=>x.i),[2]);assert.doesNotMatch(recruitHints('shop'),/No. 004|No. 005/);
+  progress.heroUnlocks[2]=true;assert.deepEqual(visibleRecruitRumors().map(x=>x.i),[3]);
+  assert.match(recruitHints('shop'),/トビンさん、無事に戻れて.*灯り番さん/);assert.match(recruitHints('forge'),/トビンを連れ帰ってくれて助かった/);
+  assert.doesNotMatch(recruitHints('shop'),/まだ戻って|坑道の奥にいる/);assert.doesNotMatch(recruitHints('forge'),/戻ってねえ/);
+  progress.heroUnlocks[3]=true;assert.deepEqual(visibleRecruitRumors().map(x=>x.i),[4]);
+  progress.heroUnlocks[4]=true;assert.equal(recruitHints('shop'),'');progress=prior;
+ }
  showCampaignStory('intro');
  assert.match(root.innerHTML,/リュノ村.*小さな市場.*荷車の護衛で北へ.*村の南にあるヴェルナへ.*渡り門.*両方の灯り.*石の回廊が現れる.*いつもより早く門が閉じられた.*翌朝になっても門は開かず.*初めてヴェルナに来た.*門前広場の入口に番兵.*向こうの門の灯りがかすかに見えた/);
  assert.match(root.innerHTML,/story-person-malena.*assets.story.finale.malena.webp.*ユアンの姉.*マレナ・ベルン/);

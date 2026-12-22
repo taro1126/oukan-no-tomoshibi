@@ -680,14 +680,19 @@ function unlockFromTrail(id,state){
  }
 }
 function visibleRecruitRumors(){
- return [{i:1},...recruitRumors.filter(r=>dungeonOpen(dungeonById[r.zone]))].filter(({i})=>!eligibleHero(i));
+ return [{i:1},...recruitRumors.filter(r=>dungeonOpen(dungeonById[r.zone])&&eligibleHero(r.hero))].filter(({i})=>!eligibleHero(i));
+}
+function recruitRumorLine(i,venue){
+ const story=globalThis.kijinStory,voices=story?.merchantRumors;
+ if(i===3&&dungeonClearCount('cave'))return voices?.afterCave?.[venue]||voices?.afterCave?.general||story?.rumors[i]?.[0]||'';
+ return voices?.[venue]?.[i]||story?.rumors[i]?.[0]||'';
 }
 function recruitHints(venue=false){
  const story=globalThis.kijinStory;
  const rumors=visibleRecruitRumors();
  if(!story||!rumors.length)return '';
  return '<details class="recruit-rumors'+(venue?' merchant-rumors':'')+'"><summary>仲間のうわさ</summary><ul>'+rumors.map(({i})=>{
-  const [line]=story.rumors[i];
+  const line=recruitRumorLine(i,venue);
   return '<li><strong>No. '+String(i+1).padStart(3,'0')+' ／ '+heroes[i].name+'</strong><p>'+line+'</p></li>';
  }).join('')+'</ul></details>';
 }
@@ -700,7 +705,7 @@ function merchantWelcome(venue,ordinary){
   progress.story=next;
   if(!save())progress.story=prior;
  }
- return merchantScene(venue,rumor?(venue==='shop'?'いらっしゃい！ ':'')+story.rumors[rumor.i][0]:ordinary)+recruitHints(true);
+ return merchantScene(venue,rumor?(venue==='shop'&&rumor.i!==3?'いらっしゃい！ ':'')+recruitRumorLine(rumor.i,venue):ordinary)+recruitHints(venue);
 }
 const storyPeopleArt=Object.freeze({malena:'assets/story/finale/malena.webp',saphia:'assets/story/finale/saphia.webp',ines:spriteData.figures[heroSprite(2)],gareth:spriteData.figures[heroSprite(3)],sigul:spriteData.figures[enemySprites[foes[3].name]]});
 function storyPerson(id,role,name,quote=''){
@@ -917,7 +922,7 @@ function showCampaignStory(which){
  const still=which==='crossing'&&(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches||globalThis.document?.documentElement?.classList.contains('reduce-effects'));
  const film=which!=='crossing'?'':still?'<img class="gate-film-still" src="'+filmPath+'-poster.webp?v=7" alt="">':
   '<video class="gate-film" src="'+filmPath+'.mp4?v=11" preload="auto" muted autoplay playsinline webkit-playsinline disablepictureinpicture tabindex="-1"></video>';
- const art=illustrated||(which==='intro'?'<img src="assets/locations/arena.webp" alt=""><span class="story-light"></span>':
+ const art=illustrated||(which==='intro'?'<img src="assets/locations/gate-square.webp" alt=""><span class="story-light"></span>':
   ['choice','returning'].includes(which)?'<img class="story-corridor-still" src="assets/ui/gate-corridor.webp?v=1" alt="">':
   '<div class="story-crossing'+(which==='crossing'?' gate-reveal':'')+'"><span class="story-near-halo"></span><span class="story-stone-span"></span><span class="story-rail story-rail-left"></span><span class="story-rail story-rail-right"></span><img src="assets/ui/okan-title-gate.webp" alt=""><span class="story-light"></span><span class="story-travelers"></span>'+film+'</div>');
  const bladePickup=which==='choice'&&path.join('')==='001'?'<figure class="story-item-acquired" role="status">'+specialCatalogArt({icon:'blade'},'story-item-icon')+'<figcaption><small>大切なもの</small><strong>折れた刃</strong><span class="gold">'+(replayEnding&&!replayBladeNew?'入手済み':'入手')+'</span></figcaption></figure>':'';
@@ -987,7 +992,7 @@ function gateForgeHint(){
  if(!needsClues&&!missedBlade)return '';
  const clues=needsClues?'<p>門番のヴァルドから、回廊の修繕を頼まれた。だが崩れた壁のそばだけ灯りの影が妙に揺れるんだ。あいつの当番帳と回廊の点検記録の写しが図鑑にある。『うわさの断片』で読んでみな。何か分かるかもしれん。</p><button type="button" data-catalog-tab="rumor">うわさの断片を読む</button>':'';
  const recovered=['monster','seal','seen'].includes(trueStage());
- const blade=missedBlade?'<p>'+(recovered?'あの晩の戦いの跡が、石の回廊に残っていただろう。気になるものはなかったか？':'向こうの門番がまだ戻っていないそうだ。石の回廊に、何か手がかりは残っていないだろうか？')+'</p><button type="button" data-story-ending>終幕を読み返す</button>':'';
+ const blade=missedBlade?'<p>'+(recovered?'石の回廊にはあの晩の戦いの跡が残ってたろう。気になるものはなかったか？':'向こうの門番がまだ戻ってねえらしい。石の回廊に、何か手がかりが残ってないか、もう一度調べてみな。')+'</p><button type="button" data-story-ending>終幕を読み返す</button>':'';
  return '<aside class="story-note"><p class="kicker">オルド</p>'+clues+blade+'</aside>';
 }
 function writeTrueStage(stage){
@@ -1810,7 +1815,7 @@ const duelPlaces=[
  {name:'渡り門の前',activity:'門を預かる者に会う',stage:'arena-threshold'}
 ];
 const townDuelPlaces=[0,2,4,5];
-const duelVenueArt=['assets/locations/arena.webp','assets/stages/forest.webp','assets/stages/duel-training.webp','assets/stages/frost-pass.webp','assets/locations/arena.webp','assets/ui/okan-title-gate.webp'];
+const duelVenueArt=['assets/locations/gate-square.webp','assets/stages/forest.webp','assets/stages/duel-training.webp','assets/stages/frost-pass.webp','assets/locations/arena.webp','assets/locations/gate-square.webp'];
 const duelPlaceName=i=>duelPlaces[i]?.name||(i===ODD_DUEL?'空間の狭間':'決闘');
 const duelKnown=i=>Boolean(progress.duelSeen[i]||progress.best[i]);
 function duelRequirement(i){return ['','森クリアで解放','洞窟クリアで解放','霜の峠・7連戦をクリアすると解放','冥界クリアで解放','旧闘技場で勝利すると解放'][i]||''}
@@ -2596,7 +2601,7 @@ function slotsForge(){
  '</p><small>鍵だけを使用。お金・カード・素材は減らない。</small>'+end;
 }
 function roomArt(id,cls){
- return '<img class="'+cls+'" src="'+(id==='corridor'?'assets/story/finale/scar.webp':'assets/locations/'+id+'.webp')+'" alt="" width="720" height="230">';
+ return '<img class="'+cls+'" src="'+(id==='corridor'?'assets/story/finale/scar.webp':id==='arena'?'assets/locations/gate-square.webp':'assets/locations/'+id+'.webp')+'" alt="" width="720" height="230">';
 }
 function lockGlyph(){
  return '<svg class="lock-glyph" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><rect x="5" y="10" width="14" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor"/></svg>';
