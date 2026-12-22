@@ -1046,9 +1046,13 @@ function beginTrueBoss(){
  g.rift=true;g.trueBoss=true;g.balanceVersion=2;g.foe=globalThis.oukanTrueBattle.foe.hp;
  startIntent(g);save();fight('attack');
 }
+function memoryReplayCard(action,kind,title,detail,scene,portrait=''){
+ const aria=title+(detail?'（'+detail+'）':'');
+ return '<button type="button" class="story-replay memory-card memory-'+kind+'" data-'+action+' aria-label="'+aria+'"><span class="memory-art" aria-hidden="true"><img class="memory-scene" src="assets/story/finale/'+scene+'.webp" alt="" width="1000" height="465">'+(portrait?'<img class="memory-person" src="'+portrait+'" alt="">':'')+'</span><span class="memory-copy"><strong>'+title+'</strong><small>'+detail+'</small></span><span class="memory-arrow" aria-hidden="true">›</span></button>';
+}
 function trueHomeDoor(){
  if(!trueRouteUnlocked())return '';
- if(trueStage()==='seen')return '<button class="story-replay" type="button" data-true-route>真の終幕を読み返す</button>';
+ if(trueStage()==='seen')return memoryReplayCard('true-route','true','真の終幕を読み返す','灯りがつなぐ帰り道','return');
  return '<nav class="hub-tools catalog-door corridor-door" aria-label="石の回廊">'+roomButton('corridor',!trueStage()?'石の回廊へ':'狭間の調査を続ける',!trueStage()?'崩れた壁の傷を調べる':'帰り道を確かめる','true-route')+'</nav>';
 }
 function campaignStoryNote(heading,line){
@@ -1075,7 +1079,7 @@ function home({afterRecruit=false}={}){
  if(forestCardPending()&&!afterRecruit){showForestCard();return}
  root.innerHTML=homeNavigation()+(afterRecruit&&forestCardPending()?'<section class="card campaign-next"><div><p class="kicker">工房からの呼び出し</p><h2>オルドが待っている</h2><p>森から戻ったら渡したいものがあるそうだ。</p></div><button data-forest-card-meet>工房へ</button></section>':campaignHome())+(globalThis.kijinRTA?.guide(progress,duelOpen(FINAL_DUEL)&&!progress.best[FINAL_DUEL])||'')+loadoutDoor()+
  '<nav class="hub-tools" aria-label="冒険の支度">'+roomButton('shop','道具屋','回復・買い物')+roomButton('forge','工房','作成・カード枠')+'</nav>'+materialMarkPanel('home')+
- adventureHome()+catalogHome()+trueHomeDoor()+((trueStage()==='seen'||!trueAvailable())&&riftOpen()?riftDoor():'')+(globalThis.kijinStory&&progress.best[FINAL_DUEL]?'<button class="story-replay" type="button" data-story-ending>終幕を読み返す</button>'+'':'');
+ adventureHome()+catalogHome()+homeStoryDoors();
 }
 function forestCardPending(){return dungeonClearCount('forest')>0&&!ownedCardCount()}
 function merchantScene(venue,quote,{gift=false}={}){
@@ -1721,7 +1725,12 @@ function riftOpen(){
 }
 function riftDoor(){
  const replay=trueStage()==='seen';
- return '<button type="button" class="story-replay" data-rift-enter>'+(replay?'狭間の記憶（ラウルに再挑戦）':'空間の狭間へ')+'</button>';
+ return memoryReplayCard('rift-enter','rift',replay?'狭間の記憶':'空間の狭間へ',replay?'ラウルに再挑戦':'気配をたどる','rift-depth',replay||duelKnown(ODD_DUEL)?spriteData.figures[enemySprites[foes[ODD_DUEL].name]]:'');
+}
+function homeStoryDoors(){
+ const seen=trueStage()==='seen',route=trueHomeDoor();
+ const memories=(seen?route:'')+((seen||!trueAvailable())&&riftOpen()?riftDoor():'')+(globalThis.kijinStory&&progress.best[FINAL_DUEL]?memoryReplayCard('story-ending','ending','終幕を読み返す','開門と再会の物語','threshold',storyPeopleArt.malena):'');
+ return (seen?'':route)+(memories?'<section class="memory-home" aria-labelledby="memory-home-title"><h2 id="memory-home-title">旅の記憶</h2><nav class="memory-grid" aria-label="旅の記憶">'+memories+'</nav></section>':'');
 }
 function showRift(reveal=false){
  if(!riftOpen())return;
@@ -2166,7 +2175,7 @@ function showEndless(){
  root.querySelector('[data-endless-start]')?.focus();
 }
 // Enemy HP keeps rising; eventually no loadout can one-shot a foe or heal through erosion.
-const endlessPressure=round=>round<11?{heal:10,damage:0}:{heal:Math.max(0,9-Math.floor((round-11)*3/4)),damage:1+Math.floor((round-11)/4)};
+const endlessPressure=round=>round<11?{heal:10,damage:0}:{heal:Math.max(0,9-Math.floor((round-11)/3)),damage:1+Math.floor((round-11)/8)};
 function endlessPressureText(round){
  const rate=endlessPressure(round);
  return rate.damage?'<p class="endless-pressure">侵食：回復 <strong>'+rate.heal*10+'%</strong> ・ 非決着ターンにHP <strong>−'+rate.damage+'</strong></p>':'';

@@ -1012,6 +1012,24 @@ body:has(.battle-live) main>small{display:none}
 .story-note p:last-child{margin:0;font-size:.86rem;line-height:1.55;color:#eadcc9}
 .hero-story-lore{padding-top:.24rem;color:#e4cda8;font-family:serif}
 .story-replay{min-height:44px;margin:12px 0 2px;width:100%;font-size:.85rem}
+.memory-home{margin:16px 0 4px}
+.memory-home h2{margin:0 0 7px;color:#efdab8;font-size:1.12rem}
+.memory-grid{display:grid;gap:7px}
+.memory-grid .memory-card{display:grid;grid-template-columns:minmax(102px,39%) minmax(0,1fr) 16px;align-items:center;gap:10px;min-width:0;min-height:82px;margin:0;padding:0 9px 0 0;text-align:left;overflow:hidden;border:1px solid #906e50;border-radius:10px;background:linear-gradient(105deg,#3b302e,#28242d 76%);box-shadow:0 2px 5px #100d16aa}
+.memory-grid .memory-card.memory-true{border-color:#b79259;background:linear-gradient(105deg,#463a30,#302a2f 75%)}
+.memory-grid .memory-card.memory-rift{border-color:#8268a1;background:linear-gradient(105deg,#403044,#282331 75%)}
+.memory-art{position:relative;align-self:stretch;min-height:82px;display:block;isolation:isolate;overflow:hidden}
+.memory-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 68%,#2d2730 100%);pointer-events:none;z-index:2}
+.memory-scene{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.memory-person{position:absolute;z-index:1;height:96%;width:65%;bottom:0;left:16%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 2px 4px #130e1e)}
+.memory-copy{display:grid;min-width:0;gap:4px;padding:7px 0}
+.memory-copy strong{color:#f9e5bf;font-size:clamp(.8rem,3.6vw,1rem);line-height:1.3;font-weight:750;overflow-wrap:anywhere}
+.memory-copy small{font-size:clamp(.65rem,2.8vw,.77rem);color:#cfc3b7;line-height:1.3;overflow-wrap:anywhere}
+.memory-rift .memory-copy strong,.memory-rift .memory-arrow{color:#e9d6f8}
+.memory-arrow{font-size:1.35rem;color:#e3c18b;text-align:center}
+.memory-grid .memory-card:hover:not(:disabled) .memory-scene{filter:brightness(1.12)}
+@media(max-width:350px){.memory-grid .memory-card{grid-template-columns:34% minmax(0,1fr) 12px;gap:7px;min-height:75px}.memory-art{min-height:75px}}
+
 
 .rta-track strong,.rta-board strong,.rta-finish{font-variant-numeric:tabular-nums}
 .rta-board summary{cursor:pointer;color:var(--gold);min-height:32px}

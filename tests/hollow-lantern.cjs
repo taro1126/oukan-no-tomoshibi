@@ -15,8 +15,9 @@ vm.runInContext("("+(()=>{
  for(const [extra,gain] of [
   [{run:true},3],
   [{endless:endless(0)},3],
-  [{endless:endless(14)},1],
-  [{endless:endless(22)},0],
+  [{endless:endless(14)},2],
+  [{endless:endless(22)},1],
+  [{endless:endless(37)},0],
   [{endless:endless(0),hp:49},1],
   [{endless:endless(0),hp:50},0],
   [{endless:endless(0),perks:{}},0],
