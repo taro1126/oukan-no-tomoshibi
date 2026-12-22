@@ -396,9 +396,9 @@ check(()=>{
  assert.ok(!gearArt('a',11,'x').includes('armor-face-right'));assert.ok(!gearArt('b',7,'x').includes('armor-face-right'));
 });
 check(()=>{
- assert.equal(REDRAWN_ARMOR.size,16);assert.ok(!REDRAWN_ARMOR.has(12));assert.deepEqual([...LEFT_FACING_ARMOR],[12]);
+ assert.equal(REDRAWN_ARMOR.size,16);assert.ok(!REDRAWN_ARMOR.has(12));assert.deepEqual([...LEFT_FACING_ARMOR],[12,21]);
  for(const i of REDRAWN_ARMOR){assert.ok(gearArt('a',i,'x').includes('.webp?v=31'));assert.ok(!gearArt('a',i,'x').includes('armor-face-right'))}
- for(const id of [16,17]){const src=gearArt('a',id,'x');assert.ok(src.includes('a'+id+'-angled.webp'));assert.ok(!src.includes('armor-face-right'))}
+ for(const id of [16,17,21]){const src=gearArt('a',id,'x');assert.ok(src.includes('a'+id+'-angled.webp'));assert.equal(src.includes('armor-face-right'),id===21)}
  assert.ok(!gearArt('a',12,'x').includes('?v=31'));assert.ok(!gearArt('b',16,'x').includes('?v=31'));
 });
 check(()=>{
@@ -930,7 +930,7 @@ check(()=>{
  for(const [id,n] of odd.recipe)progress.materials[id]=n;
  assert.ok(forge('b22'));assert.equal(progress.gold,300);assert.equal(progress.materials[32],0);assert.ok(eligibleBlade(22));assert.ok(gearArt('b',22).includes('b22.webp'));
  const a=forgeRecipes.find(x=>x.id==='a21');progress.gold=1500;for(const [id,n] of a.recipe)progress.materials[id]=n;
- assert.ok(forge('a21'));assert.ok(eligibleArmor(21));assert.ok(gearArt('a',21).includes('a21.webp'));
+ assert.ok(forge('a21'));assert.ok(eligibleArmor(21));assert.ok(gearArt('a',21).includes('a21-angled.webp'));
  const state={...fresh(0,22,21),foe:80,hp:15,nextMove:'jab'};
  assert.equal(step({...state,lastAction:'spell'},'attack',()=>.5).turnDamage.dealt-step(state,'attack',()=>.5).turnDamage.dealt,4);
  assert.equal(step({...state,nextMove:'wall',lastAction:'spell'},'attack',()=>.5).turnDamage.dealt,1);

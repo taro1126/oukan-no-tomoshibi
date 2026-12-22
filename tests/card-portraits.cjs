@@ -13,6 +13,7 @@ for(const [i,f] of allMonsters.entries()){
  assert.ok(Object.hasOwn(cardPortraits,key),f.name);
  for(const mode of ['catalog-art','catalog-large-art','altar-card','battle-card-icon','battle-loot-card']){
   const html=sealedCardArt(i,mode);
+  if(key==='kijin-odd')assert.ok(html.includes((mode==='catalog-large-art'?'assets/cards/sprites/':'assets/enemies/')+'kijin-odd.webp?v=20261223a'));
   const [x,y,z]=cardPortraits[key];
   assert.ok(html.includes('--portrait-x:-'+x+'%;--portrait-y:-'+y+'%;--portrait-scale:'+z+'%'));
   if([...frostRoster,...lateUnderworldRoster].some(([,asset])=>asset===key))assert.ok(!html.includes('<source'),key+' should use existing original');

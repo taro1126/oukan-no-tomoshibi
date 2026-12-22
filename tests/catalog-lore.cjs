@@ -10,6 +10,11 @@ vm.runInContext(`
  const data=oukanCatalogLore;
  const entries={hero:heroes,weapon:blades,armor:armors,enemy:allMonsters,card:allMonsters};
  const texts=[];
+ assert.match(data.armor["奇人の面影衣"],/渡り門を預かるラウルが着ている/);
+ assert.match(data.armor["奇人の面影衣"],/当番札を付ける/);
+ assert.doesNotMatch(data.armor["奇人の面影衣"],/昔|日焼け/);
+ assert.match(data.card["ラウル"],/最後の旅人が渡りきったことを確かめる/);
+ assert.doesNotMatch(data.card["ラウル"],/旅人に下げた手/);
  for(const [kind,list] of Object.entries(entries)){
   assert.equal(Object.keys(data[kind]).length,list.length,kind);
   for(const x of list){
