@@ -12,7 +12,7 @@ assert.equal(catalogEntries('hero')[0].name,'護衛剣士 ユアン');
 assert.match(catalogEntries('hero')[0].lore,/リュノ村.*荷馬車の護衛.*初めてのヴェルナ/);
 const rows=oukanRumorFragments;
 assert.match(rows[1].text,/マレナは南のヴェルナへ、ユアンは北の街道へ/);
-assert.match(rows[7].text,/渡し場の石段に落ちていた通行札/);
+assert.match(rows[7].text,/渡し場の石段に落ちていた通行札/);assert.equal(rows[7].title,'渡し場の拾得記録');assert.equal(rows[7].form,'ledger');
 assert.doesNotMatch(rows.map(x=>x.text).join(" "),/姉さんは北街道ばかり|冥界の川からアステラへ渡れる/);
 for(const form of ['memo','letter','ledger','tag','diary'])for(const cls of ['catalog-art','catalog-large-art','battle-loot-material']){
  const html=rumorArt(form,cls);
@@ -46,6 +46,10 @@ for(let j=2;j<early;j++)assert.ok(awardRumor(win,()=>0));assert.equal(awardRumor
 assert.equal(Object.keys(progress.rumorClippings).length,early);
 assert.equal(awardRumor({end:'loss'},()=>0),null);assert.equal(awardRumor({...win,endless:true},()=>0),null);assert.equal(awardRumor({...win,rift:true},()=>0),null);
 progress.story={ending:'seen'};
+assert.equal(rumorEntries().length,37);
+assert.equal(rumorEntries().filter(x=>x.gateRecord&&x.known).length,7);
+assert.equal(gateCluesRead(),false);
+progress.catalogRead=null;baselineCatalogRead();assert.equal(gateCluesRead(),false);
 assert.ok(awardRumor(win,()=>0));
 while(awardRumor(win,()=>0)){}
 assert.equal(Object.keys(progress.rumorClippings).length,rows.filter(x=>x.stage<6).length);

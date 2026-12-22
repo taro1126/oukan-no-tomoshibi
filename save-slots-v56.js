@@ -86,7 +86,7 @@ function normalProgress(v){
  out.dropSeen=flags(v.dropSeen,gearKeys.map(k=>'gear:'+k).concat(monsterKeys.flatMap(i=>['material:'+i,'card:'+i])));
  out.catalogRead=v.catalogRead==null?null:{};
  if(v.catalogRead&&typeof v.catalogRead==='object'&&!Array.isArray(v.catalogRead)){
-  const limits={hero:heroes.length,weapon:blades.length,armor:armors.length,enemy:allMonsters.length,card:allMonsters.length,special:11,rumor:globalThis.oukanRumorFragments?.length||0};
+  const limits={hero:heroes.length,weapon:blades.length,armor:armors.length,enemy:allMonsters.length,card:allMonsters.length,special:12,rumor:(globalThis.oukanRumorFragments?.length||0)+(globalThis.kijinStory?.gateJournal?.length||0)};
   for(const [kind,n] of Object.entries(limits))for(let i=0;i<n;i++){
    if(kind==='weapon'&&i===ODD_BLADE||kind==='armor'&&i===ODD_ARMOR||(kind==='enemy'||kind==='card')&&i===ODD_CATALOG_ID)continue;
    const key=kind+':'+i,mask=v.catalogRead[key];

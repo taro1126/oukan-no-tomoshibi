@@ -1,8 +1,9 @@
 const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/strict'), path=require('node:path');
 process.chdir(path.resolve(__dirname,'..'));
-const db=new Map(), root={innerHTML:'',listeners:{},addEventListener(k,f){const previous=this.listeners[k];this.listeners[k]=e=>{previous?.(e);f(e)}},querySelector(){return null}};
-const c=vm.createContext({assert,console,document:{getElementById:()=>root},localStorage:{getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v),removeItem:k=>db.delete(k)}});
-for(const f of ['dungeon-data.js','loot-data.js','slot-keys.js','rta.js','story.js','save-slots-v56.js','battle-result-ui.js','true-battle.js','game.js'])vm.runInContext(fs.readFileSync(f,'utf8'),c,{filename:f});
+const box={open:false,innerHTML:'',dataset:{},showModal(){this.open=true},querySelector(){return null}};
+const db=new Map(), root={innerHTML:'',listeners:{},addEventListener(k,f){const previous=this.listeners[k];this.listeners[k]=e=>{previous?.(e);f(e)}},querySelector(s){return s==='#catalog-detail'?box:null}};
+const c=vm.createContext({assert,console,box,document:{getElementById:()=>root},localStorage:{getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v),removeItem:k=>db.delete(k)}});
+for(const f of ['dungeon-data.js','loot-data.js','slot-keys.js','rta.js','story.js','rumor-fragments.js','save-slots-v56.js','battle-result-ui.js','true-battle.js','ending-illustration.js','game.js'])vm.runInContext(fs.readFileSync(f,'utf8'),c,{filename:f});
 vm.runInContext(`
  const click=(ds={},attrs=[])=>root.listeners.click({target:{closest:()=>({dataset:ds,hasAttribute:x=>attrs.includes(x)})}});
  const tap=(a)=>click({},[a]);
@@ -14,11 +15,16 @@ vm.runInContext(`
  progress.cards[0]=1;progress.xp=levels.at(-1);
  assert.equal(catalogComplete(),false);assert.equal(progress.best[FINAL_DUEL],1);
  assert.equal(eligibleHero(2),false);assert.equal(riftOpen(),false);assert.equal(trueAvailable(),true);
- home();assert.match(root.innerHTML,/石の回廊へ/);assert.doesNotMatch(root.innerHTML,/data-rift-enter/);tap('data-true-route');assert.equal(slotRead(activeSlot).progress.story.trueStage,'lesson');assert.equal(riftOpen(),false);
- click({trueStep:'lesson'});assert.equal(slotRead(activeSlot).progress.story.trueStage,'practice');assert.equal(riftOpen(),false);assert.match(root.innerHTML,/縄を通して帰り道/);
+ home();assert.doesNotMatch(root.innerHTML,/石の回廊へ|data-story-journal/);assert.match(root.innerHTML,/回廊の修繕を頼まれたオルド/);openTrueRoute();assert.equal(trueStage(),null);
+ showForge();assert.match(root.innerHTML,/当番帳と回廊の点検記録.*うわさの断片/);assert.match(root.innerHTML,/石の回廊に、何か手がかり.*終幕を読み返す/);progress.story.bladeRecovered=true;assert.doesNotMatch(gateForgeHint(),/何か手がかり/);progress.story.bladeRecovered=false;
+ showCatalog('rumor');assert.match(root.innerHTML,/ヴァルドの当番帳.*石の回廊の点検記録/);
+ const [val,wall]=gateClueIds();showCatalogDetail(val);assert.equal(gateCluesRead(),false);showCatalogDetail(wall);assert.equal(gateCluesRead(),true);
+ assert.ok(slotRead(activeSlot).progress.catalogRead['rumor:'+val]);assert.ok(slotRead(activeSlot).progress.catalogRead['rumor:'+wall]);
+ home();assert.match(root.innerHTML,/scar.webp.*石の回廊へ/);assert.doesNotMatch(root.innerHTML,/data-rift-enter/);tap('data-true-route');assert.equal(slotRead(activeSlot).progress.story.trueStage,'lesson');assert.equal(riftOpen(),false);
+ click({trueStep:'lesson'});assert.equal(slotRead(activeSlot).progress.story.trueStage,'practice');assert.equal(riftOpen(),false);assert.match(root.innerHTML,/荷車の荷を縛る縄.*印をつけた荷縄/);
  click({trueStep:'practice'});assert.equal(slotRead(activeSlot).progress.story.trueStage,'search');assert.equal(riftOpen(),true);assert.equal(catalogComplete(),false);
  showCatalog('enemy');assert.doesNotMatch(root.innerHTML,/data-rift-enter|data-rift-battle/);home();tap('data-true-route');
- assert.match(root.innerHTML,/通行札.*ランタン/);assert.match(root.innerHTML,/通行札が裂け目と同じ光を放つ/);click({trueStep:'search'});assert.equal(trueStage(),'raul');
+ assert.match(root.innerHTML,/通行札.*ランタン/);assert.match(root.innerHTML,/通行札が裂け目と同じ光を放つ/);click({trueStep:'search'});assert.equal(trueStage(),'enter');assert.match(root.innerHTML,/rift-entry.webp.*狭間への一歩/); assert.equal(slotRead(activeSlot).progress.story.trueStage,'enter');home();openTrueRoute();click({trueStep:'enter'});assert.equal(trueStage(),'trace');assert.match(root.innerHTML,/rift-depth.webp.*灯りのない足音/);click({trueStep:'trace'});assert.equal(trueStage(),'raul');assert.match(root.innerHTML,/data-true-actor="raul"/);
  click({trueStep:'raul'});assert.equal(foeOf(g),foes[ODD_DUEL]);assert.equal(g.trueRaul,true);
  g.foe=1;g.nextMove='jab';click({act:'attack'});assert.equal(trueStage(),'monster');assert.ok(progress.best[ODD_DUEL]);
  tap('data-true-route');assert.match(root.innerHTML,/爪の欠片が裂け目と同じ光を放つ/);assert.match(root.innerHTML,/爪の欠片で魔獣を追う/);click({trueStep:'monster'});assert.equal(g.trueBoss,true);
@@ -41,6 +47,6 @@ vm.runInContext(`
  click({trueStep:'seal'});assert.equal(slotRead(activeSlot).progress.story.trueStage,'seen');assert.match(root.innerHTML,/TRUE END/);
  tap('data-home');assert.match(root.innerHTML,/狭間の記憶/);tap('data-rift-enter');assert.match(root.innerHTML,/裂け目はもう閉じている.*ラウルに再挑戦/);
  assert.doesNotMatch(root.innerHTML,/図鑑外|存在しない頁/);tap('data-home');tap('data-true-route');assert.match(root.innerHTML,/TRUE END/);
- assert.equal(allMonsters.includes(oukanTrueBattle.foe),false);
+ assert.equal(allMonsters.includes(oukanTrueBattle.foe),false);progress.story={ending:'seen',trueStage:'raul'};progress.catalogRead={};assert.ok(trueRouteUnlocked());openTrueRoute();assert.match(root.innerHTML,/入口のない場所/);
  `,c,{filename:'true-route-check'});
  console.log('PASS TRUE END: old save, ordinary catalog, Raul duel, monster checkpoint/loss/retry, co-op forecast, intact catalog/RTA, seal, replay');

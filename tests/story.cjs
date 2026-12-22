@@ -3,7 +3,7 @@ const path=require('node:path');
 const db=new Map();
 const root={innerHTML:'',addEventListener(){},querySelector(){return null}};
 const c=vm.createContext({assert,console,document:{getElementById:()=>root},window:{scrollTo(){}},localStorage:{getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v)}});
-for(const f of ['dungeon-data.js','loot-data.js','slot-keys.js','rta.js','story.js','save-slots-v56.js','battle-result-ui.js','game.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',f),'utf8'),c);
+for(const f of ['dungeon-data.js','loot-data.js','slot-keys.js','rta.js','story.js','rumor-fragments.js','save-slots-v56.js','battle-result-ui.js','game.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',f),'utf8'),c);
 vm.runInContext(`
  const story=kijinStory;
  assert.ok(Object.values(story.rumors).every(lines=>lines.length===1));
@@ -89,7 +89,7 @@ vm.runInContext(`
  delete globalThis.matchMedia;showCampaignStory('crossing');
  continueCampaignStory('crossing');assert.deepEqual(picks(),[0,1,2]);
  continueCampaignStory('choice',9);assert.deepEqual(picks(),[0,1,2]);
- continueCampaignStory('choice',0);assert.match(root.innerHTML,/折れた刃/);
+ continueCampaignStory('choice',0);assert.match(root.innerHTML,/折れた刃/);assert.ok(!progress.story.bladeRecovered);assert.doesNotMatch(root.innerHTML,/story-item-acquired/);
  const record=slotState(0);assert.equal(record.progress.story.endingBeat,'choice');
  assert.equal(record.progress.story.endingChoices.join(),'0');
  progress=record.progress;activeRaw=record.raw;home();assert.match(root.innerHTML,/折れた刃/);
@@ -103,12 +103,13 @@ vm.runInContext(`
  continueCampaignStory('bells');assert.match(root.innerHTML,/サフィア.*リオ.*帰ろう、姉さん/);
  assert.match(root.innerHTML,/街へ帰る道を照らした。.*class="story-end-stamp">終<.*>閉じる</);assert.doesNotMatch(root.innerHTML,/獣の低い唸り声/);
  continueCampaignStory('reunion');assert.match(root.innerHTML,/灯りの届かないところ.*細い光の裂け目がまだ揺らめいていた.*獣の低い唸り声/);assert.doesNotMatch(root.innerHTML,/つづく|story-end-stamp/);assert.equal(progress.story.ending,'pending');
- assert.ok(!endlessOpen());continueCampaignStory('aftermath');assert.equal(progress.story.ending,'seen');assert.ok(endlessOpen());assert.equal(clothMerchantStory(),'');showShop();assert.doesNotMatch(root.innerHTML,/cloth-merchant|サフィア・ルクス/);home();assert.match(root.innerHTML,/渡り門の記録/);
+ assert.ok(!endlessOpen());continueCampaignStory('aftermath');assert.equal(progress.story.ending,'seen');assert.ok(endlessOpen());assert.equal(clothMerchantStory(),'');showShop();assert.doesNotMatch(root.innerHTML,/cloth-merchant|サフィア・ルクス/);home();assert.doesNotMatch(root.innerHTML,/data-story-journal/);
  showGateJournal();assert.match(root.innerHTML,/イネスの覚え書き.*セラの記録.*ヴァルドの当番帳/);
  replayEnding=true;replayGatePath=[];showCampaignStory('ending');continueCampaignStory('ending');assert.equal(progress.story.ending,'seen');
  assert.equal(progress.story.endingBeat,null);assert.equal(progress.story.endingChoices.join(),'0,1,1');
  assert.equal(story.normalize({ending:'pending',endingBeat:'doorstep'}).endingBeat,'choice');
- assert.equal(story.normalize({endingChoices:[2,'1',0]}).endingChoices.join(),'2');
+ assert.equal(story.normalize({endingChoices:[2,'1',0]}).endingChoices.join(),'2');assert.equal(story.normalize({endingChoices:[0,0,1]}).bladeRecovered,true);assert.equal(story.normalize({endingChoices:[0,1,1]}).bladeRecovered,false);assert.equal(story.normalize({endingChoices:[1,0,0]}).bladeRecovered,false);
+ replayEnding=true;replayGatePath=[];showCampaignStory('choice');continueCampaignStory('choice',0);continueCampaignStory('choice',0);assert.ok(!progress.story.bladeRecovered);continueCampaignStory('choice',1);assert.match(root.innerHTML,/story-item-acquired.*story-blade.webp.*折れた刃.*入手/);assert.ok(progress.story.bladeRecovered);assert.ok(slotState(0).progress.story.bladeRecovered);assert.ok(specialCatalogEntries().some(x=>x.id===11));replayEnding=false;
  for(let mask=0;mask<16;mask++){
   const party=Object.fromEntries(['sera','ines','gareth','edren'].map((key,i)=>[key,Boolean(mask & (1<<i))]));
   for(const a of [0,1,2])for(const b of [0,1,2])for(const d of [0,1,2]){

@@ -1387,3 +1387,22 @@ img.slot-key-icon.is-frost-key.frost-key-26{filter:hue-rotate(258deg) saturate(.
 .material-bag-source img{width:54px;height:54px;object-fit:contain}.material-bag-source div{min-width:0}.material-bag-source small{display:block;font-size:.73rem}
 .material-bag-uses .material-bag-art img{width:52px;height:52px}
 @media(max-width:340px){.material-bag-scroll{padding:8px}.material-bag-grid{gap:4px}.material-bag-art{height:51px}}
+
+/* True-route scenery uses the same detailed artwork as the main finale. */
+.true-route .true-route-art { aspect-ratio: 2.15; }
+.true-route .true-route-art .true-route-plate { object-fit:cover; object-position:center; }
+.true-route .true-route-art .true-route-actor { position:absolute; z-index:2; bottom:1%; width:39%; height:91%; object-fit:contain; object-position:center bottom; filter:drop-shadow(0 3px 8px #17121eaa); }
+.true-route .true-route-art [data-true-actor="yuan"],.true-route .true-route-art [data-true-actor="malena"] { left:3%; right:auto; }
+.true-route .true-route-art [data-true-actor="raul"] { right:3%; left:auto; }
+.true-route .true-clue-card { display:flex; justify-content:center; align-items:center; gap:14px; padding:10px 16px; background:radial-gradient(ellipse at 25% 55%,#72538f66,transparent 64%),#252134; }
+.true-route .true-clue-card .rift-resonance-item {width:70px;height:70px;object-fit:contain;}
+.true-route .true-clue-card figcaption {display:grid;gap:5px;text-align:left;}
+.true-route .true-clue-card figcaption small {color:#cbbbdd;font-size:.76rem}
+.battle-screen .rift-faceoff,.battle-screen .true-faceoff {background:linear-gradient(0deg,#191421b5,#19142118),url("assets/story/finale/rift-depth.webp") center 62%/cover no-repeat;border-color:#765893}
+
+.story-item-acquired{display:flex;align-items:center;gap:12px;margin:1rem 0;padding:.55rem .8rem;border:1px solid #977c50;border-radius:9px;background:linear-gradient(135deg,#443831,#292330)}
+.story-item-acquired .story-item-icon{width:76px;height:76px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 5px #17121caa)}
+.story-item-acquired figcaption{display:grid;gap:4px;min-width:0}
+.story-item-acquired figcaption small{color:#d7bc83;font-size:.76rem}
+.story-item-acquired figcaption strong{font-size:1.02rem;color:#f4e4c4}
+.story-item-acquired figcaption .gold{font-size:.82rem}

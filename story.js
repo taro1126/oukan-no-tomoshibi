@@ -64,7 +64,7 @@ globalThis.kijinStory=(()=>{
      ],
      [
       "折れた刃を照らす",
-      "刃の根元に、何度も研ぎ直した跡がある。",
+      "刃の根元に、何度も研ぎ直した跡がある。ユアンは刃を抜き、布に包んで持ち帰ることにした。",
       {
        "edren": "エドレン「俺が研いだ。ラウルの剣だ。あいつ、自分の剣だけは手入れを後回しにした」"
       }
@@ -347,20 +347,31 @@ globalThis.kijinStory=(()=>{
  const trueEnding=Object.freeze({
   monsterName:'裂界の魔獣',
   monsterReading:'れっかいのまじゅう',
-  lesson:endingBeat('崩れた壁の傷を調べる',[
-   ['渡り門の記録','両側の灯りがともり、石の回廊が戻った。あの晩の爪痕のそばだけ、風もないのに影が揺れている。'],
-   ['ユアン','冥界で拾った札が、さっきからここでだけ震える。傷のそばまで近づけてみよう。']
+  lesson:endingBeat('帰っていない門番',[
+   ['ヴァルド','当番帳も読んだか。ラウルは向こうの門を守っていた。あの日から、どちらの門にも戻っていない。生きていれば、迎えに行きたいんだが……。'],
+   ['石の回廊','三本の爪痕の先、崩れた壁の向こうに細い揺らぎが残っている。手をかざしても何も起きない。'],
+   ['ユアン','そういえば、冥界の渡し場に落ちていた通行札。崩れた壁に近づいたときだけ、さっきから震えている。']
   ],'通行札を傷にかざす'),
   practice:endingBeat('先に、帰り道を',[
-   ['石の回廊','札を寄せると影が細く開き、離すと閉じた。ユアンが踏み出しかけたところで、マレナが腕をつかんだ。'],
-   ['マレナ','行けるのと帰れるのは別でしょ。まず縄だけ。私がこっちで持ってる。'],
-   ['ヴァルド','灯りは置いたままにしろ。いったん閉じても、同じ場所へ開けるか確かめよう。']
-  ],'縄を通して帰り道を確かめる'),
-  search:endingBeat('帰っていない人',[
-   ['渡り門の記録','裂け目を閉じて開き直しても、同じ縄が戻ってきた。石の回廊の側には、マレナの灯りが見えている。二人はもう一度、通行札を傷にかざした。'],
-   ['ヴァルド','この印、ラウルの札かもしれない。この光をたどれ。帰りは石の回廊の灯りを目印にしろ。'],
-   ['マレナ','ランタンはここに置いとくね。帰ってくるまで消さないよ。']
-  ],'通行札でラウルを迎えに行く'),
+   ['石の回廊','札を寄せると影が細く開き、奥に石の足場が見えた。離すと閉じた。ユアンが踏み出しかけたところで、マレナが腕をつかんだ。'],
+   ['マレナ','行けるのと帰れるのは別でしょ。荷車の荷を縛る縄を持ってきたの。端に結び目を作って、まず向こうの足場に置いてみよう。'],
+   ['ヴァルド','人はまだ入るな。ランタンはここに置いたまま、一度閉じて開き直す。同じ縄が見えれば、同じ場所に戻れると分かる。']
+  ],'印をつけた荷縄で確かめる'),
+  search:endingBeat('通行札の刻印',[
+   ['渡り門の記録','縄を裂け目のすぐ向こうに置き、札を離した。もう一度開くと、結び目のある同じ縄が足場に残っていた。ユアンは手を伸ばして引き戻した。石の回廊の側には、マレナの灯りが見えている。'],
+   ['ヴァルド','待て、その札の端の切り欠き……ラウルの通行札だ。落とした場所と持ち主がどこかで繋がっているのかもしれん。だが、先に何があるかは分からない。'],
+   ['マレナ','ランタンはここに置いとくね。帰り道が分からなくなったら進んじゃだめだよ。']
+  ],'裂け目をもう一度開く'),
+  enter:endingBeat('狭間への一歩',[
+   ['石の回廊','裂け目が人ひとり通れる幅まで静かに広がった。ユアンは剣を手に、向こう側の石に片足を置いた。'],
+   ['狭間','石の床を踏んだはずなのに、風の音が途切れた。底の見えない暗がりに、壊れた階段やアーチが浮かんでいる。振り返ると、裂け目の向こうにマレナのランタンが揺れていた。まだ帰れる。'],
+   ['ユアン','札をこっちに向けると、光が強くなる。……あの石段の先か。']
+  ],'札の光をたどる'),
+  trace:endingBeat('灯りのない足音',[
+   ['狭間','崩れた足場を一つずつ越えるにつれ、通行札の光が強まった。道の先に、ひとつだけ広い石の台がある。'],
+   ['ユアン','……誰かいるのか？'],
+   ['狭間','石を踏む靴音がした。台の奥で、人の影がこちらへ振り向いた。抜きかけた剣が、薄く光を返す。']
+  ],'人影に近づく'),
   raul:endingBeat('入口のない場所',[
    ['ラウル','……自分から来たのか？　ここには入口も出口もないんだが。'],
    ['ユアン','なかったから、開けてきた。迎えに来たんだ。'],
@@ -464,7 +475,7 @@ globalThis.kijinStory=(()=>{
  const oddLine='「門の片側だけで、閉じた夜のことが分かると思うかい？」';
  function normalize(raw){
   const heard=Array.isArray(raw?.rumorsHeard)?[1,2,3,4].filter(i=>raw.rumorsHeard.includes(i)):[];
-  return {introPending:raw?.introPending===true,ending:['pending','seen'].includes(raw?.ending)?raw.ending:null,endingBeat:raw?.endingBeat==='doorstep'?'choice':endingOrder.includes(raw?.endingBeat)?raw.endingBeat:null,endingChoices:gatePath(raw?.endingChoices),rumorsHeard:heard,saphiaLeadSeen:raw?.saphiaLeadSeen===true,cedricLeadSeen:raw?.cedricLeadSeen===true,trueStage:['lesson','practice','search','raul','monster','seal','seen'].includes(raw?.trueStage)?raw.trueStage:null};
+  return {introPending:raw?.introPending===true,ending:['pending','seen'].includes(raw?.ending)?raw.ending:null,endingBeat:raw?.endingBeat==='doorstep'?'choice':endingOrder.includes(raw?.endingBeat)?raw.endingBeat:null,endingChoices:gatePath(raw?.endingChoices),bladeRecovered:raw?.bladeRecovered===true||gatePath(raw?.endingChoices).join('')==='001',rumorsHeard:heard,saphiaLeadSeen:raw?.saphiaLeadSeen===true,cedricLeadSeen:raw?.cedricLeadSeen===true,trueStage:['lesson','practice','search','enter','trace','raul','monster','seal','seen'].includes(raw?.trueStage)?raw.trueStage:null};
  }
  return Object.freeze({title,heroLore,recruits,recruitPlaces,heroChallenge,records,scenes,endingOrder,gatePath,gateMenu,gateChoice,gateReturn,gateReturnTitle,gateJournal,trueEnding,forgeGift,merchantLine,rumors,duelNames,atTheGate,whiteHornLine,sigulReward,sigulVisit,sigulDescent,caveRoadWin,cedricLead,beforeGateDuel,gateDecision,frostFirst,frostLegacyFirst,beforeGod,firstClear,riftLine,riftRecord,godLine,godReplies,oddLine,normalize});
 })();

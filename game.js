@@ -568,7 +568,7 @@ function faceoff(g,f,animateGear=false){
  const flash=g.turnDamage&&(g.lastAction==='guard'&&g.a===GOD_ARMOR&&hasGodEngraving('a18')?'ward':(g.lastAction==='attack'||g.lastAction==='spell')&&g.b===GOD_BLADE&&hasGodEngraving('b18')?(g.lastAction==='spell'?'special':'slash'):'');
  const arena=!g.run&&!g.wild&&!g.rift&&!g.endless&&!g.targeted&&!g.flickFoe;
  const tide=g.trueBoss&&g.foe*2<=f.hp;
- const backdrop=g.trueBoss?' true-faceoff'+(tide?' true-faceoff-rupture':''):arena?' arena-faceoff'+(duelPlaces[g.e]?' '+duelPlaces[g.e].stage:''):
+ const backdrop=g.trueBoss?' true-faceoff'+(tide?' true-faceoff-rupture':''):g.rift?' rift-faceoff':arena?' arena-faceoff'+(duelPlaces[g.e]?' '+duelPlaces[g.e].stage:''):
   g.run&&run?.def?' trail-faceoff':'';
  const sprite=(g.trueBoss?'<img class="foe-sprite" src="'+globalThis.oukanTrueBattle.sprite+'" alt="">':art('figures',enemySprites[f.name],'foe-sprite'))||'<span class="badge" aria-hidden="true">'+f.symbol+'</span>';
  const raul=g.trueBoss?'<span class="true-raul'+(globalThis.oukanTrueBattle.isCover(g,g.nextMove)?' true-raul-ready':'')+'">'+art('figures',enemySprites[foes[ODD_DUEL].name],'true-raul-sprite')+'</span>':'';
@@ -878,7 +878,7 @@ function tapLoadout(b){
  }
  return true;
 }
-let replayEnding=false, replayGatePath=[], storyDisplayed=null;
+let replayEnding=false, replayGatePath=[], storyDisplayed=null, replayBladeNew=false;
 function gateParty(){return {sera:eligibleHero(1),ines:eligibleHero(2)||Number(progress.dungeonClears?.forest)>0,inesPresent:eligibleHero(2),gareth:eligibleHero(3),edren:eligibleHero(4)}}
 function showCampaignStory(which){
  const story=globalThis.kijinStory;
@@ -908,10 +908,11 @@ function showCampaignStory(which){
  const art=illustrated||(which==='intro'?'<img src="assets/locations/arena.webp" alt=""><span class="story-light"></span>':
   ['choice','returning'].includes(which)?'<img class="story-corridor-still" src="assets/ui/gate-corridor.webp?v=1" alt="">':
   '<div class="story-crossing'+(which==='crossing'?' gate-reveal':'')+'"><span class="story-near-halo"></span><span class="story-stone-span"></span><span class="story-rail story-rail-left"></span><span class="story-rail story-rail-right"></span><img src="assets/ui/okan-title-gate.webp" alt=""><span class="story-light"></span><span class="story-travelers"></span>'+film+'</div>');
+ const bladePickup=which==='choice'&&path.join('')==='001'?'<figure class="story-item-acquired" role="status">'+specialCatalogArt({icon:'blade'},'story-item-icon')+'<figcaption><small>大切なもの</small><strong>折れた刃</strong><span class="gold">'+(replayEnding&&!replayBladeNew?'入手済み':'入手')+'</span></figcaption></figure>':'';
  const controls=menu.length?'<div class="story-decisions" role="group" aria-label="行動を選ぶ">'+menu.map((label,i)=>'<button type="button" data-gate-choice="'+i+'">'+label+'</button>').join('')+'</div>':
   '<button type="button" data-story-continue="'+which+'">'+(s.action||'向こうの門へ進む')+'</button>';
  root.innerHTML='<section class="card campaign-story story-'+s.theme+'" aria-labelledby="campaign-story-title"><div class="story-gate'+(illustrated?' story-gate-illustrated':'')+'"'+(illustrated?'':' aria-hidden="true"')+'>'+art+'</div>'+
-  '<div class="story-leaf"><p class="kicker">'+story.title+(which==='aftermath'?'':' ／ ')+(which==='intro'?'序幕':which==='aftermath'?'':'終幕')+(which==='choice'&&path.length<3?' ・ '+(path.length+1)+' / 3':'')+'</p><h2 id="campaign-story-title" tabindex="-1">'+title+'</h2>' +lines.map((line,i)=>'<p>'+line+'</p>'+(which==='intro'&&i===0?storyPerson('malena','ユアンの姉','マレナ・ベルン'):'' )).join('')+(which==='reunion'?'<p class="story-end-stamp">終</p>':'')+controls+'</div></section>';
+  '<div class="story-leaf"><p class="kicker">'+story.title+(which==='aftermath'?'':' ／ ')+(which==='intro'?'序幕':which==='aftermath'?'':'終幕')+(which==='choice'&&path.length<3?' ・ '+(path.length+1)+' / 3':'')+'</p><h2 id="campaign-story-title" tabindex="-1">'+title+'</h2>' +lines.map((line,i)=>'<p>'+line+'</p>'+(which==='intro'&&i===0?storyPerson('malena','ユアンの姉','マレナ・ベルン'):'' )).join('')+bladePickup+(which==='reunion'?'<p class="story-end-stamp">終</p>':'')+controls+'</div></section>';
  if(which==='crossing'&&!replayEnding&&globalThis.kijinRTA?.displayVisible&&progress.rta?.gate!=null){
   root.querySelector('#campaign-story-title')?.insertAdjacentHTML?.('afterend','<p class="gold" role="status">開門RTA：'+globalThis.kijinRTA.format(progress.rta.gate)+'</p>');
  }
@@ -937,7 +938,10 @@ function continueCampaignStory(which,selection){
   if(which!=='intro'&&nextBeat){showCampaignStory(nextBeat);if(nextBeat==='returning')playGameSound('gateBell');if(nextBeat==='bells')playGameSound('gateBellAnswer')}
   else {storyDisplayed=null;home()}
  }
+ const picksUpBlade=which==='choice'&&path.join('')==='001';
  if(replayEnding&&which!=='intro'){
+  replayBladeNew=false;
+  if(picksUpBlade&&!story.normalize(prior).bladeRecovered){progress.story={...story.normalize(prior),bladeRecovered:true};if(!save()){progress.story=prior;return}replayBladeNew=true;}
   replayGatePath=nextBeat?path:[];if(!nextBeat)replayEnding=false;
   advance();return;
  }
@@ -949,20 +953,30 @@ function continueCampaignStory(which,selection){
  if(which==='intro')next.introPending=false;
  else if(nextBeat){next.ending='pending';next.endingBeat=nextBeat;next.endingChoices=path}
  else {next.ending='seen';next.endingBeat=null;next.endingChoices=path}
+ if(picksUpBlade)next.bladeRecovered=true;
  progress.story=next;
  if(!save()){progress.story=prior;if(beginJourney||openingGate){if(raceBefore)progress.rta=raceBefore;else delete progress.rta;}return}
  advance();
 }
 function showGateJournal(){
- const story=globalThis.kijinStory;if(!story||progress.story?.ending!=='seen'||!progress.best[FINAL_DUEL])return;
- root.innerHTML='<section class="card campaign-story"><div class="story-leaf"><h2 tabindex="-1">渡り門の記録</h2>'+
- story.gateJournal.map(([name,line])=>'<details class="story-note"><summary>'+name+'</summary><p>'+line+'</p></details>').join('')+trueHomeDoor()+
- '<button type="button" data-home>拠点へ戻る</button></div></section>';
- root.querySelector('h2')?.focus({preventScroll:true});
+ if(progress.story?.ending==='seen'&&globalThis.oukanRumorFragments?.length)showCatalog('rumor');
 }
 const trueStage=()=>progress.story?.trueStage||null;
 function trueAvailable(){
  return progress.story?.ending==='seen'&&Boolean(progress.best[FINAL_DUEL])&&Boolean(globalThis.kijinStory?.trueEnding)&&Boolean(globalThis.oukanTrueBattle);
+}
+// Seven story records are granted at the normal ending; only two need to be read.
+const gateClueIds=()=>[2,6].map(i=>(globalThis.oukanRumorFragments?.length||0)+i);
+function gateCluesRead(){return Boolean(globalThis.oukanRumorFragments?.length)&&gateClueIds().every(i=>((progress.catalogRead?.['rumor:'+i]||0)&1)!==0)}
+function trueRouteUnlocked(){return trueAvailable()&&(Boolean(trueStage())||gateCluesRead())}
+function gateForgeHint(){
+ if(!trueAvailable())return '';
+ const needsClues=!trueStage()&&!gateCluesRead(),missedBlade=!globalThis.kijinStory.normalize(progress.story).bladeRecovered;
+ if(!needsClues&&!missedBlade)return '';
+ const clues=needsClues?'<p>門番のヴァルドから、回廊の修繕を頼まれた。だが崩れた壁のそばだけ灯りの影が妙に揺れるんだ。あいつの当番帳と回廊の点検記録の写しが図鑑にある。『うわさの断片』で読んでみな。何か分かるかもしれん。</p><button type="button" data-catalog-tab="rumor">うわさの断片を読む</button>':'';
+ const recovered=['monster','seal','seen'].includes(trueStage());
+ const blade=missedBlade?'<p>'+(recovered?'あの晩の戦いの跡が、石の回廊に残っていただろう。気になるものはなかったか？':'向こうの門番がまだ戻っていないそうだ。石の回廊に、何か手がかりは残っていないだろうか？')+'</p><button type="button" data-story-ending>終幕を読み返す</button>':'';
+ return '<aside class="story-note"><p class="kicker">オルド</p>'+clues+blade+'</aside>';
 }
 function writeTrueStage(stage){
  const prior=progress.story;
@@ -971,22 +985,35 @@ function writeTrueStage(stage){
  progress.story=prior;return false;
 }
 function openTrueRoute(){
- if(!trueAvailable())return;
+ if(!trueRouteUnlocked())return;
  if(!trueStage()&&!writeTrueStage('lesson'))return;
  showTrueRoute();
 }
 function trueClueArt(stage){
- const clue=['practice','search'].includes(stage)?{icon:'pass',name:'通行札'}:stage==='monster'?{icon:'claw',name:'爪の欠片'}:null;
+ const clue=['practice','search','enter','trace'].includes(stage)?{icon:'pass',name:'通行札'}:stage==='monster'?{icon:'claw',name:'爪の欠片'}:null;
  if(!clue)return '';
- return '<figure class="rift-resonance" aria-label="'+clue.name+'が裂け目と同じ光を放つ"><div class="rift-resonance-drawing" aria-hidden="true">'+specialCatalogArt(clue,'rift-resonance-item')+
-  '<svg class="rift-resonance-link" viewBox="0 0 120 48"><path class="rift-light-track" d="M4 24h112"/><path class="rift-light-flow" d="M4 24h112"/></svg><svg class="rift-resonance-seam" viewBox="0 0 48 48"><path d="M31 2 17 16l9 8-12 22 18-15-5-10z"/></svg></div><figcaption>'+clue.name+'</figcaption></figure>';
+ return '<figure class="rift-resonance true-clue-card" aria-label="'+clue.name+'が裂け目と同じ光を放つ">'+specialCatalogArt(clue,'rift-resonance-item')+
+  '<figcaption><strong>'+clue.name+'</strong><small>裂け目と同じ光が揺れている</small></figcaption></figure>';
+}
+function trueRouteArt(stage){
+ const plates={lesson:'scar',practice:'scar',search:'scar',enter:'rift-entry',trace:'rift-depth',raul:'rift-depth',monster:'scar',seal:'scar',seen:'return'};
+ const plate=plates[stage]||'scar';
+ const picture='<img class="true-route-plate" src="assets/story/finale/'+plate+'.webp" alt="">';
+ // Reuse the exact three-claw still and its moving rift highlight while examining the breach.
+ const open=['practice','search','monster'].includes(stage)&&globalThis.oukanEndingIllustration?.art;
+ const art=open?globalThis.oukanEndingIllustration.art('aftermath',[],{},{}):picture;
+ const actors=stage==='raul'?artForTrueActor('yuan',spriteData.figures[heroSprite(0)])+artForTrueActor('raul',spriteData.figures[enemySprites[foes[ODD_DUEL].name]]):stage==='practice'?artForTrueActor('malena',storyPeopleArt.malena):'';
+ return '<div class="story-gate true-route-art" data-true-art="'+stage+'" aria-hidden="true">'+art+actors+'</div>';
+}
+function artForTrueActor(id,src){
+ return '<img class="true-route-actor" data-true-actor="'+id+'" src="'+src+'" alt="">';
 }
 function showTrueRoute(){
  if(!trueAvailable()||!trueStage())return;
  const stage=trueStage(),scene=globalThis.kijinStory.trueEnding[stage];
  if(!scene)return;
  g=null;run=null;
- root.innerHTML='<section class="card campaign-story true-route '+(stage==='seen'?'true-complete':'story-night')+'"><div class="story-gate" aria-hidden="true"><img src="assets/'+(stage==='seen'?'locations/arena.webp':['lesson','practice','search','seal'].includes(stage)?'ui/gate-corridor.webp?v=1':'ui/rift-space.svg')+'" alt=""><span class="story-light"></span></div><div class="story-leaf"><p class="kicker">'+(stage==='seen'?'TRUE END':'往還の灯火 ／ 渡り門の記録')+'</p><h2 tabindex="-1">'+scene.heading+'</h2>'+
+ root.innerHTML='<section class="card campaign-story true-route '+(stage==='seen'?'true-complete':'')+'">'+trueRouteArt(stage)+'<div class="story-leaf"><p class="kicker">'+(stage==='seen'?'TRUE END':'往還の灯火 ／ 渡り門の記録')+'</p><h2 tabindex="-1">'+scene.heading+'</h2>'+
   scene.lines.map(([speaker,line])=>speaker?campaignStoryNote(speaker,line):'<p>'+line+'</p>').join('')+trueClueArt(stage)+
   (stage==='seen'?'<button data-home>拠点へ戻る</button>':'<button type="button" data-true-step="'+stage+'">'+scene.action+'</button><button type="button" data-home>拠点へ戻る</button>')+'</div></section>';
  globalThis.scrollTo?.(0,0);root.querySelector('h2')?.focus({preventScroll:true});
@@ -995,7 +1022,9 @@ function advanceTrueRoute(stage){
  if(!trueAvailable()||trueStage()!==stage||g&&!g.end)return;
  if(stage==='lesson'){if(writeTrueStage('practice'))showTrueRoute();return}
  if(stage==='practice'){if(writeTrueStage('search'))showTrueRoute();return}
- if(stage==='search'){if(writeTrueStage('raul'))showTrueRoute();return}
+ if(stage==='search'){if(writeTrueStage('enter'))showTrueRoute();return}
+ if(stage==='enter'){if(writeTrueStage('trace'))showTrueRoute();return}
+ if(stage==='trace'){if(writeTrueStage('raul'))showTrueRoute();return}
  if(stage==='raul'){begin(ODD_DUEL,false,true,true);return}
  if(stage==='monster'){beginTrueBoss();return}
  if(stage==='seal'&&writeTrueStage('seen')){playGameSound('gateBell');showTrueRoute()}
@@ -1007,9 +1036,9 @@ function beginTrueBoss(){
  startIntent(g);save();fight('attack');
 }
 function trueHomeDoor(){
- if(!trueAvailable())return '';
- const label=trueStage()==='seen'?'真の終幕を読み返す':!trueStage()?'石の回廊へ':'狭間の調査を続ける';
- return '<button class="story-replay" type="button" data-true-route>'+label+'</button>';
+ if(!trueRouteUnlocked())return '';
+ if(trueStage()==='seen')return '<button class="story-replay" type="button" data-true-route>真の終幕を読み返す</button>';
+ return '<nav class="hub-tools catalog-door corridor-door" aria-label="石の回廊">'+roomButton('corridor',!trueStage()?'石の回廊へ':'狭間の調査を続ける',!trueStage()?'崩れた壁の傷を調べる':'帰り道を確かめる','true-route')+'</nav>';
 }
 function campaignStoryNote(heading,line){
  return line?'<aside class="story-note"><p class="kicker">'+heading+'</p><p>'+line+'</p></aside>':'';
@@ -1035,7 +1064,7 @@ function home({afterRecruit=false}={}){
  if(forestCardPending()&&!afterRecruit){showForestCard();return}
  root.innerHTML=homeNavigation()+(afterRecruit&&forestCardPending()?'<section class="card campaign-next"><div><p class="kicker">工房からの呼び出し</p><h2>オルドが待っている</h2><p>森から戻ったら渡したいものがあるそうだ。</p></div><button data-forest-card-meet>工房へ</button></section>':campaignHome())+(globalThis.kijinRTA?.guide(progress,duelOpen(FINAL_DUEL)&&!progress.best[FINAL_DUEL])||'')+loadoutDoor()+
  '<nav class="hub-tools" aria-label="冒険の支度">'+roomButton('shop','道具屋','回復・買い物')+roomButton('forge','工房','作成・カード枠')+'</nav>'+materialMarkPanel('home')+
- adventureHome()+catalogHome()+trueHomeDoor()+((trueStage()==='seen'||!trueAvailable())&&riftOpen()?riftDoor():'')+(globalThis.kijinStory&&progress.best[FINAL_DUEL]?'<button class="story-replay" type="button" data-story-ending>終幕を読み返す</button>'+(progress.story?.ending==='seen'?'<button class="story-replay" type="button" data-story-journal>渡り門の記録</button>':'')+'':'');
+ adventureHome()+catalogHome()+trueHomeDoor()+((trueStage()==='seen'||!trueAvailable())&&riftOpen()?riftDoor():'')+(globalThis.kijinStory&&progress.best[FINAL_DUEL]?'<button class="story-replay" type="button" data-story-ending>終幕を読み返す</button>'+'':'');
 }
 function forestCardPending(){return dungeonClearCount('forest')>0&&!ownedCardCount()}
 function merchantScene(venue,quote,{gift=false}={}){
@@ -1275,7 +1304,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.di
  if(b.dataset.trueStep!==undefined){advanceTrueRoute(b.dataset.trueStep);return}
  if(b.dataset.gateChoice!==undefined){continueCampaignStory('choice',Number(b.dataset.gateChoice));return}
  if(b.dataset.storyContinue!==undefined){continueCampaignStory(b.dataset.storyContinue);return}
- if(b.hasAttribute('data-story-ending')){replayEnding=progress.story?.ending==='seen';replayGatePath=[];showCampaignStory('ending');return}
+ if(b.hasAttribute('data-story-ending')){replayEnding=progress.story?.ending==='seen';replayGatePath=[];replayBladeNew=false;showCampaignStory('ending');return}
  if(b.hasAttribute('data-story-journal')){showGateJournal();return}
  if(b.hasAttribute('data-opening-start')){
   showTitle();window.scrollTo(0,0);root.querySelector('[data-save-slot]')?.focus({preventScroll:true});return;
@@ -1539,7 +1568,7 @@ const catalogReadKey=(kind,id)=>kind+':'+id;
 const catalogReadBits=(kind,x)=>kind==='special'?(x.revealed?3:1):1|catalogAddenda(kind,catalogLoreName(kind,x)).reduce((bits,[m])=>bits|(2<<catalogMilestones.indexOf(m)),0);
 function catalogUnread(kind,x){
  if(!x.known)return false;
- const read=progress.catalogRead===null?1:progress.catalogRead?.[catalogReadKey(kind,x.id)]||0;
+ const read=progress.catalogRead===null?(x.gateRecord?0:1):progress.catalogRead?.[catalogReadKey(kind,x.id)]||0;
  return (read&catalogReadBits(kind,x))!==catalogReadBits(kind,x);
 }
 function catalogNewCounts(){
@@ -1547,7 +1576,7 @@ function catalogNewCounts(){
 }
 function baselineCatalogRead(){
  if(progress.catalogRead!==null)return;
- progress.catalogRead=Object.fromEntries(Object.keys(catalogLabels()).flatMap(k=>catalogDisplay(k).flatMap(g=>g.items).filter(x=>x.known).map(x=>[catalogReadKey(k,x.id),1])));
+ progress.catalogRead=Object.fromEntries(Object.keys(catalogLabels()).flatMap(k=>catalogDisplay(k).flatMap(g=>g.items).filter(x=>x.known&&!x.gateRecord).map(x=>[catalogReadKey(k,x.id),1])));
 }
 function readCatalogEntry(kind,x){
  if(!catalogUnread(kind,x))return;
@@ -1566,12 +1595,13 @@ function catalogRumor(i){
 }
 function specialCatalogEntries(){
  const stage=progress.story?.trueStage;
- const prepared=['search','raul','monster','seal','seen'].includes(stage),revealed=['monster','seal','seen'].includes(stage);
+ const prepared=['search','enter','trace','raul','monster','seal','seen'].includes(stage),revealed=['monster','seal','seen'].includes(stage),finished=stage==='seen';
  const rows=[
   {id:8,known:progress.dungeonClears?.forest>0||prepared,name:'イネスの覆い布',icon:'cover',revealed:progress.story?.ending==='seen',desc:'イネスが腰に下げている煤けた布。ランタンにかぶせると、火を消さずに光だけを隠せる。',lore:progress.story?.ending==='seen'?'閉門の夜、イネスは火を消さず、外から見える光をこの布で隠した。怪物の足が止まった間に、人々は門へ退いた。':''},
   {id:0,known:progress.dungeonClears?.underworld>0||prepared,name:'通行札',revealed,icon:'pass',desc:'冥界の渡し場に落ちていた古い通行札。水に滲んだ印は、渡り門のものと重なる。',lore:revealed?'札の持ち主は、向こうの門を守っていたラウル。ラウルが石の回廊で落とした札。魔獣が現れた裂け目を通って、冥界の渡し場に落ちた。':''},
-  {id:1,known:prepared,name:'マレナのランタン',icon:'lantern',desc:'手入れを重ねたランタン。狭間の奥へ進むとき、帰る方角を見失わないために借りた。'},
-  {id:2,known:revealed,name:'爪の欠片',icon:'claw',desc:'石の回廊で打ち破られた壁の傷に挟まっていた爪。裂け目にかざすと、通行札と同じ光を放つ。'}
+  {id:11,known:Boolean(progress.story?.bladeRecovered||globalThis.kijinStory?.gatePath(progress.story?.endingChoices).join('')==='001'),name:'折れた刃',icon:'blade',revealed,desc:'石の回廊の三本の爪痕のそばから回収された折れた剣の刃。根元には研ぎ跡が残っている。',lore:revealed?'閉門の晩、ラウルが振るった剣の一部。あの夜、彼が最後まで石の回廊に残って戦っていたことを物語る。':''},
+  {id:1,known:prepared,name:'マレナのランタン',icon:'lantern',revealed:finished,desc:'手入れを重ねたランタン。狭間の奥へ進むとき、帰る方角を見失わないために借りた。',lore:finished?'マレナが回廊側に置いて、帰りを待ちながら火を守り続けた灯り。裂け目を開く力はない。ユアンとラウルが戻るための目印になった。':''},
+  {id:2,known:revealed,name:'爪の欠片',icon:'claw',revealed:finished,desc:'石の回廊で打ち破られた壁の傷に挟まっていた爪。裂け目にかざすと、通行札と同じ光を放つ。',lore:finished?'裂界の魔獣が、もともとあった揺らぎを爪で引き裂いた痕跡。通行札と同じように裂け目に反応し、魔獣のいる狭間を探す手がかりとなった。':''}
  ];
  const keys=globalThis.kijinSlotKeys;
  for(const [slot,group] of Object.entries(keys?.config||{}))for(const key of group.keys){
@@ -1580,7 +1610,7 @@ function specialCatalogEntries(){
  }
  return rows.filter(x=>x.known);
 }
-const storyPropArt={pass:'pass',cover:'cover',lantern:'lantern',claw:'claw'};
+const storyPropArt={pass:'pass',cover:'cover',lantern:'lantern',claw:'claw',blade:'blade'};
 function specialCatalogArt(entry,extra){
  if(Object.hasOwn(storyPropArt,entry.icon))return '<img class="special-catalog-art story-prop-art '+extra+'" src="assets/items/story-'+storyPropArt[entry.icon]+'.webp" alt="" decoding="async">';
  if(entry.keyId!==undefined)return '<span class="special-catalog-art '+extra+'">'+slotKeyIcon(entry.keyId)+'</span>';
@@ -1593,7 +1623,10 @@ function rumorStage(p){
  return story.trueStage==='seen'?6:story.ending==='seen'?5:ds.underworld?4:ds.frost?3:ds.cave?2:ds.forest?1:0;
 }
 function rumorEntries(){
- return (globalThis.oukanRumorFragments||[]).map((row,i)=>({known:progress.rumorClippings?.[i]===true,name:row.title,desc:row.text,rumorForm:row.form,group:rumorForms[row.form]}));
+ const existing=(globalThis.oukanRumorFragments||[]).map((row,i)=>({known:progress.rumorClippings?.[i]===true,name:row.title,desc:row.text,rumorForm:row.form,group:rumorForms[row.form]}));
+ if(progress.story?.ending!=='seen'||!globalThis.oukanRumorFragments?.length)return existing;
+ const forms=['memo','diary','ledger','letter','ledger','memo','memo'];
+ return existing.concat((globalThis.kijinStory?.gateJournal||[]).map(([name,desc],i)=>({known:true,name,desc,rumorForm:forms[i]||'memo',group:rumorForms[forms[i]||'memo'],gateRecord:true})));
 }
 function awardRumor(state,rand){
  if(!state||state.end!=='win'||state.trueRaul||state.trueBoss||state.endless||state.rift)return null;
@@ -1654,6 +1687,7 @@ function catalogDisplay(kind,entries=catalogEntries(kind)){
   });
   if(items.length)result.push({label,items});
  };
+ if(kind==='rumor'){add('旅で集めた断片',[...byId.keys()].filter(id=>!byId.get(id).gateRecord));add('開門後の記録',[...byId.keys()].filter(id=>byId.get(id).gateRecord));return result;}
  (catalogSections[kind]||[]).forEach(([label,ids])=>add(label,ids));
  add(catalogSections[kind]?'その他':'',[...byId.keys()]);
  return result;
@@ -1670,7 +1704,7 @@ function isFrostCatalog(kind,x){return frostCatalogIds.includes(x.monsterId??x.c
 function catalogComplete(){return catalogKeys.every(k=>catalogEntries(k).every(x=>x.known||isFrostCatalog(k,x)))}
 function riftOpen(){
  if(globalThis.kijinStory?.trueEnding&&globalThis.oukanTrueBattle){
-  return trueAvailable()&&['search','raul','monster','seal','seen'].includes(trueStage());
+  return trueAvailable()&&['search','enter','trace','raul','monster','seal','seen'].includes(trueStage());
  }
  return progress.best[FINAL_DUEL]===3&&(duelKnown(ODD_DUEL)||catalogComplete());
 }
@@ -1684,7 +1718,7 @@ function showRift(reveal=false){
  g=null;run=null;
  const seen=duelKnown(ODD_DUEL),f=foes[ODD_DUEL];
  root.innerHTML='<section class="card rift-battle rift-chamber'+(reveal?' rift-arrival':'')+'"><div class="catalog-top"><button data-home>← 拠点</button><h2>空間の狭間</h2><span></span></div>'+
- '<div class="rift-tableau"><img class="rift-landscape" src="assets/ui/rift-space.svg" width="900" height="510" alt="">'+
+ '<div class="rift-tableau"><img class="rift-landscape" src="assets/story/finale/rift-depth.webp" width="900" height="510" alt="">'+
  '<strong class="rift-number">石の回廊の向こう</strong>'+art('figures',enemySprites[f.name],'rift-figure'+(seen?'':' is-unknown'))+
  '<div class="rift-inscription"><p class="kicker">'+(trueStage()==='seen'?'狭間の記憶':'空間の狭間')+'</p><h3>'+(seen?f.name:'誰かがいる')+'</h3></div></div>'+
  '<p class="rift-flavor">'+(trueStage()==='seen'?'裂け目はもう閉じている。ラウルと向き合った戦いを思い返す。':'灯りの届かない場所に、人の気配がある。')+'</p>'+
@@ -1768,6 +1802,7 @@ function campaignNext(){
  return {key:'hunt',title:'指名遠征',attr:'data-roam-open',desc:'図鑑で見つけた敵と再戦して、素材やカードを狙える。'};
 }
 function campaignHome(){
+ if(trueAvailable()&&!trueStage()&&!gateCluesRead())return '<section class="card campaign-next"><div><p class="kicker">街のうわさ</p><h2>工房へ</h2><p>回廊の修繕を頼まれたオルドが、話があるらしい。</p></div><button data-forge>進む</button></section>';
  let n=campaignNext();
  if(n.key==='hunt'){
   const next=foes.findIndex((_,i)=>i>=4&&i<=FINAL_DUEL&&!progress.best[i]);
@@ -2517,7 +2552,7 @@ function slotsForge(){
  '</p><small>鍵だけを使用。お金・カード・素材は減らない。</small>'+end;
 }
 function roomArt(id,cls){
- return '<img class="'+cls+'" src="assets/locations/'+id+'.webp" alt="" width="720" height="230">';
+ return '<img class="'+cls+'" src="'+(id==='corridor'?'assets/story/finale/scar.webp':'assets/locations/'+id+'.webp')+'" alt="" width="720" height="230">';
 }
 function lockGlyph(){
  return '<svg class="lock-glyph" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><rect x="5" y="10" width="14" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor"/></svg>';
@@ -2761,7 +2796,7 @@ function showMaterialBag(i=null,back=false){
 }
 function showForge(fromLoadout=false){
  if(!forgeTabOpen(forgeTab))forgeTab='b';
- root.innerHTML='<section class="card forge"><div class="catalog-top">'+(fromLoadout?'<button data-loadout-open>← 装備</button>':'<button data-home>← 拠点</button>')+'<h2>工房</h2><span class="purse">'+goldText()+'</span></div>'+merchantWelcome('forge','素材があるなら見せてみな。何が作れるか、見てやる。')+
+ root.innerHTML='<section class="card forge"><div class="catalog-top">'+(fromLoadout?'<button data-loadout-open>← 装備</button>':'<button data-home>← 拠点</button>')+'<h2>工房</h2><span class="purse">'+goldText()+'</span></div>'+merchantWelcome('forge','素材があるなら見せてみな。何が作れるか、見てやる。')+gateForgeHint()+
   '<nav class="forge-tabs" aria-label="工房のカテゴリ">'+Object.entries(forgeTabs).filter(([key])=>forgeTabOpen(key)).map(([key,label])=>
    '<button type="button" data-forge-tab="'+key+'" aria-pressed="'+(forgeTab===key)+'">'+label+'</button>'
   ).join('')+'</nav>'+materialBagEntry()+
