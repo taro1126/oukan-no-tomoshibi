@@ -904,7 +904,7 @@ function showCampaignStory(which){
  const filmPath='assets/ui/gate-opening';
  const still=which==='crossing'&&(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches||globalThis.document?.documentElement?.classList.contains('reduce-effects'));
  const film=which!=='crossing'?'':still?'<img class="gate-film-still" src="'+filmPath+'-poster.webp?v=7" alt="">':
-  '<video class="gate-film" src="'+filmPath+'.mp4?v=8" preload="auto" muted autoplay playsinline webkit-playsinline disablepictureinpicture tabindex="-1"></video>';
+  '<video class="gate-film" src="'+filmPath+'.mp4?v=11" preload="auto" muted autoplay playsinline webkit-playsinline disablepictureinpicture tabindex="-1"></video>';
  const art=illustrated||(which==='intro'?'<img src="assets/locations/arena.webp" alt=""><span class="story-light"></span>':
   ['choice','returning'].includes(which)?'<img class="story-corridor-still" src="assets/ui/gate-corridor.webp?v=1" alt="">':
   '<div class="story-crossing'+(which==='crossing'?' gate-reveal':'')+'"><span class="story-near-halo"></span><span class="story-stone-span"></span><span class="story-rail story-rail-left"></span><span class="story-rail story-rail-right"></span><img src="assets/ui/okan-title-gate.webp" alt=""><span class="story-light"></span><span class="story-travelers"></span>'+film+'</div>');
@@ -1188,7 +1188,7 @@ function battleResultTablet(state,enemy){
  if(!state.end||state.endless)return '';
  const events=[],unlocks=[],won=state.end==='win';
  const loot=won?[{label:'ゴールド',value:(state.gold??0)+' G'},{label:'経験値',value:state.reward?'＋'+state.reward:progress.xp>=levels.at(-1)?'上限':'＋0'}]:[];
- if(state.modeUnlock)unlocks.push({kind:'mode',label:'行き先・機能',text:state.modeUnlock});
+ if(state.modeUnlock&&state.modeUnlock!=='無限連戦')unlocks.push({kind:'mode',label:'行き先・機能',text:state.modeUnlock});
  if(state.cardWinHeal)events.push({kind:'notice',label:'カード効果',text:'虚ろ灯で HP＋'+state.cardWinHeal});
  if(state.shopUnlock)unlocks.push({kind:'shop',label:'道具屋の品ぞろえ',text:state.shopUnlock,art:state.shopUnlock.split('・').flatMap(name=>goods.filter(x=>!x.gear&&x.name===name).map(x=>'assets/items/'+x.id+'.svg'))});
  if(state.firstCard)unlocks.push({kind:'mode',label:'初カード',text:'工房のカード枠拡張・カード交換'});
@@ -1261,7 +1261,6 @@ function duelResultControls(state){
  }
  const rows=[resultAction('data-retry','もう一戦'),state.rift?resultAction('data-rift-enter','狭間へ戻る'):resultAction('data-arena',state.e===3?'見張り小屋へ戻る':'現地へ戻る',false,state.e)];
  if(state.end==='win'&&state.rift)rows.push(resultAction('data-forge-limit','限界突破へ'));
- else if(state.end==='win'&&state.e===FINAL_DUEL)rows.push(resultAction('data-endless','無限連戦へ'));
  rows.push(resultAction('data-home',progress.story?.ending==='pending'&&state.e===FINAL_DUEL&&!state.rift?'門を見届ける':'拠点へ',true));
  return globalThis.kijinResultUI.actions(rows);
 }
@@ -1447,7 +1446,6 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.di
       progress.story={...globalThis.kijinStory.normalize(progress.story),ending:'pending',endingBeat:null,endingChoices:[]};
       g.finale=globalThis.kijinStory.gateDecision||'俺も行く。門の先を、確かめよう。';g.storySpeaker='渡り門の金剛神 ヴァルド';
      }else g.finale='渡り門が開いた。その先を確かめよう。';
-     g.modeUnlock='無限連戦';
     }
     if(g.rift)rollBreakSeal(g,rand);
     if(!rematchWin&&g.e===ODD_DUEL&&!g.trueRaul){g.finale=globalThis.kijinStory?.riftLine||'渡り門の金剛神を越え、ラウルの一手を読み切った。';g.storySpeaker='ラウル';g.modeUnlock='武器の限界突破';}
@@ -2107,7 +2105,7 @@ function trailResult(){
 }
 
 // Endless scores are isolated from campaign wins, drops, XP and inventory.
-const endlessOpen=()=>Boolean(progress.best[FINAL_DUEL]);
+const endlessOpen=()=>Boolean(progress.best[FINAL_DUEL]&&progress.story?.ending==='seen');
 function endlessTile(){
  const best=progress.endlessRecords[0]?.wins||0;
  return '<article class="dungeon-tile theme-endless"><div class="dungeon-heading"><h3>無限連戦</h3><strong>自己ベスト '+best+'体</strong></div>'+stageArt('endless')+'<p>倒れるまで終わらない、最後の腕試し。</p><button data-endless>無限連戦へ</button></article>';

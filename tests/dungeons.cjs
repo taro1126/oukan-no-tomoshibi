@@ -510,7 +510,7 @@ check(()=>{
  for(let c=0;c<5;c++){progress.hero=c;begin(FINAL_DUEL);assert.equal(g.c,c);assert.ok(rootMock.innerHTML.includes(kijinStory.godReplies[c]));if(c!==0)assert.doesNotMatch(rootMock.innerHTML,/姉さん/);}
  progress.hero=0;begin(FINAL_DUEL);
  finish();assert.ok(rootMock.innerHTML.includes('鬼神の封剣'));assert.ok(rootMock.innerHTML.includes('鬼神の封鎧'));
- assert.ok(eligibleBlade(18)&&eligibleArmor(18)&&endlessOpen());assert.equal(g.modeUnlock,'無限連戦');
+ assert.ok(eligibleBlade(18)&&eligibleArmor(18)&&!endlessOpen());assert.doesNotMatch(rootMock.innerHTML,/無限連戦|data-endless/);assert.match(rootMock.innerHTML,/門を見届ける/);
  showArena();assert.ok(!rootMock.innerHTML.includes('data-enemy="6"')&&!rootMock.innerHTML.includes('奇人'));
  click({enemy:'6'});click({},'data-rift-battle');assert.equal(g,null);
  assert.equal(monsterDropTable(foes[5],1).at(-1).rate,.0075);
@@ -537,7 +537,7 @@ check(()=>{
  assert.ok(!catalogComplete());
  for(const id of lateUnderworldCatalogIds)progress.cards[id]=1;
  assert.ok(catalogComplete());assert.equal(progress.cards[ODD_CATALOG_ID],undefined);
- progress.best[FINAL_DUEL]=2;assert.ok(!riftOpen());assert.ok(endlessOpen());
+ progress.best[FINAL_DUEL]=2;assert.ok(!riftOpen());assert.ok(!endlessOpen());
  progress.best[FINAL_DUEL]=3;
  delete progress.cards[31];assert.ok(!riftOpen());progress.cards[31]=1;assert.equal(cardSlots(),0);assert.ok(riftOpen());
  showCatalog('enemy');assert.ok(!rootMock.innerHTML.includes('data-rift-enter'));assert.ok(!rootMock.innerHTML.includes('奇人'));
@@ -578,7 +578,9 @@ check(()=>{
 check(()=>{
  startNew();progress.endlessRecords=[];showDungeons();assert.ok(!rootMock.innerHTML.includes('無限連戦'));
  click({},'data-endless-start');assert.equal(g,null);
- Object.assign(progress.best,{4:1,5:1,6:1});progress.dungeonClears.underworld=1;
+ Object.assign(progress.best,{4:1,5:1,6:1});progress.dungeonClears.underworld=1;progress.story={ending:'pending'};
+ showDungeons();assert.doesNotMatch(rootMock.innerHTML,/無限連戦/);click({},'data-endless-start');assert.equal(g,null);
+ progress.story={ending:'seen'};
  showDungeons();assert.ok(rootMock.innerHTML.includes('無限連戦'));
  click({},'data-endless');assert.ok(rootMock.innerHTML.includes('歴代ベスト 5'));
  const before=JSON.stringify(progress);click({},'data-endless-start');
@@ -718,7 +720,7 @@ check(()=>{
  assert.ok(rootMock.innerHTML.includes('身代わり札でHP1'));
  finish();click({},'data-next');beginTrail(run.options[0]);assert.equal(g.talismanReady,false);
  g.hp=1;g.nextMove='heavy';click({act:'charge'});assert.equal(g.end,'loss');assert.equal(progress.supplies.talisman,1);
- progress.best[FINAL_DUEL]=1;startEndless();g.hp=1;g.nextMove='heavy';click({act:'charge'});
+ progress.best[FINAL_DUEL]=1;progress.story={ending:'seen'};startEndless();g.hp=1;g.nextMove='heavy';click({act:'charge'});
  assert.equal(g.end,'loss');assert.equal(progress.supplies.talisman,1);
  assert.equal(normalProgress({xp:0,materialTarget:999,supplies:{mark:100,incense:100,talisman:100}}).materialTarget,null);
  assert.deepEqual(Object.values(normalProgress({xp:0,supplies:{mark:100,incense:100,talisman:100}}).supplies),[0,0,10,10,2,0]);
@@ -821,7 +823,7 @@ check(()=>{
  rootMock.listeners.click({target:{closest:()=>confirm}});resume();assert.equal(run,null);assert.equal(g,null);
 });
 check(()=>{
- startNew();progress.best[FINAL_DUEL]=1;startEndless();finish();click({},'data-endless-next');
+ startNew();progress.best[FINAL_DUEL]=1;progress.story={ending:'seen'};startEndless();finish();click({},'data-endless-next');
  const state=JSON.stringify([g.endless.wins,g.endless.foe,g.hp,g.mp,g.rng,g.nextMove]);
  showTitle();assert.equal(openSlotAtTitle(0),true);assert.equal(JSON.stringify([g.endless.wins,g.endless.foe,g.hp,g.mp,g.rng,g.nextMove]),state);
  assert.equal(g.endless.previous,allMonsters.find(f=>f.name===g.endless.foe.name));
