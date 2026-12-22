@@ -101,9 +101,9 @@ vm.runInContext(`
  assert.doesNotMatch(root.innerHTML,/サフィア/);
  continueCampaignStory('returning');assert.match(root.innerHTML,/二つ鳴った.*ロデン.*サフィア/);
  continueCampaignStory('bells');assert.match(root.innerHTML,/サフィア.*リオ.*帰ろう、姉さん/);
- assert.match(root.innerHTML,/街へ帰る道を照らした。.*class="story-end-stamp">終<.*>閉じる</);assert.doesNotMatch(root.innerHTML,/石を引っかく音/);
- continueCampaignStory('reunion');assert.match(root.innerHTML,/灯りの届かないところ.*爪痕から石の粉.*石を引っかく音/);assert.doesNotMatch(root.innerHTML,/つづく|story-end-stamp/);assert.equal(progress.story.ending,'pending');
- assert.ok(!endlessOpen());continueCampaignStory('aftermath');assert.equal(progress.story.ending,'seen');assert.ok(endlessOpen());assert.match(root.innerHTML,/渡り門の記録/);
+ assert.match(root.innerHTML,/街へ帰る道を照らした。.*class="story-end-stamp">終<.*>閉じる</);assert.doesNotMatch(root.innerHTML,/獣の低い唸り声/);
+ continueCampaignStory('reunion');assert.match(root.innerHTML,/灯りの届かないところ.*細い光の裂け目がまだ揺らめいていた.*獣の低い唸り声/);assert.doesNotMatch(root.innerHTML,/つづく|story-end-stamp/);assert.equal(progress.story.ending,'pending');
+ assert.ok(!endlessOpen());continueCampaignStory('aftermath');assert.equal(progress.story.ending,'seen');assert.ok(endlessOpen());assert.equal(clothMerchantStory(),'');showShop();assert.doesNotMatch(root.innerHTML,/cloth-merchant|サフィア・ルクス/);home();assert.match(root.innerHTML,/渡り門の記録/);
  showGateJournal();assert.match(root.innerHTML,/イネスの覚え書き.*セラの記録.*ヴァルドの当番帳/);
  replayEnding=true;replayGatePath=[];showCampaignStory('ending');continueCampaignStory('ending');assert.equal(progress.story.ending,'seen');
  assert.equal(progress.story.endingBeat,null);assert.equal(progress.story.endingChoices.join(),'0,1,1');

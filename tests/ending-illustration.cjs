@@ -1,0 +1,18 @@
+const fs=require('fs'),assert=require('node:assert/strict');
+require('../ending-illustration.js');
+require('../story.js');
+const e=globalThis.oukanEndingIllustration;
+const assets={yuan:'yuan.webp',vald:'vald.webp',malena:'malena.webp',saphia:'saphia.webp'};
+assert.deepEqual(e.describe('returning',[]).portraits,['vald','yuan']);
+assert.deepEqual(e.describe('choice',[2,2,2]).portraits,['vald','yuan']);
+assert.deepEqual(e.describe('arrival',[]).portraits,['malena','yuan']);
+assert.deepEqual(e.describe('reunion',[]).portraits,['yuan','malena']);
+assert.deepEqual(e.describe('bells',[]).portraits,['saphia']);
+assert.match(e.art('returning',[],{},assets),/portrait-1" data-ending-speaker="vald".*portrait-2" data-ending-speaker="yuan"/);
+assert.match(globalThis.kijinStory.scenes.bells.lines.join(''),/リオ、もう少しだけ待っててね/);
+assert.doesNotMatch(globalThis.kijinStory.scenes.bells.lines.join(''),/背が伸び/);
+assert.match(fs.readFileSync(require('path').join(__dirname,'../ending-illustration.css'),'utf8'),/data-ending-speaker="saphia"\] \{ transform: scaleX\(-1\); \}/);
+console.log('PASS finale character staging, orientation and Safia reunion dialogue');
+assert.equal(e.describe('aftermath',[]).plate,'scar');
+assert.match(e.art('aftermath',[],{},assets),/scar\.webp.*ending-rift-light/);
+assert.doesNotMatch(e.art('returning',[],{},assets),/ending-rift-light/);

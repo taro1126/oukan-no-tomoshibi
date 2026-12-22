@@ -695,7 +695,7 @@ function storyPerson(id,role,name,quote=''){
  return '<figure class="story-person story-person-'+id+'"><img src="'+storyPeopleArt[id]+'" alt="" decoding="async"><figcaption><span>'+role+'</span><strong>'+name+'</strong>'+(quote?'<span class="story-person-quote">'+quote+'</span>':'')+'</figcaption></figure>';
 }
 function clothMerchantStory(){
- if(!globalThis.kijinStory)return '';
+ if(!globalThis.kijinStory||progress.story?.ending==='seen'||progress.story?.endingBeat==='aftermath')return '';
  const line=!dungeonClearCount('cave')?'店の軒先で、布商人が包み布のほつれを縫っている。「子どもの上着にするはずだったんだ。向こうに帰れたら、仕立ててやらないとな」':globalThis.kijinStory.merchantLine;
  return '<details class="story-note cloth-merchant"'+(dungeonClearCount('cave')&&!dungeonClearCount('underworld')?' open':'')+'><summary>'+storyPerson('saphia','軒先の布商人','サフィア・ルクス')+'<span class="cloth-merchant-arrow" aria-hidden="true">⌄</span></summary><p>'+line+'</p>'+(dungeonClearCount('cave')&&!saphiaRouteKnown()?'<button type="button" data-saphia-heard>稽古場へ</button>':dungeonClearCount('cave')&&!frostRouteKnown()?'<button type="button" data-cedric-lead>稽古場へ</button>':'')+'</details>';
 }

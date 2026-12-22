@@ -49,13 +49,13 @@
   '212':['footing','edge','魔物へ向き直ったラウルの行方を思うヴァルド','vald'],
   '220':['blade','steel','決闘だけで開門を決めたのではないと話すヴァルド','vald'],
   '221':['echo','side','門番を引き継いだ頃を語るヴァルド','vald','edren'],
-  '222':['threshold','wide','迎えに来たユアンへ道を譲るヴァルド','yuan','vald']
+  '222':['threshold','wide','迎えに来たユアンへ道を譲るヴァルド','vald','yuan']
  };
  const names={yuan:'ユアン',vald:'ヴァルド',sera:'セラ',ines:'イネス',gareth:'ガレス',edren:'エドレン',malena:'マレナ',saphia:'サフィア'};
  const present=(id,party)=>!['sera','ines','gareth','edren'].includes(id)||Boolean(party[id]);
  const stages={
-  aftermath:['echo','distance','灯りの届かない石の回廊の奥'],
-  returning:['footing','edge','欠けた石床を確かめながら街側へ戻るユアンたち','yuan','vald'],
+  aftermath:['scar','wide','三本の爪痕の先、狭間に残る細い裂け目'],
+  returning:['footing','edge','欠けた石床を確かめながら街側へ戻るユアンたち','vald','yuan'],
   bells:['signal','lamp','向こうから鐘の返事が届き、広場の柵が開く','saphia'],
   reunion:['return','wide','最後の人を見送った石の回廊で向き合うユアンとマレナ','yuan','malena']
  };
@@ -88,7 +88,8 @@
   if(!cut)return '';
   const portraits=cut.portraits.filter((id)=>typeof assets[id]==='string'&&assets[id]).map((id,i)=>
    `<img class="ending-illustration-portrait ending-illustration-portrait-${i+1}" data-ending-speaker="${id}" src="${escape(assets[id])}" alt="" decoding="async">`).join('');
-  return `<figure class="ending-illustration" data-ending-scene="${which}" data-ending-path="${cut.path}" data-ending-plate="${cut.plate}" data-ending-frame="${cut.framing}"${cut.deferred?` data-ending-deferred="${cut.deferred}"`:''}><img class="ending-illustration-plate" src="${cut.image}" alt="${escape(cut.subject)}" decoding="async">${portraits}</figure>`;
+  const rift=which==='aftermath'?'<svg class="ending-rift-light" viewBox="0 0 1000 465" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="ending-rift-gradient" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#b99aff" stop-opacity="0"/><stop offset=".28" stop-color="#a78bfa" stop-opacity=".66"/><stop offset=".54" stop-color="#dfcaff"/><stop offset=".82" stop-color="#8265ca" stop-opacity=".6"/><stop offset="1" stop-color="#9c7be8" stop-opacity="0"/></linearGradient><filter id="ending-rift-halo"><feGaussianBlur stdDeviation="5"/></filter></defs><path d="M687 291 Q714 276 731 256 T758 235 L771 218 Q793 211 806 197 L814 184 Q834 177 846 162 L865 141" fill="none" stroke="#8d70dd" stroke-width="10" filter="url(#ending-rift-halo)" opacity=".66"/><path d="M687 291 Q714 276 731 256 T758 235 L771 218 Q793 211 806 197 L814 184 Q834 177 846 162 L865 141" fill="none" stroke="url(#ending-rift-gradient)" stroke-width="2" stroke-linecap="round"/></svg>':'';
+  return `<figure class="ending-illustration" data-ending-scene="${which}" data-ending-path="${cut.path}" data-ending-plate="${cut.plate}" data-ending-frame="${cut.framing}"${cut.deferred?` data-ending-deferred="${cut.deferred}"`:''}><img class="ending-illustration-plate" src="${cut.image}" alt="${escape(cut.subject)}" decoding="async">${rift}${portraits}</figure>`;
  }
  globalThis.oukanEndingIllustration=Object.freeze({art,describe});
 })();

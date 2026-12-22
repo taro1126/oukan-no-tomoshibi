@@ -60,3 +60,19 @@
 /* Face the returning family member, not the edge of the frame. */
 .ending-illustration[data-ending-scene="arrival"] .ending-illustration-portrait[data-ending-speaker="malena"],
 .ending-illustration[data-ending-scene="reunion"] .ending-illustration-portrait[data-ending-speaker="yuan"] { transform: scaleX(-1); }
+
+/* Keep the two foreground figures on the same floor line and at the same visual scale. */
+.story-gate .ending-illustration:is([data-ending-scene="arrival"],[data-ending-scene="returning"],[data-ending-scene="reunion"],[data-ending-path="222"]) .ending-illustration-portrait {
+  width: 39%; height: 91%; bottom: 1%; opacity: 1; object-position: center bottom;
+}
+.story-gate .ending-illustration:is([data-ending-scene="arrival"],[data-ending-scene="returning"],[data-ending-scene="reunion"],[data-ending-path="222"]) .ending-illustration-portrait-1 { right: 3%; left: auto; }
+.story-gate .ending-illustration:is([data-ending-scene="arrival"],[data-ending-scene="returning"],[data-ending-scene="reunion"],[data-ending-path="222"]) .ending-illustration-portrait-2 { left: 3%; right: auto; }
+/* Saphia looks along the corridor toward the distant gate, not into the breach. */
+.ending-illustration .ending-illustration-portrait[data-ending-speaker="saphia"] { transform: scaleX(-1); }
+
+/* The exact same three-claw illustration is used in the post-credits cut.
+   Render only the residual tear as a subtle, live light effect inside the breach. */
+.ending-rift-light { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; animation: ending-rift-breathe 3.8s ease-in-out infinite alternate; }
+@keyframes ending-rift-breathe { from { opacity: .58; } to { opacity: 1; } }
+.reduce-effects .ending-rift-light { animation: none; opacity: .82; }
+@media (prefers-reduced-motion: reduce) { .ending-rift-light { animation: none; opacity: .82; } }
