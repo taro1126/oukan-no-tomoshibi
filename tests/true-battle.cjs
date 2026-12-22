@@ -5,7 +5,9 @@ vm.runInContext(fs.readFileSync(path.join(root,'true-battle.js'),'utf8'),global)
 const battle=global.oukanTrueBattle;
 assert.equal(battle.foe.name,'裂界の魔獣');
 assert.ok(fs.existsSync(path.join(root,battle.sprite)));
-assert.equal(battle.foe.hp,168);
+assert.equal(battle.legacyFoe.hp,168);assert.equal(battle.foe.hp,300);
+assert.equal(battle.foeFor({balanceVersion:2}).hp,300);assert.equal(battle.damageFor(battle.foe,'riftClaw'),24);assert.equal(battle.damageFor(battle.foe,'riftClaw',15),28);assert.equal(battle.damageFor(battle.legacyFoe,'riftClaw',15),13);
+assert.equal(battle.finalPhase({trueBoss:true,balanceVersion:2,foe:150}),true);assert.equal(battle.finalPhase({trueBoss:true,balanceVersion:2,foe:151}),false);
 for(const hp of [168,85,84,1]){
  for(let turn=0;turn<16;turn++){
   const state={trueBoss:true,turn,foe:hp,end:null};

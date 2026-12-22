@@ -13,7 +13,7 @@ vm.runInContext(`
  assert.equal(total(15),1); // Golem core
  assert.equal(total(16),4); // Shadow-King crystal
  assert.equal(total(25),4); // Ferryman coin
- assert.equal(total(34),2); assert.equal(total(38),1); // Optional frost weapon
+ assert.equal(total(34),2);assert.equal(total(19),7);assert.equal(total(18),5);assert.equal(total(1),2);assert.equal(total(22),2); assert.equal(total(38),1); // Optional frost weapon
  assert.equal(total(26),4); // Dragon horn
  assert.equal(total(20),1); // Centipede plate
  assert.equal(total(32),22); // Prestige materials retained
@@ -21,22 +21,26 @@ vm.runInContext(`
   const i=allMonsters.indexOf(f),growth=monsterDropTable(f).find(x=>x.kind==='material');
   assert.ok(growth&&growth.key===i&&growth.rate===(f.frostBoss?1:.8));
   assert.ok(total(i)>0||Object.keys(supplyRecipes).some(id=>supplyMaterialFits(id,i))||i===godMaterialId,'unused material '+growth.name);
+  assert.ok(Object.keys(supplyRecipes).filter(id=>supplyMaterialFits(id,i)).length<=1,'overlapping consumable '+growth.name);
+  if(supplyMaterialFits('heal',i)||supplyMaterialFits('ki',i))assert.equal(f.rank,'common');
+  if(supplyMaterialFits('mark',i)||supplyMaterialFits('incense',i))assert.equal(f.rank,'uncommon');
+  if(supplyMaterialFits('frostSalve',i))assert.ok(frostCatalogIds.includes(i));
  }
- assert.equal(byGear('b10').recipe.map(row=>row.join(':')).join(','),'16:2,15:1,18:2');
- assert.equal(byGear('a10').recipe.map(row=>row.join(':')).join(','),'16:2,20:1,21:2');
- assert.equal(byGear('b22').recipe.map(row=>row.join(':')).join(','),'32:10,31:3,25:2');
+ assert.equal(byGear('b10').recipe.map(row=>row.join(':')).join(','),'16:2,15:1,18:2,19:3');
+ assert.equal(byGear('a10').recipe.map(row=>row.join(':')).join(','),'16:2,20:1,21:2,11:3');
+ assert.equal(byGear('b22').recipe.map(row=>row.join(':')).join(','),'32:10,31:3,25:2,18:3');
  const cleaver=byGear('b24'),spear=blades[23];
- assert.equal(cleaver.recipe.map(row=>row.join(':')).join(','),'38:1,34:2');
- assert.equal(cleaver.price,58);
- progress.materials[38]=1;progress.materials[34]=2;
+ assert.equal(cleaver.recipe.map(row=>row.join(':')).join(','),'38:1,34:2,19:2');
+ assert.equal(cleaver.price,220);
+ progress.materials[38]=1;progress.materials[34]=2;progress.materials[19]=2;
  assert.equal(forgeRecipeVisible(cleaver),false);assert.equal(forge('b24'),false);
  progress.dungeonClears.frost=1;assert.equal(forgeRecipeVisible(cleaver),true);
  assert.match(gearSources('b',24),/工房で作成（霜の峠クリア後）/);
  assert.match(gearStats('b',blades[24]),/ため中の追加被ダメージ−2/);
  assert.equal(weaponAttack(blades[24]),9);assert.equal(weaponAttack(spear),10);
  assert.equal(blades[24].spell,12);assert.equal(weaponCost(blades[24]),3);assert.equal(spear.afterHeavyGuard,4);
- const beforeCleaver=progress.gold;assert.ok(forge('b24'));assert.equal(progress.gold,beforeCleaver-58);
- assert.equal(progress.materials[38],0);assert.equal(progress.materials[34],0);assert.ok(eligibleBlade(24));assert.ok(!forge('b24'));
+ const beforeCleaver=progress.gold;assert.ok(forge('b24'));assert.equal(progress.gold,beforeCleaver-220);
+ assert.equal(progress.materials[38],0);assert.equal(progress.materials[34],0);assert.equal(progress.materials[19],0);assert.ok(eligibleBlade(24));assert.ok(!forge('b24'));
  const trial={...fresh(1,24,2,10,false,3),hp:35,foe:35,nextMove:'heavy'};
  const risk=move=>step({...trial,nextMove:move},'charge',()=>.5).turnDamage.received;
  const beforeRisk=move=>step({...trial,b:23,nextMove:move},'charge',()=>.5).turnDamage.received;

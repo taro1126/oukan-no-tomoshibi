@@ -49,7 +49,7 @@ try{
  assert.equal(g.end,'win');assert.equal(g.gearReward,undefined);assert.equal(dungeonClearCount('frost'),2);
  assert.ok(g.drops.some(x=>x.kind==='slotKey'&&x.keyId===bear));assert.match(catalogEntries('enemy').find(e=>e.monsterId===38).lore,/鍋/);
  progress.dungeonClears.underworld=1;assert.ok(bossHuntPool('frost').includes(38));
- assert.equal(supplyMaterialQuantity('talisman',38),2);progress.materials[38]=2;assert.ok(craftSupply('talisman',38));
+ assert.equal(supplyMaterialQuantity('talisman',38),0);assert.equal(supplyMaterialQuantity('frostSalve',38),2);progress.materials[38]=2;assert.ok(craftSupply('frostSalve',38));
  assert.equal(progress.materials[38],0);progress.bossTickets=1;assert.ok(beginBossHunt('frost',()=>.99));assert.equal(foeOf(g),trail[bear]);assert.equal(progress.bossTickets,0);
  g.foe=1;g.nextMove='bearRecover';click({act:'attack'});assert.ok(g.drops.every(x=>x.kind!=='slotKey'));
  progress.slotKeys={held:{[boar]:true},misses:{[bear]:4}};progress.bossTickets=1;assert.ok(beginBossHunt('frost',()=>.99));

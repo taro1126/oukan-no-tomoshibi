@@ -117,12 +117,12 @@ check(()=>{
  startNew();progress.best[0]=1;progress.best[1]=1;progress.dungeonClears.forest=1;
  assert.ok(!eligibleArmor(17)&&!forgeRecipes.some(r=>r.id==='a17'));
  startTrail('cave');assert.ok(run.depthRules);run.round=4;run.options=[7];pickTrail();
- assert.match(rootMock.innerHTML,/HP 38/);beginTrail(7);assert.equal(g.foe,38);assert.equal(foeOf(g).hp,34);
- assert.equal(foeDamage(combatFoe(g),'heavy'),12);assert.equal(decodeCheckpoint(encodeCheckpoint()).g.depthZone,'cave');
+ assert.match(rootMock.innerHTML,/HP 48/);beginTrail(7);assert.equal(g.foe,48);assert.equal(foeOf(g).hp,34);
+ assert.equal(foeDamage(combatFoe(g),'heavy'),14);assert.equal(decodeCheckpoint(encodeCheckpoint()).g.depthZone,'cave');
  const legacy={...g,depthZone:null,foe:34};assert.equal(combatFoe(legacy).hp,34);
  finish();assert.ok(eligibleArmor(17));assert.match(dropResult(),/晶洞の穿槍.*晶鳴の胴鎧/);
  progress.dungeonClears.frost=1;progress.best[3]=1;startTrail('underworld');run.round=9;run.options=[18];pickTrail();beginTrail(18);
- assert.equal(g.foe,57);assert.equal(foeDamage(combatFoe(g),'heavy'),15);assert.equal(foeOf(g).hp,48);
+ assert.equal(g.foe,85);assert.equal(foeDamage(combatFoe(g),'heavy'),18);assert.equal(foeOf(g).hp,48);
  assert.ok(decodeCheckpoint(encodeCheckpoint()));progress.loot.a17=false;assert.ok(eligibleArmor(17));
 });
 check(()=>{startNew();progress.best[0]=1;assert.ok(!duelOpen(1)&&!dungeonOpen(dungeonById.cave));progress.dungeonClears.forest=1;assert.ok(duelOpen(1)&&!dungeonOpen(dungeonById.cave));progress.best[1]=1;assert.ok(dungeonOpen(dungeonById.cave)&&!duelOpen(2));progress.dungeonClears.cave=1;assert.ok(duelOpen(2)&&!dungeonOpen(dungeonById.underworld));assert.ok(!progress.best[2]);assert.equal(campaignNext().key,'saphia');assert.ok(!dungeonOpen(dungeonById.frost));progress.story={saphiaLeadSeen:true};assert.equal(campaignNext().key,'cedric');progress.story.cedricLeadSeen=true;assert.equal(campaignNext().key,'frost');progress.dungeonClears.frost=1;assert.equal(campaignNext().key,'sigul');progress.best[3]=1;assert.equal(campaignNext().key,'underworld')});
@@ -310,7 +310,7 @@ check(()=>{
  assert.equal(fightGuard(16,0,'wall').turnDamage.dealt,0);assert.equal(fightGuard(17).mp,2);
  assert.equal(fightGuard(17,0,'wall').mp,1);assert.equal(fightGuard(17,9,'jab',11).mp,12);
  assert.ok(gearStats('a',armors[16]).includes('反撃 2'));assert.ok(gearStats('a',armors[17]).includes('気力＋1'));
- progress.materials[10]=2;progress.materials[8]=2;progress.gold=28;assert.ok(forge('a16'));assert.ok(eligibleArmor(16));
+ progress.materials[10]=2;progress.materials[8]=2;progress.materials[5]=2;progress.gold=28;assert.ok(forge('a16'));assert.ok(eligibleArmor(16));
 });
 check(()=>{
  assert.deepEqual(dungeonById.cave.bosses.map(i=>trail[i].name),['鉱脈ゴーレム','晶洞の大百足']);
@@ -325,7 +325,7 @@ check(()=>{
  assert.equal(step({...rapier,nextMove:'wall'},'spell',()=>.5).turnDamage.dealt,4);
  assert.equal(step({...rapier,nextMove:'jab'},'spell',()=>.5).turnDamage.dealt,8);
  assert.ok(gearStats('b',blades[17]).includes('通常攻撃が盾を貫通'));
- assert.equal(forge('b17'),false);progress.gold=48;progress.materials[11]=3;progress.materials[19]=2;
+ assert.equal(forge('b17'),false);progress.gold=139;progress.materials[11]=3;progress.materials[19]=2;assert.ok(!forge('b17'));progress.gold=140;
  assert.ok(forge('b17'));assert.ok(eligibleBlade(17));assert.ok(slotRead(activeSlot).progress.loot.b17);
  assert.ok(catalogDisplay('weapon').find(g=>g.label==='洞窟').items.some(x=>x.id===17));
 });
@@ -493,7 +493,7 @@ check(()=>{
  assert.equal(forgeFlags(entry),'資金・素材不足');
  progress.gold=105;assert.equal(forgeFlags(entry),'素材不足');
  assert.ok(!canForge(entry));
- progress.materials[25]=2;progress.materials[24]=3;progress.gold=104;assert.equal(forgeFlags(entry),'資金不足');
+ progress.materials[25]=2;progress.materials[24]=3;progress.materials[9]=3;progress.materials[22]=2;progress.gold=104;assert.equal(forgeFlags(entry),'資金不足');
  progress.gold=105;assert.equal(forgeFlags(entry),'作成可');assert.ok(forge('a15'));assert.equal(forgeFlags(entry),'入手済み');
 });
 
@@ -580,7 +580,8 @@ check(()=>{
  click({},'data-endless-start');assert.equal(g,null);
  Object.assign(progress.best,{4:1,5:1,6:1});progress.dungeonClears.underworld=1;progress.story={ending:'pending'};
  showDungeons();assert.doesNotMatch(rootMock.innerHTML,/無限連戦/);click({},'data-endless-start');assert.equal(g,null);
- progress.story={ending:'seen'};
+ progress.story={ending:'seen'};showDungeons();assert.doesNotMatch(rootMock.innerHTML,/無限連戦/);click({},'data-endless-start');assert.equal(g,null);
+ progress.story.trueStage='seen';
  showDungeons();assert.ok(rootMock.innerHTML.includes('無限連戦'));
  click({},'data-endless');assert.ok(rootMock.innerHTML.includes('歴代ベスト 5'));
  const before=JSON.stringify(progress);click({},'data-endless-start');
@@ -691,9 +692,9 @@ check(()=>{
   assert.equal(progress.supplies[id],10);assert.equal(buyFromShop(id),null);
   assert.equal(slotRead(activeSlot).progress.supplies[id],10);
  }
- progress.supplies.mark=9;progress.materials[0]=8;
- assert.ok(craftSupply('mark',0));assert.equal(progress.supplies.mark,10);
- assert.ok(!craftSupply('mark',0));assert.equal(progress.materials[0],4);
+ progress.supplies.mark=9;progress.materials[1]=6;
+ assert.ok(!craftSupply('mark',0));assert.ok(craftSupply('mark',1));assert.equal(progress.supplies.mark,10);
+ assert.ok(!craftSupply('mark',1));assert.equal(progress.materials[1],3);
  assert.equal(normalProgress({xp:0,supplies:{mark:12,incense:12}}).supplies.mark,10);
  assert.equal(normalProgress({xp:0,supplies:{mark:12,incense:12}}).supplies.incense,10);
 });
@@ -720,7 +721,7 @@ check(()=>{
  assert.ok(rootMock.innerHTML.includes('身代わり札でHP1'));
  finish();click({},'data-next');beginTrail(run.options[0]);assert.equal(g.talismanReady,false);
  g.hp=1;g.nextMove='heavy';click({act:'charge'});assert.equal(g.end,'loss');assert.equal(progress.supplies.talisman,1);
- progress.best[FINAL_DUEL]=1;progress.story={ending:'seen'};startEndless();g.hp=1;g.nextMove='heavy';click({act:'charge'});
+ progress.best[FINAL_DUEL]=1;progress.story={ending:'seen',trueStage:'seen'};startEndless();g.hp=1;g.nextMove='heavy';click({act:'charge'});
  assert.equal(g.end,'loss');assert.equal(progress.supplies.talisman,1);
  assert.equal(normalProgress({xp:0,materialTarget:999,supplies:{mark:100,incense:100,talisman:100}}).materialTarget,null);
  assert.deepEqual(Object.values(normalProgress({xp:0,supplies:{mark:100,incense:100,talisman:100}}).supplies),[0,0,10,10,2,0]);
@@ -823,7 +824,7 @@ check(()=>{
  rootMock.listeners.click({target:{closest:()=>confirm}});resume();assert.equal(run,null);assert.equal(g,null);
 });
 check(()=>{
- startNew();progress.best[FINAL_DUEL]=1;progress.story={ending:'seen'};startEndless();finish();click({},'data-endless-next');
+ startNew();progress.best[FINAL_DUEL]=1;progress.story={ending:'seen',trueStage:'seen'};startEndless();finish();click({},'data-endless-next');
  const state=JSON.stringify([g.endless.wins,g.endless.foe,g.hp,g.mp,g.rng,g.nextMove]);
  showTitle();assert.equal(openSlotAtTitle(0),true);assert.equal(JSON.stringify([g.endless.wins,g.endless.foe,g.hp,g.mp,g.rng,g.nextMove]),state);
  assert.equal(g.endless.previous,allMonsters.find(f=>f.name===g.endless.foe.name));

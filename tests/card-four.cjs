@@ -32,7 +32,7 @@ vm.runInContext('('+(()=>{
  assert.deepEqual(caps.guardKi,[5,5]);assert.deepEqual(caps.spell,[12,14]);assert.deepEqual(caps.def,[3,3]);assert.deepEqual(caps.heal,[5,5]);
  const worstCases=[[31,16,26,2],[28,38,6,19],[14,30,10,24],[32,25,15,31]];
  const sample=(lv,cards,hero,b,a,rngValue)=>{
-  const init={...fresh(ODD_DUEL,b,a,lv,false,hero,cards),trueBoss:true,rift:true,foe:globalThis.oukanTrueBattle.foe.hp};
+  const init={...fresh(ODD_DUEL,b,a,lv,false,hero,cards),trueBoss:true,rift:true,balanceVersion:2,foe:globalThis.oukanTrueBattle.foe.hp};
   let beam=[init];
   for(let t=0;t<30;t++){
    const next=new Map();

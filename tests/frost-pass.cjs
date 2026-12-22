@@ -45,7 +45,7 @@ for(let turn=0;turn<7;turn++){
  if(finish){
   progress.slotKeys.misses[first]=4;
   assert.equal(foeOf(g).name,'雪崩の大猪');
-  assert.equal(combatFoe(g).hp,47);
+  assert.equal(combatFoe(g).hp,66);
   assert.equal(planIntent({...g,foe:23,turn:0}),'heavy');
   assert.ok(isBoss(combatFoe(g)));
   assert.match(rootMock.innerHTML,/data-music="boss"/);
@@ -58,6 +58,10 @@ for(let turn=0;turn<7;turn++){
  if(!finish){assert.equal(dungeonClearCount('frost'),0);assert.ok(!duelOpen(3));click({},'data-next');}
 }
 assert.equal(dungeonClearCount('frost'),1);
+assert.equal(g.shopUnlock,'雪路膏');assert.match(shopControls(),/雪路膏.*data-buy="frostSalve"/);
+const priorGold=progress.gold;progress.gold=200;progress.supplies.frostSalve=0;
+assert.equal(buyFromShop('frostSalve'),'雪路膏');assert.equal(progress.gold,145);assert.equal(progress.supplies.frostSalve,1);
+assert.ok(buyFromShop('frostSalve'));assert.ok(buyFromShop('frostSalve'));assert.equal(progress.supplies.frostSalve,3);assert.ok(!buyFromShop('frostSalve'));progress.gold=priorGold;progress.supplies.frostSalve=0;
 assert.equal(slotRead(activeSlot).progress.dungeonClears.frost,1);
 assert.ok(duelOpen(3)&&!duelOpen(4));
 assert.equal(allMonsters.length,42);
@@ -65,7 +69,7 @@ assert.equal(allMonsters[32],foes[ODD_DUEL]);
 assert.ok(g.drops.some(x=>x.key===37&&x.name==='雪崩猪の大牙'));
 assert.equal(g.gearReward,'雪踏みの外套');
 assert.ok(eligibleArmor(22));assert.ok(!eligibleBlade(23));
-assert.ok(forge('b23'));assert.equal(progress.materials[37],0);
+progress.gold=Math.max(progress.gold,180);progress.materials[3]=2;assert.ok(forge('b23'));assert.equal(progress.materials[37],0);
 assert.ok(eligibleBlade(23));
 const bat=allMonsters.findIndex(f=>f.name==='晶翼コウモリ'),owl=allMonsters.findIndex(f=>f.name==='吹雪梟');
 const base=fresh(0,STARTER_BLADE,0,10,false,1),owlState=fresh(0,STARTER_BLADE,0,10,false,1,[owl]),batState=fresh(0,STARTER_BLADE,0,10,false,1,[bat]);
@@ -106,7 +110,7 @@ assert.ok(!catalogEntries('enemy').some(x=>x.monsterId===32));
 assert.equal(catalogDisplay('card').at(-2).items[0].id,33);
 progress.trailSeen[frostTrailIds[0]]=true;progress.materials[33]=2;
 assert.equal(supplyMaterialQuantity('frostSalve',33),2);
-assert.ok(craftSupply('frostSalve',33));assert.ok(!buyFromShop('frostSalve'));
+assert.ok(craftSupply('frostSalve',33));assert.ok(!buyFromShop('frostSalve'));assert.doesNotMatch(shopControls(),/data-buy="frostSalve"/);
 const salve=goods.find(x=>x.id==='frostSalve');assert.deepEqual([1,8,20,60].map(lv=>supplyAmount(salve,lv)),[10,14,22,49]);assert.match(supplyDescription(salve),/HPを.*気力を3回復/);
 startTrail('frost');run.round=1;run.lv=20;run.hp=run.max-12;run.mp=8;assert.match(supplyPanel(),/frostSalve.svg.*雪路膏 <b>×1<\/b>.*HP＋12.*気力＋3/);
 assert.ok(useSupply('frostSalve'));assert.equal(run.hp,run.max);assert.equal(run.mp,11);assert.ok(!useSupply('frostSalve'));
