@@ -102,7 +102,7 @@ check(()=>{
  assert.deepEqual([1,2,8,20,60].map(lv=>supplyAmount(heal,lv)),[8,8,12,20,47]);
  progress.xp=levels[19];assert.match(supplyDescription(heal),/HPを20回復/);
  progress.best[0]=1;progress.supplies.heal=2;startTrail('forest');run.round=1;run.hp=run.max-4;pickTrail();
- assert.match(rootMock.innerHTML,/傷薬 ×2（HP ＋4）/);assert.ok(useSupply('heal'));assert.equal(run.hp,run.max);
+ assert.match(rootMock.innerHTML,/heal.svg.*傷薬 <b>×2<\/b>.*HP＋4/);assert.ok(useSupply('heal'));assert.equal(run.hp,run.max);
  assert.equal(useSupply('heal'),false);assert.equal(supplyAmount(ki,60),3);
 });
 check(()=>{startNew();assert.equal(buyFromShop('heal'),null);begin(0);finish();assert.equal(progress.gold,16);assert.ok(rootMock.innerHTML.includes('<dd>16 G</dd>')&&rootMock.innerHTML.includes('result-amount-coin'));assert.equal(buyFromShop('heal'),'傷薬');assert.equal(progress.gold,0);assert.equal(progress.supplies.heal,1);
@@ -168,7 +168,7 @@ check(()=>{
 check(()=>{
  startNew();assert.ok(rootMock.innerHTML.includes('data-arena'));assert.ok(rootMock.innerHTML.includes('data-roam-open'));assert.ok(rootMock.innerHTML.includes('data-dungeons'));assert.ok(!rootMock.innerHTML.includes('data-enemy'));assert.ok(!rootMock.innerHTML.includes('data-start'));assert.ok(!rootMock.innerHTML.includes(foes[0].name));
  click({},'data-arena');assert.ok(rootMock.innerHTML.includes('門前広場の入口'));assert.ok(rootMock.innerHTML.includes('assets/locations/arena.webp'));assert.ok(!rootMock.innerHTML.includes(foes[0].name));assert.ok(!rootMock.innerHTML.includes('data-arena="1"'));
- click({enemy:'0'});assert.ok(rootMock.innerHTML.includes(foes[0].name));assert.ok(rootMock.innerHTML.includes('class="battle-player-level">Lv. '+g.lv));finish();
+ click({enemy:'0'});assert.ok(rootMock.innerHTML.includes(foes[0].name));assert.ok(rootMock.innerHTML.includes('class="battle-player-level">Lv. '+g.lv));assert.match(rootMock.innerHTML,/battle-player-caption.*battle-player-level.*Lv. .*<\/figcaption>/);finish();
  const report=rootMock.innerHTML;
  assert.match(report,/result-amounts.*ゴールド.*経験値.*result-level-up.*戦利品.*火紋の剣.*攻略報酬.*result-unlocks.*森・3連戦.*data-recruit-open/);
  assert.ok(!report.includes(kijinStory.recruits['盾守'])&&!report.includes('data-retry'));assert.ok(report.match(/class="recruit-notice".*?<\/section>/)?.[0].includes('src="'+spriteData.figures[heroSprite(1)]+'"'),'Sera battle result portrait');

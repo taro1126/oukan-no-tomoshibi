@@ -574,7 +574,7 @@ function faceoff(g,f,animateGear=false){
  const raul=g.trueBoss?'<span class="true-raul'+(globalThis.oukanTrueBattle.isCover(g,g.nextMove)?' true-raul-ready':'')+'">'+art('figures',enemySprites[foes[ODD_DUEL].name],'true-raul-sprite')+'</span>':'';
  const proc=animateGear?g.gearProc:null,heroFx=heroWeaponProcs.has(proc)?gearProcArt(proc):'',foeFx=proc&&proc!=='frost'&&!heroFx?gearProcArt(proc):'';
  return '<div class="faceoff'+backdrop+'" aria-hidden="true"><figure class="duelist '+(g.end==='loss'?'is-defeated':'')+'">'+'<div class="duelist-portrait">'+raul+art('figures',heroSprite(g.c??0))+heroFx+'</div>'+
- godEngravingArt(flash)+damagePop(g.turnDamage?.received,'received')+'<figcaption>'+heroDisplayName(g.c??0)+(g.trueBoss?' ＋ ラウル':'')+'</figcaption></figure><figure class="duelist foe-duelist'+(isBoss(f)?' boss-duelist':'')+'"><div class="duelist-portrait">'+sprite+
+ godEngravingArt(flash)+damagePop(g.turnDamage?.received,'received')+'<figcaption><span class="battle-player-caption">'+heroDisplayName(g.c??0)+(Number.isInteger(g.lv)?'<span class="battle-player-level">Lv. '+g.lv+'</span>':'')+'</span>'+(g.trueBoss?' <span class="battle-partner-name">＋ ラウル</span>':'')+'</figcaption></figure><figure class="duelist foe-duelist'+(isBoss(f)?' boss-duelist':'')+'"><div class="duelist-portrait">'+sprite+
  (proc==='frost'?gearProcArt('frost'):proc==='echo'?'':foeFx)+'</div>'+(proc==='echo'?foeFx:'')+
  damagePop(g.turnDamage?.dealt,'dealt')+'<figcaption>'+f.name+'</figcaption></figure></div>';
 }
@@ -1263,7 +1263,7 @@ function fight(focus,animateGear=false){
  const encounterLine=g.turn===0?campaignEncounterLine(g,f):'';
  const foeTitle=g.trueRaul?'ラウル・セヴラン':g.trueBoss&&g.turn===0?'<ruby>裂界<rt>れっかい</rt></ruby>の魔獣':f.name;
  const soundtrack=g.end?'':(g.rift||g.endless||isBoss(f)||isLegend(f)?'boss':'battle');
- root.innerHTML='<section data-music="'+soundtrack+'" class="card battle-screen '+(g.end?'':'battle-live ')+(g.trueBoss?'rift-battle true-boss-screen':g.rift?'rift-battle':g.endless?'dungeon-pick theme-underworld':g.run?'dungeon-pick theme-'+run.def.id:'')+'">'+(g.end?'':'<div class="battle-stage">')+'<div class="encounter-top"><p class="kicker">'+(g.endless?'無限連戦 ・ 第'+(g.endless.wins+(g.end==='win'?0:1))+'戦 ・ ':g.run?run.def.name+' '+(run.round+1)+' / '+run.def.rounds+' ・ ':g.wild?(g.expedition==='boss'?'討伐遠征 / ':g.expedition==='invasion'?'レア乱入 / ':'遠征 / '):g.trueBoss?'終戦 ・ 空間の狭間 / ':g.rift?'空間の狭間 / ':duelPlaceName(g.e)+' / ')+title+'</p><div class="encounter-tools">'+(g.end?'':'<button type="button" data-battle-panel="log" aria-haspopup="dialog" aria-label="戦闘ログ・中断">ログ</button>')+'<button type="button" class="encounter-audio" data-game-audio aria-label="ゲーム全体の音" aria-pressed="false">音 OFF</button></div></div><div class="encounter-name"><h2>'+foeTitle+'</h2>'+(isLegend(f)?'<span class="legend-badge">レジェンド</span>':'')+'</div>'+(encounterLine?'<p class="muted encounter-line">'+encounterLine+'</p>':'')+defeatBanner(g) +faceoff(g,f,animateGear)+'<div class="stats"><div><div class="battle-player-stats"><strong>自分のHP '+g.hp+' / '+g.max+'</strong>'+(Number.isInteger(g.lv)?'<span class="battle-player-level">Lv. '+g.lv+'</span>':'')+'</div>'+fill(g.hp,g.max)+'</div><div class="foe"><strong>敵 HP '+g.foe+' / '+f.hp+'</strong>'+fill(g.foe,f.hp)+'</div></div>'+battleOverview(g)+(g.talismanSpent?'<p class="gold" role="status">身代わり札でHP1で踏みとどまった！</p>':'')+(g.endless&&!g.end?endlessPressureText(g.endless.wins+1):'')+
+ root.innerHTML='<section data-music="'+soundtrack+'" class="card battle-screen '+(g.end?'':'battle-live ')+(g.trueBoss?'rift-battle true-boss-screen':g.rift?'rift-battle':g.endless?'dungeon-pick theme-underworld':g.run?'dungeon-pick theme-'+run.def.id:'')+'">'+(g.end?'':'<div class="battle-stage">')+'<div class="encounter-top"><p class="kicker">'+(g.endless?'無限連戦 ・ 第'+(g.endless.wins+(g.end==='win'?0:1))+'戦 ・ ':g.run?run.def.name+' '+(run.round+1)+' / '+run.def.rounds+' ・ ':g.wild?(g.expedition==='boss'?'討伐遠征 / ':g.expedition==='invasion'?'レア乱入 / ':'遠征 / '):g.trueBoss?'終戦 ・ 空間の狭間 / ':g.rift?'空間の狭間 / ':duelPlaceName(g.e)+' / ')+title+'</p><div class="encounter-tools">'+(g.end?'':'<button type="button" data-battle-panel="log" aria-haspopup="dialog" aria-label="戦闘ログ・中断">ログ</button>')+'<button type="button" class="encounter-audio" data-game-audio aria-label="ゲーム全体の音" aria-pressed="false">音 OFF</button></div></div><div class="encounter-name"><h2>'+foeTitle+'</h2>'+(isLegend(f)?'<span class="legend-badge">レジェンド</span>':'')+'</div>'+(encounterLine?'<p class="muted encounter-line">'+encounterLine+'</p>':'')+defeatBanner(g) +faceoff(g,f,animateGear)+'<div class="stats"><div><div class="battle-player-stats" aria-label="自分のHP '+g.hp+' / '+g.max+(Number.isInteger(g.lv)?'、レベル '+g.lv:'')+'"><strong>自分のHP '+g.hp+' / '+g.max+'</strong></div>'+fill(g.hp,g.max)+'</div><div class="foe"><strong>敵 HP '+g.foe+' / '+f.hp+'</strong>'+fill(g.foe,f.hp)+'</div></div>'+battleOverview(g)+(g.talismanSpent?'<p class="gold" role="status">身代わり札でHP1で踏みとどまった！</p>':'')+(g.endless&&!g.end?endlessPressureText(g.endless.wins+1):'')+
  battleResultTablet(g,f)+
  (g.end?(g.endless?endlessResult(g):pendingRecruits(g).length?recruitResult(g):g.run?trailResult():g.wild?expeditionResult(g):duelResultControls(g)):enemyOmen(g,move,base)+tutorialPrompt(g,base)+inlineBattleLog(g)+'</div><div class="battle-tray">'+turnControls(g,base,isHidden(g))+'</div>')+
  (g.end&&g.logs.length?'<details class="battle-result-log"><summary>戦闘ログ</summary>'+lastTurnLabel(g)+'<p id="result" class="muted">'+g.logs[0]+'</p>'+
@@ -2903,7 +2903,7 @@ function catalogArt(entry,extra){
 const goods=[
  {id:'heal',name:'傷薬',price:16,max:5,stat:'hp',amount:8},
  {id:'ki',name:'気力薬',price:22,max:5,stat:'mp',amount:3,desc:'連戦の戦闘間に気力を3回復。'},
- {id:'frostSalve',name:'雪路膏',max:3,stat:'hp',amount:10,trailUnlock:'cave',craftOnly:true,desc:'連戦の戦闘間にHPを10回復。雪道の素材から工房で作る。'},
+ {id:'frostSalve',name:'雪路膏',max:3,stat:'hp',amount:10,mpAmount:3,trailUnlock:'cave',craftOnly:true},
  {id:'a3',name:'毛皮の外套',price:32,gear:true},
  {id:'b19',name:'風渡りの刃',price:75,gear:true,trailUnlock:'forest'},
  {id:'b20',name:'晶砕きの槌',price:135,gear:true,trailUnlock:'cave'},
@@ -3083,30 +3083,39 @@ function showShop(){
  root.querySelector('[data-home]')?.focus();
 }
 function supplyAmount(item,lv=level(progress.xp)){
- return item.id==='heal'?item.amount+Math.floor(2*(lv-1)/3):item.amount;
+ return item.id==='heal'||item.id==='frostSalve'?item.amount+Math.floor(2*(lv-1)/3):item.amount;
 }
 function supplyDescription(item){
+ if(item.id==='frostSalve')return '連戦の戦闘間にHPを'+supplyAmount(item)+'、気力を'+item.mpAmount+'回復。HP回復量はレベルとともに増える。雪道の素材から工房で作る。';
  return item.id==='heal'?'連戦の戦闘間にHPを'+supplyAmount(item)+'回復。レベルが上がると回復量も増える。':item.desc;
 }
-function supplyGain(item,stage){
- const cap=item.stat==='hp'?stage.max:MP_MAX;
- return Math.min(supplyAmount(item,stage.lv),Math.max(0,cap-stage[item.stat]));
+function supplyGain(item,stage,stat=item.stat){
+ const cap=stat==='hp'?stage.max:MP_MAX,amount=stat===item.stat?supplyAmount(item,stage.lv):stat==='mp'?item.mpAmount||0:0;
+ return Math.min(amount,Math.max(0,cap-stage[stat]));
 }
-function availableSupply(item){return Boolean(run&&run.round>0&&!g&&!run.supplyUsed&&item?.stat&&shopOwned(item)>0&&run[item.stat]<(item.stat==='hp'?run.max:MP_MAX))}
+function availableSupply(item){return Boolean(run&&run.round>0&&!g&&!run.supplyUsed&&item?.stat&&shopOwned(item)>0&&(supplyGain(item,run)>0||(item.mpAmount&&supplyGain(item,run,'mp')>0)))}
 function useSupply(id){
  const item=goods.find(x=>x.id===id);
  if(!availableSupply(item))return false;
- const gained=supplyGain(item,run);
- run[item.stat]+=gained;run.supplyUsed=true;progress.supplies[id]--;playGameSound('item');
- pickTrail(item.name+'を使用。'+(item.stat==='hp'?'HP':'気力')+'が'+gained+'回復。');
+ const gained=supplyGain(item,run),extra=item.mpAmount?supplyGain(item,run,'mp'):0;
+ run[item.stat]+=gained;if(item.mpAmount)run.mp+=extra;
+ run.supplyUsed=true;progress.supplies[id]--;playGameSound('item');
+ const effects=[gained?(item.stat==='hp'?'HP':'気力')+'が'+gained+'回復':'',extra?'気力が'+extra+'回復':''].filter(Boolean);
+ pickTrail(item.name+'を使用。'+effects.join('、')+'。');
  root.querySelector('[data-trail]')?.focus({preventScroll:true});
  return true;
+}
+function supplyTile(item){
+ const owned=shopOwned(item),hp=item.stat==='hp'?supplyGain(item,run):0,mp=item.stat==='mp'||item.mpAmount?supplyGain(item,run,'mp'):0;
+ const effects=(item.stat==='hp'?'<span class="supply-hp">HP＋'+hp+'</span>':'')+(item.stat==='mp'||item.mpAmount?'<span class="supply-ki">気力＋'+mp+'</span>':'');
+ const label=item.name+' '+owned+'個'+(item.stat==='hp'?' HP '+hp+'回復':'')+(item.stat==='mp'||item.mpAmount?' 気力 '+mp+'回復':'');
+ return '<button type="button" class="supply-tile" data-supply="'+item.id+'" aria-label="'+label+'" '+(availableSupply(item)?'':'disabled')+'>'+supplyArt(item.id)+'<span class="supply-tile-name">'+item.name+' <b>×'+owned+'</b></span><span class="supply-tile-effects">'+effects+'</span></button>';
 }
 function supplyPanel(notice){
  if(run.round===0)return '';
  if(run.supplyUsed)return '<p class="rest-supplies gold" role="status">'+notice+' 今回の補給は完了。</p>';
  return '<div class="rest-supplies"><strong>補給</strong><small>戦闘間に1つだけ。道具屋や工房で補充できる。</small><div>'+
-  goods.filter(x=>x.stat&&(!x.craftOnly||shopOwned(x)>0)).map(x=>'<button type="button" data-supply="'+x.id+'" '+(availableSupply(x)?'':'disabled')+'>'+x.name+' ×'+shopOwned(x)+(x.stat==='hp'?'（HP ＋'+supplyGain(x,run)+'）':'')+'</button>').join('')+'</div></div>';
+  goods.filter(x=>x.stat&&(!x.craftOnly||shopOwned(x)>0)).map(supplyTile).join('')+'</div></div>';
 }
 
 function showOpening(){
