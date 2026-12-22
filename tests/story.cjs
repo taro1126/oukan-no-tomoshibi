@@ -101,7 +101,7 @@ vm.runInContext(`
  assert.doesNotMatch(root.innerHTML,/サフィア/);
  continueCampaignStory('returning');assert.match(root.innerHTML,/二つ鳴った.*ロデン.*サフィア/);
  continueCampaignStory('bells');assert.match(root.innerHTML,/サフィア.*リオ.*帰ろう、姉さん/);
- assert.match(root.innerHTML,/街へ帰る道を照らした。.*class="story-end-stamp">終<.*>閉じる</);assert.doesNotMatch(root.innerHTML,/獣の低い唸り声/);
+ assert.match(root.innerHTML,/街へ帰る道を照らした。.*>街へ帰る</);assert.doesNotMatch(root.innerHTML,/獣の低い唸り声|story-end-stamp/);
  continueCampaignStory('reunion');assert.match(root.innerHTML,/灯りの届かないところ.*細い光の裂け目がまだ揺らめいていた.*獣の低い唸り声/);assert.doesNotMatch(root.innerHTML,/つづく|story-end-stamp/);assert.equal(progress.story.ending,'pending');
  assert.ok(!endlessOpen());continueCampaignStory('aftermath');assert.equal(progress.story.ending,'seen');assert.ok(!endlessOpen());assert.equal(clothMerchantStory(),'');showShop();assert.doesNotMatch(root.innerHTML,/cloth-merchant|サフィア・ルクス/);home();assert.doesNotMatch(root.innerHTML,/data-story-journal/);
  showGateJournal();assert.match(root.innerHTML,/イネスの覚え書き.*セラの記録.*ヴァルドの当番帳/);

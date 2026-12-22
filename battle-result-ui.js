@@ -29,7 +29,7 @@
   level:['成長','level'],quest:['次の目標','gate'],survival:['しのいだ','seal']
  };
  const targets={
-  'data-retry':'replay','data-arena':'gate','data-home':'hub','data-rift-enter':'rift',
+  'data-retry':'replay','data-arena':'gate','data-home':'hub','data-rift-enter':'rift','data-rift-beast':'replay',
   'data-endless':'infinity','data-forge-limit':'forge','data-forge-slots':'forge',
   'data-true-route':'arrow','data-cedric-return':'arrow','data-saphia-visit':'shop','data-gate-duel-start':'sword','data-next':'arrow','data-endless-next':'arrow','data-start':'replay',
   'data-dungeons':'gate','data-roam':'replay','data-roam-open':'gate','data-hunt':'gate',

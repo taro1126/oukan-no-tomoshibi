@@ -46,6 +46,7 @@ assert.match(s.sigulVisit,/二度滑った.*稽古/);
 assert.match(s.sigulDescent,/古い石段を下りろ.*俺はここに残る/);
 assert.match(s.sigulReward,/荷主が救助の礼.*工房の絶霜の剣.*代金/);
 assert.match(s.duelNames['蝕陽の闘王'],/管理人.*今も寝床/);
+assert.match(s.gateReturn.join(''),/君の姉さんは向こうの門へ引き返したんだな/);
 assert.match(s.beforeGateDuel.flat().join(''),/俺だ。あの夜もそうした.*開ける前に逃げ道を作る.*ロデン.*誰も石の回廊には近づけない/);
 assert.match(s.gateDecision,/ドラガン.*往復.*両方の番/);
 assert.doesNotMatch(s.gateDecision,/エドレン/);

@@ -92,6 +92,8 @@ function normalProgress(v){
    const key=kind+':'+i,mask=v.catalogRead[key];
    if(Number.isInteger(mask)&&mask>0&&mask<=63)out.catalogRead[key]=mask;
   }
+  const beastKey='enemy:'+TRUE_BEAST_CATALOG_ID,beastMask=v.catalogRead[beastKey];
+  if(['seal','seen'].includes(globalThis.kijinStory?.normalize(v.story)?.trueStage)&&Number.isInteger(beastMask)&&beastMask>0&&beastMask<=63)out.catalogRead[beastKey]=beastMask;
  }
  const race=globalThis.kijinRTA?.normalize(v.rta);if(race)out.rta=race;
  if(globalThis.kijinStory&&v.story)out.story=globalThis.kijinStory.normalize(v.story);
@@ -105,6 +107,7 @@ function slotState(i){
   const rec=JSON.parse(raw),p=normalProgress(rec?.progress);
   if(p){
    const checkpoint=rec.checkpoint==null?null:decodeCheckpoint(rec.checkpoint);
+   if(checkpoint?.g?.trueBossReplay&&!(p.story?.ending==='seen'&&p.story?.trueStage==='seen'&&p.best[FINAL_DUEL]))return {kind:'damaged',raw};
    if(checkpoint?.run?.def.id==='underworld')p.underworldEntered=true;
    if(checkpoint?.run?.def.id==='frost'&&globalThis.kijinStory)p.story={...globalThis.kijinStory.normalize(p.story),saphiaLeadSeen:true,cedricLeadSeen:true};
    if(rec.checkpoint==null||checkpoint)return {kind:'ready',raw,progress:p,checkpoint,at:typeof rec.at==='string'?rec.at:null};
