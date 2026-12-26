@@ -633,7 +633,7 @@ function decodeCheckpoint(record){
   stage.def=stage.def==='frost'&&stage.contentRevision===undefined?legacyFrostPass:dungeonById[stage.def];
   if(stage.frostBossId!==undefined&&(stage.def.id!=='frost'||!stage.def.bosses.includes(stage.frostBossId)))return null;
   const finalPool=stage.frostBossId===undefined?stage.def.bosses:[stage.frostBossId];
-  const pool=stage.round===stage.def.rounds-1?finalPool:[...stage.def.normal,...stage.def.rare];
+  const pool=stage.round===stage.def.rounds-1?finalPool:[...stage.def.normal,...stage.def.rare,...(stage.def.id==='forest'?[0,1,2]:[])];
   if(!integer(stage.round,0,stage.def.rounds-1)||!Array.isArray(stage.history)||!Array.isArray(stage.options)||stage.options.length<1||stage.options.length>2||
     !stage.options.every(i=>pool.includes(i))||!stage.history.every(i=>integer(i,0,trail.length-1)))return null;
   stage.perks=cardBoost(stage.cards);
@@ -1963,13 +1963,14 @@ function beginBossHunt(zone,rand=Math.random){
 }
 function rareEncounterRate(base,perks){return Math.min(.95,base+(perks?.rareFind||0)/100)}
 function rollInvasion(state,rand=Math.random){
- if(!state.wild||state.run||state.targeted||state.end!=='win'||state.lv<3||isRare(foeOf(state))||rand()>=rareEncounterRate(INVASION_RATE,state.perks))return null;
+ const clearedRun=state.run&&run&&run.round===run.def.rounds-1;
+ if((!state.wild&&!clearedRun)||state.targeted||state.end!=='win'||state.lv<3||isRare(foeOf(state))||rand()>=rareEncounterRate(INVASION_RATE,state.perks))return null;
  const pool=allMonsters.flatMap((f,i)=>isRare(f)&&!frostCatalogIds.includes(i)&&(wild.includes(f)||huntSeen(f))?[i]:[]);
  return pool.length?pool[Math.floor(rand()*pool.length)]:null;
 }
 function acceptInvasion(){
  const i=g?.intruder;
- if(!Number.isInteger(i)||g.end!=='win'||!g.wild||g.targeted||!isRare(allMonsters[i]))return false;
+ if(!Number.isInteger(i)||g.end!=='win'||(!g.wild&&!g.run)||g.targeted||!isRare(allMonsters[i]))return false;
  return startSpecialRoam(i,'invasion',g);
 }
 function expeditionResult(g){
@@ -2006,9 +2007,18 @@ function adventureHome(){
 function venueHeader(title,id){
  return '<div class="catalog-top"><button data-home>← 拠点</button><h2>'+title+'</h2><span></span></div>'+roomArt(id,'room-banner');
 }
+function regionBackButton(action,label){
+ return '<button type="button" class="region-back" '+action+'><span class="region-back-icon" aria-hidden="true">←</span><span>'+label+'</span></button>';
+}
+function regionWayButton(action,title,detail,image){
+ return '<button type="button" class="region-way" '+action+'><img src="'+image+'" alt="" loading="lazy"><span><strong>'+title+'</strong><small>'+detail+'</small></span><b aria-hidden="true">›</b></button>';
+}
+function regionNavigationHeader(title,action,label){
+ return '<div class="region-page-head">'+regionBackButton(action,label)+'<h2>'+title+'</h2></div>';
+}
 function duelVenueHeader(i){
- const pass=i===3,quarry=i===1,label=pass?'← 峠':quarry?'← 洞窟':'← 街と街道',back=pass?'data-dungeons="frost"':quarry?'data-dungeons="cave"':'data-arena',title=pass?'峠の見張り小屋':duelPlaceName(i);
- return '<div class="catalog-top"><button '+back+'>'+label+'</button><h2>'+title+'</h2><span></span></div><img class="room-banner" src="'+duelVenueArt[i]+'" alt="" width="720" height="230">';
+ const pass=i===3,quarry=i===1,label=pass?'峠へ戻る':quarry?'洞窟へ戻る':'街と街道へ',back=pass?'data-dungeons="frost"':quarry?'data-dungeons="cave"':'data-arena',title=pass?'峠の見張り小屋':duelPlaceName(i);
+ return regionNavigationHeader(title,back,label)+'<img class="room-banner" src="'+duelVenueArt[i]+'" alt="" width="720" height="230">';
 }
 function duelStoryScene(attr,title,lines,actions,i){
  g=null;run=null;
@@ -2062,7 +2072,7 @@ function showArena(goal){
   }
   return;
  }
- root.innerHTML='<section class="card venue arena">'+venueHeader(meeting?'門前広場':'街と街道','arena')+introduction+(meeting?'<button type="button" class="challenge" data-arena="1">旧採掘場への坂道へ <span aria-hidden="true">›</span></button>':'')+'<div class="stack">'+townDuelPlaces.map(j=>{
+ root.innerHTML='<section class="card venue arena">'+venueHeader(meeting?'門前広場':'街と街道','arena')+introduction+(meeting?regionWayButton('data-arena="1"','旧採掘場への坂道へ','坑道へ続く道を進む','assets/stages/cave.webp'):'')+'<div class="stack">'+townDuelPlaces.map(j=>{
   if(!duelOpen(j)&&j!==nextLocked)return '<button type="button" class="challenge venue-choice" disabled><strong>？？？</strong></button>';
   const place=duelPlaces[j],person=foes[j];
   const portrait=duelKnown(j)?art('figures',enemySprites[person.name]):'';
@@ -2095,14 +2105,12 @@ function directedHuntList(){
 function regionWild(zone){return zone==='forest'?wild.slice(0,3):zone==='cave'?[wild[3]]:[]}
 function regionPool(zone){
  const def=dungeonById[zone];if(!def)return [];
- return [...regionWild(zone),...def.normal.map(i=>trail[i])];
+ return [...new Set([...regionWild(zone),...def.normal.map(i=>trail[i])])];
 }
 function regionKnown(zone){return Boolean(dungeonById[zone]&&dungeonClearCount(zone)>0)}
 function beginRegionExplore(zone,rand=Math.random){
  if(!regionKnown(zone))return false;
- const def=dungeonById[zone],pool=regionPool(zone);
- const f=rand()<.02?wild[4]:rand()<rareEncounterRate(def.rareRate,cardBoost(loadoutCards()))?trail[def.rare[0]]:pool[Math.floor(rand()*pool.length)];
- return startSpecialRoam(allMonsters.indexOf(f),'regional',null,zone);
+ return startTrail(zone);
 }
 function regionTargets(zone,boss=false){
  if(!regionKnown(zone))return [];
@@ -2118,12 +2126,12 @@ function showRoam(zone=null){
   const f=allMonsters[i];
   return '<button type="button" class="region-target" data-region-target="'+i+'" data-zone="'+zone+'" data-boss="'+(boss?'1':'0')+'" '+(boss&&!progress.bossTickets?'disabled':'')+'><span class="region-target-art">'+art('figures',enemySprites[f.name],'region-foe-art')+'</span><strong>'+f.name+'</strong></button>';
  }).join('');
- root.innerHTML='<section class="region-page card venue"><div class="region-page-head"><button type="button" class="region-back" data-dungeons>← 各地への道</button><h2>'+def.name+'</h2></div>'+
-  '<button type="button" class="region-landscape" data-region-explore="'+zone+'">'+stageArt(zone)+'<span><strong>探索</strong><small>土地を歩いて魔獣に遭遇する</small></span><b aria-hidden="true">›</b></button>'+
+ root.innerHTML='<section class="region-page card venue">'+regionNavigationHeader(def.name,'data-dungeons','各地への道')+
+  '<button type="button" class="region-landscape" data-region-explore="'+zone+'">'+stageArt(zone)+'<span><strong>探索</strong><small>'+def.rounds+'連戦 ・ 道を進む</small></span><b aria-hidden="true">›</b></button>'+
   '<section class="region-section"><h3>気配を追う</h3><div class="region-target-grid">'+(targets(false)||'<p class="muted">まだ遭遇した相手がいない。</p>')+'</div></section>'+
   '<section class="region-section"><div class="region-section-head"><h3>討伐</h3><small>討伐券 '+progress.bossTickets+'枚</small></div><div class="region-target-grid">'+(targets(true)||'<p class="muted">まだ討伐できる相手がいない。</p>')+'</div>'+
   '<button type="button" class="region-text-action" data-region-buy-tickets="'+zone+'" '+(canBuyBossTickets()?'':'disabled')+'>'+BOSS_TICKET_PRICE+' Gで討伐券を'+BOSS_TICKET_PACK+'枚買う</button></section>'+
-  '<button type="button" class="region-text-action" data-start="'+zone+'">道をもう一度進む</button>'+(progress.supplies.incense?'<button type="button" class="region-text-action" data-incense-start="'+zone+'">誘い香を使って道を進む（'+progress.supplies.incense+'個）</button>':'')+'</section>';
+  (progress.supplies.incense?'<button type="button" class="region-text-action" data-incense-start="'+zone+'">誘い香を使って道を進む（'+progress.supplies.incense+'個）</button>':'')+'</section>';
  root.querySelector('.region-back')?.focus({preventScroll:true});
 }
 const dungeonById=Object.fromEntries([...dungeonData.dungeons,frostPass].map(d=>[d.id,d]));
@@ -2228,11 +2236,11 @@ function showDungeons(goal){
   const opened=dungeonOpen(d),clear=dungeonClearCount(d.id);
   const key={forest:'門前広場の入口の番兵に勝つと解放',cave:dungeonClearCount('forest')?'旧採掘場への坂道を通れるようになると解放':'森をクリアすると解放',frost:dungeonClearCount('cave')?'街で峠への道を聞く':'晶石の洞窟をクリアすると解放',underworld:dungeonClearCount('frost')?'見張り小屋でシグルに勝つと解放':frostRouteKnown()?'霜の峠を越え、見張り小屋を訪ねると道が分かる':'未解放'}[d.id];
   const action=clear?'data-roam-zone="'+d.id+'"':'data-start="'+d.id+'"';
-  const side=d.id==='cave'&&duelOpen(1)?'<button type="button" class="region-text-action" data-arena="1">旧採掘場への坂道へ</button>':d.id==='frost'&&duelOpen(3)?'<button type="button" class="region-text-action" data-arena="3">見張り小屋へ</button>':'';
+  const side=d.id==='cave'&&duelOpen(1)?regionWayButton('data-arena="1"','旧採掘場への坂道へ','坂道の現地へ移動','assets/stages/cave.webp'):d.id==='frost'&&duelOpen(3)?regionWayButton('data-arena="3"','見張り小屋へ','峠の小屋を訪ねる','assets/stages/frost-pass.webp'):'';
   return '<article class="region-route-card"><button type="button" class="region-landscape" '+action+' '+(opened?'':'disabled')+'>'+stageArt(d.id,!opened)+'<span><strong>'+d.title+'</strong><small>'+(opened?(clear?'探索・討伐へ':'道を進む'):key)+'</small></span><b aria-hidden="true">›</b></button>'+
    '<p>'+descriptions[d.id]+'</p>'+(!clear&&opened&&progress.supplies.incense?'<button type="button" class="region-text-action" data-incense-start="'+d.id+'">誘い香を使って出発（'+progress.supplies.incense+'個）</button>':'')+side+'</article>';
  }).join('');
- root.innerHTML='<section class="card region-page venue">'+venueHeader('各地への道','dungeons')+'<div class="region-route-grid">'+cards+'</div>'+(endlessOpen()?endlessTile():'')+'</section>';
+ root.innerHTML='<section class="card region-page venue">'+regionNavigationHeader('各地への道','data-home','拠点へ戻る')+roomArt('dungeons','room-banner')+'<div class="region-route-grid">'+cards+'</div>'+(endlessOpen()?endlessTile():'')+'</section>';
  if(goal)root.querySelector('[data-roam-zone="'+goal+'"],[data-start="'+goal+'"]')?.focus({preventScroll:true});
 }
 const INCENSE_BONUS=.15;
@@ -2251,7 +2259,7 @@ function pickTrail(notice='',persist=true){
  g=null;if(persist)save();
  const {def,round}=run,boss=round===def.rounds-1;
  const frostScene=def.id==='frost'&&!dungeonClearCount('frost')?globalThis.kijinStory?.[def.revision?'frostFirst':'frostLegacyFirst']?.[round]:null;
- root.innerHTML='<section class="card dungeon-pick theme-'+def.id+'"><p class="kicker">'+def.title+' ・ '+(round+1)+' / '+def.rounds+'</p><h2>'+(boss?(def.id==='frost'?trail[run.options[0]].name+'が道を塞ぐ':'最奥のボスが現れた'):'どっちと戦う？')+'</h2>'+(frostScene?campaignStoryNote(...frostScene):'')+'<p>'+role(run).name+' ・ 残りHP '+run.hp+' / '+run.max+' ・ 気力 '+run.mp+' / '+MP_MAX+'</p>'+(run.incense?'<p class="gold">誘い香：この連戦のレア遭遇率＋15ポイント</p>':'')+(!run.talismanUsed&&progress.supplies.talisman?'<p class="muted">身代わり札：この連戦で一度だけ自動で発動</p>':'')+supplyPanel(notice)+'<div class="trail-portraits'+(boss?' trail-boss':'')+'">'+run.options.map(i=>{
+ root.innerHTML='<section class="card dungeon-pick theme-'+def.id+'">'+(def.id==='forest'?stageArt('forest'):'')+'<p class="kicker">'+def.title+' ・ '+(round+1)+' / '+def.rounds+'</p><h2>'+(boss?(def.id==='frost'?trail[run.options[0]].name+'が道を塞ぐ':'最奥のボスが現れた'):'どっちと戦う？')+'</h2>'+(frostScene?campaignStoryNote(...frostScene):'')+'<p>'+role(run).name+' ・ 残りHP '+run.hp+' / '+run.max+' ・ 気力 '+run.mp+' / '+MP_MAX+'</p>'+(run.incense?'<p class="gold">誘い香：この連戦のレア遭遇率＋15ポイント</p>':'')+(!run.talismanUsed&&progress.supplies.talisman?'<p class="muted">身代わり札：この連戦で一度だけ自動で発動</p>':'')+supplyPanel(notice)+'<div class="trail-portraits'+(boss?' trail-boss':'')+'">'+run.options.map(i=>{
   const f=trailCombatFoe(i,def.id==='forest',run.depthRules?def.id:null,run.balanceVersion),rank=isRare(f)?'レア':isBoss(f)?'ボス':'';
   return '<button type="button" class="trail-portrait" data-trail="'+i+'">'+art('figures',enemySprites[f.name],'trail-portrait-art')+
    '<strong class="trail-figure-name">'+f.name+'</strong><span class="trail-meta">'+(rank?'<span class="trail-rank">'+rank+'</span>':'')+'<span>HP '+f.hp+'</span></span></button>';
@@ -2261,7 +2269,9 @@ function pickTrail(notice='',persist=true){
 function beginTrail(i){
  if(!run||g||!run.options.includes(i))return;
  const forestRules=run.def.id==='forest'&&Object.hasOwn(forestProfiles,i),depthZone=run.depthRules&&Object.hasOwn(depthProfiles,run.def.id)?run.def.id:null,f=trailCombatFoe(i,forestRules,depthZone,run.balanceVersion);run.history.push(i);g={run:true,balanceVersion:run.balanceVersion,forestRules,depthZone,e:i,b:run.b,a:run.a,c:run.c,lv:run.lv,cards:run.cards,perks:run.perks,turn:0,hp:run.hp,max:run.max,mp:run.round>0?carryKi(run.mp,run.c):run.mp,foe:f.hp,logs:[],end:null};
- g.chargeStreak=0;g.talismanReady=!run.talismanUsed&&progress.supplies.talisman>0;startIntent(g);progress.trailSeen[i]=true;save();fight('attack')
+ g.chargeStreak=0;g.talismanReady=!run.talismanUsed&&progress.supplies.talisman>0;startIntent(g);progress.trailSeen[i]=true;
+ const wildIndex=wild.indexOf(trail[i]);if(wildIndex>=0)progress.seen[wildIndex]=true;
+ save();fight('attack')
 }
 function winTrail(){
  const f=trail[g.e];run.hp=g.hp;run.mp=g.mp;
@@ -2281,13 +2291,15 @@ function winTrail(){
 function trailResult(){
  const won=g.end==='win',clear=won&&run.round===run.def.rounds-1;
  const rows=won&&!clear?[resultAction('data-next','次の戦いへ',true),resultAction('data-suspend','中断してタイトルへ')]:[resultAction('data-start','もう一度挑む',false,run.def.id),resultAction('data-dungeons','連戦の入口へ')];
+ if(clear&&g.storyTrail==='forest'&&!forestTalkSeen())rows.unshift(resultAction('data-forest-talk','森の休み小屋へ',true));
  if(clear&&run.def.id==='frost')rows.unshift(resultAction('data-arena','見張り小屋へ',true,3));
  const nextClue=clear&&run.def.id==='cave'&&g.storyTrail==='cave'&&campaignNext().key==='saphia';
  if(nextClue)rows.unshift(resultAction('data-saphia-visit','道具屋へ',true));
  rows.push(resultAction('data-home','拠点へ',!won||clear&&run.def.id!=='frost'&&!nextClue));
  const hint=g.end==='loss'&&run.def.id==='forest'&&!dungeonClearCount('forest')?'<p class="story-note">盾構えには火紋の剣の必殺が通る。拠点で盾守や革の胸当てを試すか、道具屋で傷薬を用意してみよう。</p>':'';
  const depthHint=g.end==='loss'&&run.depthRules&&run.def.id!=='frost'?'<p class="story-note">'+(run.def.id==='cave'?'森で手に入れた巨樹の枝剣は、攻撃をまもると気力が多くたまる。鉄の鎧や傷薬も試してみよう。':'晶鳴の胴鎧で被ダメージを抑え、晶洞の穿槍の必殺で盾構えを貫ける。道中の補給も忘れずに。')+'</p>':'';
- return hint+depthHint+globalThis.kijinResultUI.actions(rows);
+ const invasion=clear&&Number.isInteger(g.intruder)?'<section class="roam-panel invasion-panel"><h3>レア敵が乱入！</h3><p class="enemy-option">'+art('figures',enemySprites[allMonsters[g.intruder].name])+allMonsters[g.intruder].name+'</p><p>残りHPと気力を持ち越して戦う。見送っても報酬はそのまま。</p><button data-invasion>戦う</button></section>':'';
+ return hint+depthHint+invasion+globalThis.kijinResultUI.actions(rows);
 }
 
 // Endless scores are isolated from campaign wins, drops, XP and inventory.
@@ -2352,7 +2364,14 @@ function endlessResult(state){
 
 // Monsters/cards/materials use persistent IDs; append new rivals after existing records.
 const PRE_RARE_TRAIL=19,PRE_RARE_ADDITIONS=10;
-const allMonsters=[...foes.slice(0,CORE_DUELS),...wild,...trail.slice(0,PRE_RARE_TRAIL),...foes.slice(CORE_DUELS,5),...trail.slice(PRE_RARE_TRAIL,legacyTrailLength),...foes.slice(5),...trail.slice(legacyTrailLength),globalThis.oukanTrueBattle.foe];
+// Keep old encounter and card IDs stable while sharing the forest's regional monsters.
+const regionalWildTrailIds=wild.slice(0,4).map(f=>{const id=trail.length;trail.push(f);return id});
+dungeonData.dungeons.find(d=>d.id==='forest').normal=regionalWildTrailIds.slice(0,3);
+const stoneTrailId=regionalWildTrailIds[3],stoneBase=wild[3];
+dungeonData.dungeons.find(d=>d.id==='cave').normal.push(stoneTrailId);
+depthProfiles.cave[stoneTrailId]={...stoneBase,hp:Math.round(stoneBase.hp*1.10),jabBonus:(stoneBase.jabBonus||0)+1,heavyBonus:(stoneBase.heavyBonus||0)+1};
+campaignTrailProfiles.cave[stoneTrailId]={...depthProfiles.cave[stoneTrailId],hp:Math.ceil(depthProfiles.cave[stoneTrailId].hp*1.25),jabBonus:depthProfiles.cave[stoneTrailId].jabBonus+1,heavyBonus:depthProfiles.cave[stoneTrailId].heavyBonus+2,pressure:10};
+const allMonsters=[...foes.slice(0,CORE_DUELS),...wild,...trail.slice(0,PRE_RARE_TRAIL),...foes.slice(CORE_DUELS,5),...trail.slice(PRE_RARE_TRAIL,legacyTrailLength),...foes.slice(5),...trail.slice(legacyTrailLength).filter(f=>!wild.includes(f)),globalThis.oukanTrueBattle.foe];
 const RIFT_CARD_ID=allMonsters.length-1;
 enemySprites[allMonsters[RIFT_CARD_ID].name]=spriteData.figures.push(globalThis.oukanTrueBattle.sprite)-1;
 const cardSourceRows=[...lootData.rows,...dungeonData.additions.slice(0,PRE_RARE_ADDITIONS).map(row=>row[2]),
