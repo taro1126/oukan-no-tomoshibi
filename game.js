@@ -1813,14 +1813,14 @@ function showCatalogDetail(i){
  const entries=catalogDisplay(catalogTab).flatMap(s=>s.items),position=entries.findIndex(x=>x.id===i),entry=entries[position],box=root.querySelector('#catalog-detail');
  if(!entry?.known||!box)return;
  box.dataset.entry=i;
- box.innerHTML='<p class="kicker">'+(catalogTab==='special'?(entry.keyId===undefined?'物語の品':'カード枠の鍵'):'No. '+entry.number)+(entry.group?' ・'+entry.group:'')+'</p>'+
- '<h2 id="catalog-detail-title">'+entry.name+'</h2>'+catalogArt(entry,'catalog-large-art')+(entry.gear==='b'&&breakBonus(entry.sprite)?'<p class="break-detail-tag">'+breakthroughMark()+'限界突破済み</p>':'')+(entry.gear?gearStats(entry.gear,entry.gear==='b'?effectiveWeapon(entry.sprite):armors[entry.sprite]):catalogTab==='rumor'?'<p class="rumor-text">'+entry.desc+'</p>':'<p>'+entry.desc+'</p>')+(entry.gear==='a'?armorHelp(armors[entry.sprite]):'')+(entry.gear?gearSources(entry.gear,entry.sprite):'')+dropDetails(entry.f)+(catalogTab==='special'||entry.secretRecord?campaignStoryNote('世界の断片',entry.lore):catalogFragment(catalogTab,catalogLoreName(catalogTab,entry)))+(catalogTab==='hero'?catalogRumor(entry.id):'')+
+ box.innerHTML='<div class="catalog-detail-head"><p class="kicker">'+(catalogTab==='special'?(entry.keyId===undefined?'物語の品':'カード枠の鍵'):'No. '+entry.number)+(entry.group?' ・'+entry.group:'')+'</p>'+
+ '<h2 id="catalog-detail-title">'+entry.name+'</h2>'+catalogArt(entry,'catalog-large-art')+'</div><div class="catalog-detail-body">'+(entry.gear==='b'&&breakBonus(entry.sprite)?'<p class="break-detail-tag">'+breakthroughMark()+'限界突破済み</p>':'')+(entry.gear?gearStats(entry.gear,entry.gear==='b'?effectiveWeapon(entry.sprite):armors[entry.sprite]):catalogTab==='rumor'?'<p class="rumor-text">'+entry.desc+'</p>':'<p>'+entry.desc+'</p>')+(entry.gear==='a'?armorHelp(armors[entry.sprite]):'')+(entry.gear?gearSources(entry.gear,entry.sprite):'')+dropDetails(entry.f)+(catalogTab==='special'||entry.secretRecord?campaignStoryNote('世界の断片',entry.lore):catalogFragment(catalogTab,catalogLoreName(catalogTab,entry)))+(catalogTab==='hero'?catalogRumor(entry.id):'')+'</div>'+
  '<div class="catalog-page-nav"><button type="button" data-catalog-step="-1" '+(adjacentCatalogEntry(entries,position,-1)<0?'disabled':'')+' aria-label="前の登録済み項目">← 前へ</button>'+
  '<form method="dialog"><button type="submit" autofocus>閉じる</button></form>'+
  '<button type="button" data-catalog-step="1" '+(adjacentCatalogEntry(entries,position,1)<0?'disabled':'')+' aria-label="次の登録済み項目">次へ →</button></div>';
  if(!box.open)box.showModal();
  else box.querySelector('form button')?.focus({preventScroll:true});
- box.scrollTop=0;
+ box.querySelector('.catalog-detail-body').scrollTop=0;
  readCatalogEntry(catalogTab,entry);
 }
 

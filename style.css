@@ -1457,3 +1457,32 @@ img.slot-key-icon.is-frost-key.frost-key-26{filter:hue-rotate(258deg) saturate(.
 .battle-screen .human-sprite[src*="kijin-odd.webp"]{--human-scale:1.028}
 .battle-screen .true-faceoff .true-raul img.human-sprite{transform:translateY(var(--human-y,0%)) scale(var(--human-scale,1)) scaleX(-1)}
 .true-route .true-route-art [data-true-actor="raul"]{height:96%}
+
+/* Catalog artwork and navigation remain visible while details scroll. */
+#catalog-detail[open] {
+  display: flex;
+  flex-direction: column;
+  height: min(650px, 88vh);
+  height: min(650px, 88dvh);
+  max-height: 88vh;
+  max-height: 88dvh;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+#catalog-detail .catalog-detail-head,
+#catalog-detail .catalog-page-nav { flex: 0 0 auto; }
+#catalog-detail .catalog-detail-head .catalog-large-art {
+  max-height: 26vh;
+  max-height: 26dvh;
+}
+#catalog-detail .catalog-detail-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+#catalog-detail .catalog-page-nav {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
