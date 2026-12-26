@@ -2121,7 +2121,7 @@ function showArena(goal){
   }
   return;
  }
- root.innerHTML='<section class="card venue arena">'+venueHeader(meeting?'門前広場':'街と街道','arena')+introduction+(meeting?regionWayButton('data-arena="1"','旧採掘場への坂道へ','坑道へ続く道を進む','assets/stages/cave.webp'):'')+'<div class="stack">'+townDuelPlaces.map(j=>{
+ root.innerHTML='<section class="card venue arena">'+venueHeader(meeting?'門前広場':'街と街道','arena')+introduction+(meeting?regionWayButton('data-arena="1"','旧採掘場への坂道へ','坑道へ続く道を進む','assets/stages/forest.webp'):'')+'<div class="stack">'+townDuelPlaces.map(j=>{
   if(!duelOpen(j)&&j!==nextLocked)return '<button type="button" class="challenge venue-choice" disabled><strong>？？？</strong></button>';
   const place=duelPlaces[j],person=foes[j];
   const portrait=duelKnown(j)?art('figures',enemySprites[person.name]):'';
@@ -2287,7 +2287,7 @@ function showDungeons(goal){
   const opened=dungeonOpen(d),clear=dungeonClearCount(d.id);
   const key={forest:'門前広場の入口の番兵に勝つと解放',cave:dungeonClearCount('forest')?'旧採掘場への坂道を通れるようになると解放':'森をクリアすると解放',frost:dungeonClearCount('cave')?'街で峠への道を聞く':'晶石の洞窟をクリアすると解放',underworld:dungeonClearCount('frost')?'見張り小屋でシグルに勝つと解放':frostRouteKnown()?'霜の峠を越え、見張り小屋を訪ねると道が分かる':'未解放'}[d.id];
   const action=clear?'data-roam-zone="'+d.id+'"':'data-start="'+d.id+'"';
-  const side=d.id==='cave'&&duelOpen(1)?regionWayButton('data-arena="1"','旧採掘場への坂道へ','坂道の現地へ移動','assets/stages/cave.webp'):d.id==='frost'&&duelOpen(3)?regionWayButton('data-arena="3"','見張り小屋へ','峠の小屋を訪ねる','assets/stages/frost-pass.webp'):'';
+  const side=d.id==='cave'&&duelOpen(1)?regionWayButton('data-arena="1"','旧採掘場への坂道へ','坂道の現地へ移動','assets/stages/forest.webp'):d.id==='frost'&&duelOpen(3)?regionWayButton('data-arena="3"','見張り小屋へ','峠の小屋を訪ねる','assets/stages/frost-pass.webp'):'';
   return '<article class="region-route-card"><button type="button" class="region-landscape" '+action+' '+(opened?'':'disabled')+'>'+stageArt(d.id,!opened)+'<span><strong>'+d.title+'</strong><small>'+(opened?(clear?'探索・討伐へ':'道を進む'):key)+'</small></span><b aria-hidden="true">›</b></button>'+
    '<p>'+descriptions[d.id]+'</p>'+(!clear&&opened&&progress.supplies.incense?'<button type="button" class="region-text-action" data-incense-start="'+d.id+'">誘い香を使って出発（'+progress.supplies.incense+'個）</button>':'')+side+'</article>';
  }).join('');
