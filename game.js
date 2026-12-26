@@ -983,7 +983,7 @@ function trueAvailable(){
  return progress.story?.ending==='seen'&&Boolean(progress.best[FINAL_DUEL])&&Boolean(globalThis.kijinStory?.trueEnding)&&Boolean(globalThis.oukanTrueBattle);
 }
 // Seven story records are granted at the normal ending; only two need to be read.
-const gateClueIds=()=>[2,6].map(i=>(globalThis.oukanRumorFragments?.length||0)+i);
+const gateClueIds=()=>[2,6].map(i=>(globalThis.oukanRumorCatalog?.gateStart??30)+i);
 function gateCluesRead(){return Boolean(globalThis.oukanRumorFragments?.length)&&gateClueIds().every(i=>((progress.catalogRead?.['rumor:'+i]||0)&1)!==0)}
 function trueRouteUnlocked(){return trueAvailable()&&(Boolean(trueStage())||gateCluesRead())}
 function gateForgeHint(){
@@ -1649,10 +1649,10 @@ function rumorStage(p){
  return story.trueStage==='seen'?6:story.ending==='seen'?5:ds.underworld?4:ds.frost?3:ds.cave?2:ds.forest?1:0;
 }
 function rumorEntries(){
- const existing=(globalThis.oukanRumorFragments||[]).map((row,i)=>({known:progress.rumorClippings?.[i]===true,name:row.title,desc:row.text,rumorForm:row.form,group:rumorForms[row.form]}));
+ const existing=(globalThis.oukanRumorFragments||[]).map((row,i)=>({id:globalThis.oukanRumorCatalog?.fragmentId(i)??i,known:progress.rumorClippings?.[i]===true,name:row.title,desc:row.text,rumorForm:row.form,group:rumorForms[row.form]}));
  if(progress.story?.ending!=='seen'||!globalThis.oukanRumorFragments?.length)return existing;
  const forms=['memo','diary','ledger','letter','ledger','memo','memo'];
- return existing.concat((globalThis.kijinStory?.gateJournal||[]).map(([name,desc],i)=>({known:true,name,desc,rumorForm:forms[i]||'memo',group:rumorForms[forms[i]||'memo'],gateRecord:true})));
+ return existing.concat((globalThis.kijinStory?.gateJournal||[]).map(([name,desc],i)=>({id:(globalThis.oukanRumorCatalog?.gateStart??30)+i,known:i!==3||eligibleHero(4),name,desc,rumorForm:forms[i]||'memo',group:rumorForms[forms[i]||'memo'],gateRecord:true})));
 }
 function awardRumor(state,rand){
  if(!state||state.end!=='win'||state.trueRaul||state.trueBoss||state.endless||state.rift)return null;
@@ -1721,7 +1721,7 @@ function catalogDisplay(kind,entries=catalogEntries(kind)){
   if(items.length)result.push({label,items});
  };
  if(kind==='rumor'){add('旅で集めた断片',[...byId.keys()].filter(id=>!byId.get(id).gateRecord));add('開門後の記録',[...byId.keys()].filter(id=>byId.get(id).gateRecord));return result;}
- (catalogSections[kind]||[]).forEach(([label,ids])=>add(label,ids));
+ (catalogSections[kind]||[]).forEach(([label,ids])=>add(label,kind==='enemy'||kind==='card'?regionalMonsterIds(ids):ids));
  add(catalogSections[kind]?'その他':'',[...byId.keys()]);
  return result;
 }
