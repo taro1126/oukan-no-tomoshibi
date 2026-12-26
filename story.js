@@ -440,6 +440,12 @@ globalThis.kijinStory=(()=>{
   '「姉はあの日、向こうで仕事だったんです。何があったかだけでも、教えてください」',
   '番兵「そこまで言うなら、まず腕を見せてくれ。勝っても門は開かない。ただ、あの晩のことを知る番兵がいる。そいつがいる詰所の場所なら教えよう」'
  ];
+ const gateIntroDialogue=[
+  ['','門前広場の入口で、番兵がユアンを呼び止めた。','門前広場'],
+  ['ロデン','止まれ。私はロデン・グレイヴ。ここの番兵だ。今は誰も通すなと言われている。門を開けるか決めるのは、番兵の長だ。','門前広場'],
+  ['ユアン','ユアン・ベルンです。姉を迎えに来ました。姉はあの日、向こうで仕事だったんです。何があったかだけでも、教えてください。','門前広場'],
+  ['ロデン','そこまで言うなら、まず腕を見せてくれ。勝っても門は開かない。ただ、あの晩のことを知る番兵がいる。そいつがいる詰所の場所なら教えよう。','門前広場']
+ ];
  const whiteHornLine='落石の音で街道に飛び出した白角の魔獣が旧採掘場への坂を塞いでいる。トビンたちが待つ坑道はその先だ。';
  const sigulReward='そうだ。荷主が救助の礼に、工房の絶霜の剣をあんたに譲りたいと。代金は自分たちで持つそうだ。';
  const sigulVisit='荷主と馬は暖を取っている。シグルは小屋の先へ続く道を指した。「古道は狭い。さっき、あんたが二度滑ったのが見えたよ。下じゃ落ちた人間を拾いに行けん。渡し場まで行くなら、足が滑りそうなときに剣を振らない稽古をしていけ」';
@@ -494,7 +500,7 @@ globalThis.kijinStory=(()=>{
  const oddLine='「門の片側だけで、閉じた夜のことが分かると思うかい？」';
  function normalize(raw){
   const heard=Array.isArray(raw?.rumorsHeard)?[1,2,3,4].filter(i=>raw.rumorsHeard.includes(i)):[];
-  return {forestTalkSeen:raw?.forestTalkSeen===true,forestForgeSeen:raw?.forestForgeSeen===true,gateReturnSeen:raw?.gateReturnSeen===true,introPending:raw?.introPending===true,ending:['pending','seen'].includes(raw?.ending)?raw.ending:null,endingBeat:raw?.endingBeat==='doorstep'?'choice':endingOrder.includes(raw?.endingBeat)?raw.endingBeat:null,endingChoices:gatePath(raw?.endingChoices),bladeRecovered:raw?.bladeRecovered===true||gatePath(raw?.endingChoices).join('')==='001',rumorsHeard:heard,saphiaLeadSeen:raw?.saphiaLeadSeen===true,cedricLeadSeen:raw?.cedricLeadSeen===true,trueStage:['lesson','practice','search','enter','trace','raul','monster','seal','seen'].includes(raw?.trueStage)?raw.trueStage:null};
+  return {gateIntroSeen:raw?.gateIntroSeen===true,forestTalkSeen:raw?.forestTalkSeen===true,forestForgeSeen:raw?.forestForgeSeen===true,gateReturnSeen:raw?.gateReturnSeen===true,introPending:raw?.introPending===true,ending:['pending','seen'].includes(raw?.ending)?raw.ending:null,endingBeat:raw?.endingBeat==='doorstep'?'choice':endingOrder.includes(raw?.endingBeat)?raw.endingBeat:null,endingChoices:gatePath(raw?.endingChoices),bladeRecovered:raw?.bladeRecovered===true||gatePath(raw?.endingChoices).join('')==='001',rumorsHeard:heard,saphiaLeadSeen:raw?.saphiaLeadSeen===true,cedricLeadSeen:raw?.cedricLeadSeen===true,trueStage:['lesson','practice','search','enter','trace','raul','monster','seal','seen'].includes(raw?.trueStage)?raw.trueStage:null};
  }
- return Object.freeze({title,heroLore,recruits,recruitPlaces,heroChallenge,records,scenes,endingOrder,gatePath,gateMenu,gateChoice,gateReturn,gateReturnTitle,gateJournal,trueEnding,forgeGift,merchantLine,rumors,merchantRumors,duelNames,atTheGate,whiteHornLine,sigulReward,sigulVisit,sigulDescent,caveRoadWin,cedricLead,beforeGateDuel,gateDecision,frostFirst,frostLegacyFirst,beforeGod,firstClear,riftLine,riftRecord,godLine,godReplies,oddLine,normalize});
+ return Object.freeze({title,heroLore,recruits,recruitPlaces,heroChallenge,records,scenes,endingOrder,gatePath,gateMenu,gateChoice,gateReturn,gateReturnTitle,gateJournal,trueEnding,forgeGift,merchantLine,rumors,merchantRumors,duelNames,atTheGate,gateIntroDialogue,whiteHornLine,sigulReward,sigulVisit,sigulDescent,caveRoadWin,cedricLead,beforeGateDuel,gateDecision,frostFirst,frostLegacyFirst,beforeGod,firstClear,riftLine,riftRecord,godLine,godReplies,oddLine,normalize});
 })();

@@ -1146,6 +1146,7 @@ function storyMessagePortrait(speaker){
  if(speaker==='オルド')return 'assets/characters/forgekeeper.webp';
  if(speaker==='シグル')return storyPeopleArt.sigul;
  if(speaker==='ガレス')return storyPeopleArt.gareth;
+ if(speaker==='ロデン')return spriteData.figures[enemySprites[foes[0].name]];
  if(speaker==='ラウル')return spriteData.figures[enemySprites[foes[ODD_DUEL].name]];
  if(speaker==='ヴァルド')return spriteData.figures[enemySprites[foes[FINAL_DUEL].name]];
  return '';
@@ -2083,18 +2084,25 @@ function showArena(goal){
  const gate=!duelKnown(0)&&globalThis.kijinStory?.atTheGate;
  const returned=Boolean(progress.best[0]&&dungeonClearCount('forest')&&!progress.best[1]);
  const meeting=returned&&!String(goal??'').match(/^[0-5]$/)?globalThis.kijinStory:null;
- const introduction=meeting?gateReturnIntro(meeting):gate?'<aside class="story-note"><p class="kicker">閉ざされた門</p>'+gate.map(line=>'<p>'+line+'</p>').join('')+'</aside>':'<p>ヴェルナと街道で、訪ねる場所を選ぶ。</p>';
+ const introduction=meeting?gateReturnIntro(meeting):gate?storyReadButton('門前広場での出会い',globalThis.kijinStory.gateIntroDialogue):'<p>ヴェルナと街道で、訪ねる場所を選ぶ。</p>';
  const cedric=duelOpen(2)&&saphiaRouteKnown()&&globalThis.kijinStory?.cedricLead?.length?'<div class="story-note"><p>ここで剣を教えている男は、以前は荷車の護衛をしていた。峠への道に詳しいはずだ。</p><button type="button" data-cedric-lead>'+(!progress.story?.cedricLeadSeen?'話を聞く':'セドリクとの話を読み返す')+'</button></div>':'<p>剣の稽古をしている男がいる。</p>';
  const i=String(goal??'').match(/^[0-5]$/)?Number(goal):-1;
  const f=foes[i],p=duelPlaces[i],nextLocked=duelPlaces.findLastIndex((_,i)=>duelOpen(i))+1;
  if(p&&duelOpen(i)){
   const firstVisit=!progress.best[i];
-  const detail=i===3?(firstVisit?campaignStoryNote('峠の見張り小屋',globalThis.kijinStory?.sigulVisit):'<p>峠を預かるシグルが、いつもの場所で稽古を続けている。</p>'):i===2?cedric:i===1?storyReadButton('旧採掘場への道中',[['オルド',globalThis.kijinStory.gateReturn[2],'街の広場'],['',globalThis.kijinStory.gateReturn[3],'旧採掘場への坂道']]):'<p>ヴェルナと街道で、訪ねる場所を選ぶ。</p>';
+  const detail=i===0?storyReadButton('門前広場での出会い',globalThis.kijinStory.gateIntroDialogue):i===3?(firstVisit?campaignStoryNote('峠の見張り小屋',globalThis.kijinStory?.sigulVisit):'<p>峠を預かるシグルが、いつもの場所で稽古を続けている。</p>'):i===2?cedric:i===1?storyReadButton('旧採掘場への道中',[['オルド',globalThis.kijinStory.gateReturn[2],'街の広場'],['',globalThis.kijinStory.gateReturn[3],'旧採掘場への坂道']]):'<p>ヴェルナと街道で、訪ねる場所を選ぶ。</p>';
   const title=duelKnown(i)?f.name:i===3?'シグルと手合わせする':p.activity;
   const portrait=duelKnown(i)?art('figures',enemySprites[f.name]):'';
   root.innerHTML='<section class="card venue arena duel-location" data-duel-location="'+i+'">'+duelVenueHeader(i)+detail+'<div class="stack"><button data-enemy="'+i+'" class="challenge venue-choice"><span class="enemy-option">'+portrait+'<strong>'+title+'</strong></span><span class="gold">'+stars(progress.best[i]||0)+'</span></button></div>'+(!saved?'<p class="muted">このブラウザでは記録を保存できません。</p>':'')+'</section>';
   globalThis.scrollTo?.(0,0);
   ((i===2&&!progress.story?.cedricLeadSeen&&root.querySelector('[data-cedric-lead]'))||root.querySelector('[data-enemy="'+i+'"]'))?.focus({preventScroll:true});
+  if(i===0&&!progress.best[0]&&!progress.story?.gateIntroSeen&&globalThis.oukanMessageWindow){
+   globalThis.oukanMessageWindow.open(globalThis.kijinStory.gateIntroDialogue,()=>{
+    const prior=progress.story;
+    progress.story={...globalThis.kijinStory.normalize(prior),gateIntroSeen:true};
+    if(!save())progress.story=prior;
+   });
+  }
   if(i===1&&progress.story?.gateReturnSeen&&!progress.best[1]){
    const road=globalThis.kijinStory.gateReturn;
    oukanMessageWindow.open([['オルド',road[2],'街の広場'],['',road[3],'旧採掘場への坂道']]);
