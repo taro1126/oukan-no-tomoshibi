@@ -1146,7 +1146,7 @@ function storyMessagePortrait(speaker){
  if(speaker==='オルド')return 'assets/characters/forgekeeper.webp';
  if(speaker==='シグル')return storyPeopleArt.sigul;
  if(speaker==='ガレス')return storyPeopleArt.gareth;
- if(speaker==='ロデン')return spriteData.figures[enemySprites[foes[0].name]];
+ if(speaker==='ロデン')return 'assets/cards/sprites/ash-guard.webp';
  if(speaker==='ラウル')return spriteData.figures[enemySprites[foes[ODD_DUEL].name]];
  if(speaker==='ヴァルド')return spriteData.figures[enemySprites[foes[FINAL_DUEL].name]];
  return '';
