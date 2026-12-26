@@ -43,7 +43,7 @@ globalThis.oukanMessageWindow = (() => {
  function render() {
   const [speaker, line, place, visuals] = pages[index];
   dialog.querySelector('.message-place').textContent = place || '往還の灯火';
-  dialog.querySelector('.message-speaker').textContent = speaker || ' ';
+  dialog.querySelector('.message-speaker').textContent = speaker || '語り';
   dialog.querySelector('.message-line').textContent = line;
   dialog.querySelector('.message-count').textContent = (index + 1) + ' / ' + pages.length;
   const portrait = dialog.querySelector('.message-portrait');
@@ -63,7 +63,7 @@ globalThis.oukanMessageWindow = (() => {
    dialog = document.createElement('dialog');
    dialog.className = 'story-message-window';
    dialog.setAttribute('aria-label', '物語のメッセージ');
-   dialog.innerHTML = '<div class="message-sheet" tabindex="0" role="group" aria-label="タップして読み進める"><p class="message-place"></p><div class="message-content"><div class="message-portraits" hidden><img class="message-portrait" alt="" hidden><img class="message-portrait message-portrait-secondary" alt="" hidden></div><div class="message-copy"><p class="message-speaker"></p><p class="message-line" aria-live="polite"></p></div></div><div class="message-controls"><small class="message-count"></small><span class="message-hint"></span><button type="button" data-message-skip>省略</button></div></div>';
+   dialog.innerHTML = '<div class="message-sheet" tabindex="0" role="group" aria-label="タップして読み進める"><div class="message-heading"><p class="message-speaker"></p><p class="message-place"></p></div><div class="message-content"><div class="message-portraits" hidden><img class="message-portrait" alt="" hidden><img class="message-portrait message-portrait-secondary" alt="" hidden></div><div class="message-copy"><p class="message-line" aria-live="polite"></p></div></div><div class="message-controls"><small class="message-count"></small><button type="button" data-message-skip>省略</button><span class="message-hint"></span><span class="message-indicator" aria-hidden="true">▼</span></div></div>';
    document.body.append(dialog);
    const advance = () => {
     if (index >= pages.length - 1) close();

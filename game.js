@@ -1135,6 +1135,8 @@ function storyMessagePortrait(speaker){
  if(Object.hasOwn(ids,speaker))return spriteData.figures[ids[speaker]];
  if(speaker==='マレナ')return storyPeopleArt.malena;
  if(speaker==='オルド')return 'assets/characters/forgekeeper.webp';
+ if(speaker==='シグル')return storyPeopleArt.sigul;
+ if(speaker==='ラウル')return spriteData.figures[enemySprites[foes[ODD_DUEL].name]];
  if(speaker==='ヴァルド')return spriteData.figures[enemySprites[foes[FINAL_DUEL].name]];
  return '';
 }
@@ -1294,7 +1296,7 @@ function battleResultTablet(state,enemy){
  const clue=state.storyTrail==='forest'?null:story?.firstClear[state.storyTrail];
  const clear=state.run&&won&&run.round===run.def.rounds-1;
  const cleared=clear?'<h3 class="gold trail-clear-title">'+run.def.name+'・'+run.def.rounds+'連戦クリア！</h3>':'';
- const dialogue=state.finale||(openingWin?'閉門の晩のことなら、盾守が知っている。街の番兵詰所に行ってみるといい。':forestReturn?'森の休み小屋で、灯り番が話をしてくれる。':'');
+ const dialogue=state.finale&&globalThis.oukanMessageWindow?'':state.finale||(openingWin?'閉門の晩のことなら、盾守が知っている。街の番兵詰所に行ってみるといい。':forestReturn?'森の休み小屋で、灯り番が話をしてくれる。':'');
  return globalThis.kijinResultUI.render({won:state.end==='win',dialogue,speaker:openingWin?enemy.name:forestReturn?'森からの帰還':state.storySpeaker,events,loot,levelUp:state.levelUp,levelDeferred:state.run})+cleared+dropResult(state)+globalThis.kijinResultUI.render({events:unlocks,separated:true})+(clue?campaignStoryNote(clue[0],clue[1])+(state.storyTrail==='forest'?storyPerson('ines','森の灯り番','イネス・フェルン'):state.storyTrail==='cave'?storyPerson('gareth','救助に入った剣士','ガレス・ローク'):state.storyTrail==='frost'?storyPerson('sigul','峠の小屋番','シグル・ヴァン'):''):'');
 }
 let recruitSceneIndex=0;
@@ -1341,6 +1343,15 @@ function fight(focus,animateGear=false){
   banner?.focus({preventScroll:true});
   banner?.scrollIntoView({block:'nearest'});
  }else if(focus)(root.querySelector('[data-act="'+focus+'"]:not([disabled])')||root.querySelector('[data-next], [data-endless-next], [data-start], [data-roam], [data-retry], [data-home], [data-recruit-open]')||root.querySelector('[data-act="attack"]'))?.focus({preventScroll:true})
+ if(g.end==='win'&&g.finale&&!g.messageShown&&globalThis.oukanMessageWindow){
+  g.messageShown=true;
+  const speaker=['シグル','ヴァルド','セラ','ラウル','オルド','イネス','ガレス'].find(name=>g.storySpeaker?.includes(name))||'';
+  const story=globalThis.kijinStory;
+  const lines=g.storyDescent&&story?.sigulDescent?
+   [[speaker,story.sigulDescent,'峠の見張り小屋'],...(g.gearReward&&story.sigulReward?[[speaker,story.sigulReward,'峠の見張り小屋']]:[])]:
+   [[speaker,g.finale,g.storySpeaker||'戦いのあと']];
+  oukanMessageWindow.open(lines);
+ }
 }
 function duelResultControls(state){
  if(state.trueBossReplay)return globalThis.kijinResultUI.actions([resultAction('data-rift-beast','もう一度挑む',true),resultAction('data-rift-enter','狭間の記憶へ戻る'),resultAction('data-home','拠点へ')]);
