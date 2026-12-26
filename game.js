@@ -1095,8 +1095,7 @@ function home({afterRecruit=false}={}){
  g=null;run=null;if(!eligibleHero(progress.hero))progress.hero=0;if(!eligibleBlade(progress.weapon))progress.weapon=STARTER_BLADE;
  if(!eligibleArmor(progress.armor))progress.armor=0;
  if(progress.story?.ending==='pending'&&progress.best[FINAL_DUEL]&&globalThis.kijinStory){showCampaignStory('ending');return}
- if(forestCardPending()&&!afterRecruit){showForestCard();return}
- root.innerHTML=homeNavigation()+(afterRecruit&&forestCardPending()?'<section class="card campaign-next"><div><p class="kicker">工房からの呼び出し</p><h2>オルドが待っている</h2><p>森から戻ったら渡したいものがあるそうだ。</p></div><button data-forest-card-meet>工房へ</button></section>':campaignHome())+(globalThis.kijinRTA?.guide(progress,duelOpen(FINAL_DUEL)&&!progress.best[FINAL_DUEL])||'')+loadoutDoor()+
+ root.innerHTML=homeNavigation()+campaignHome()+(globalThis.kijinRTA?.guide(progress,duelOpen(FINAL_DUEL)&&!progress.best[FINAL_DUEL])||'')+loadoutDoor()+
  '<nav class="hub-tools" aria-label="冒険の支度">'+roomButton('shop','道具屋','回復・買い物')+roomButton('forge','工房','作成・カード枠')+'</nav>'+materialMarkPanel('home')+
  adventureHome()+catalogHome()+homeStoryDoors();
 }
@@ -1110,7 +1109,25 @@ function merchantScene(venue,quote,{gift=false}={}){
 function showForestCard(){
  const lines=globalThis.oukanStoryMessages?.forest;
  if(!lines){showForestCardReward();return}
- oukanMessageWindow.open(lines.map(([speaker,line],i)=>[speaker,line,i<6?'森の休み小屋':'街の工房']),showForestCardReward);
+ oukanMessageWindow.open(lines.slice(6).map(([speaker,line])=>[speaker,line,'街の工房']),showForestCardReward);
+}
+function forestTalkSeen(){return Boolean(progress.story?.forestTalkSeen)}
+function showForestTalk(){
+ const lines=globalThis.oukanStoryMessages?.forest;
+ if(!lines)return;
+ oukanMessageWindow.open(lines.slice(0,6).map(([speaker,line])=>[speaker,line,'森の休み小屋']),()=>{
+  const prior=progress.story;
+  progress.story={...globalThis.kijinStory.normalize(prior),forestTalkSeen:true};
+  if(!save()){progress.story=prior;return}
+  home();
+ });
+}
+function storyMessagePortrait(speaker){
+ const ids={'ユアン':heroSprite(0),'イネス':heroSprite(2),'セラ':heroSprite(1)};
+ if(Object.hasOwn(ids,speaker))return spriteData.figures[ids[speaker]];
+ if(speaker==='オルド')return 'assets/locations/forge-with-keeper.webp';
+ if(speaker==='ヴァルド')return spriteData.figures[enemySprites[foes[FINAL_DUEL].name]];
+ return '';
 }
 function showForestCardReward(){
  root.innerHTML=homeNavigation()+'<section class="card forest-card-event" aria-labelledby="forest-card-title"><p class="kicker forest-card-kicker">森からの帰還 ／ 工房</p>'+
@@ -1325,6 +1342,9 @@ function duelResultControls(state){
  if(state.storyDescent&&state.end==='win'&&dungeonOpen(dungeonById.underworld)){
   return globalThis.kijinResultUI.actions([{...resultAction('data-dungeons','冥界への道をたどる',true,'underworld'),icon:'arrow'},resultAction('data-home','拠点で準備する')]);
  }
+ if(state.storyTrail==='forest'&&state.end==='win'){
+  return globalThis.kijinResultUI.actions([resultAction('data-forest-talk','森の休み小屋へ',true),resultAction('data-home','拠点へ')]);
+ }
  if(state.storyRoad&&state.end==='win'){
   return globalThis.kijinResultUI.actions([{...resultAction('data-start','洞窟の救出へ',true,'cave'),icon:'arrow'},resultAction('data-home','拠点で準備する')]);
  }
@@ -1417,6 +1437,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.di
   return
  }
  if(b.dataset.supply!==undefined){useSupply(b.dataset.supply);return}
+ if(b.hasAttribute('data-forest-talk')){if(dungeonClearCount('forest')&&!forestTalkSeen())showForestTalk();else home();return}
  if(b.hasAttribute('data-forest-card-meet')){if(forestCardPending())showForestCard();return}
  if(b.hasAttribute('data-forest-card')){
   if(claimForestCard()){playGameSound('item');forgeTab='slots';showForge();transactionNotice('カードを受け取った。150 Gで第1枠を開けると装備できる。')}
@@ -1861,7 +1882,8 @@ function duelOpen(i){
 function campaignNext(){
  if(!progress.best[0])return {key:'duel1',title:'ヴェルナの閉ざされた門',attr:'data-arena="0"',desc:'門を開けてもらい、向こうの世界へ姉を迎えに行く。'};
  if(!dungeonClearCount('forest'))return {key:'forest',title:'森',attr:'data-dungeons="forest"',desc:'閉門の晩に何があったのか、森の休み小屋にいる灯り番に聞きに行く。'};
- if(!progress.best[1])return {key:'duel2',title:'門前広場に戻る',attr:'data-arena="1"',desc:'イネスから聞いたことをロデンに伝え、渡り門を預かる番兵の長に会う。'};
+ if(!forestTalkSeen())return {key:'forest-talk',title:'森の灯り番に話を聞く',attr:'data-forest-talk',desc:'森の休み小屋でイネスに会おう。'};
+ if(!progress.best[1])return {key:'duel2',title:'門前広場に戻る',attr:'data-arena',desc:'イネスから聞いたことをロデンに伝え、渡り門を預かる番兵の長に会う。'};
  if(!dungeonClearCount('cave'))return {key:'cave',title:'旧採掘場の洞窟へ',attr:'data-dungeons="cave"',desc:'オルドに頼まれた弟子のトビンを迎えに行く。救助に入った腕利きも、まだ戻っていない。'};
  if(!dungeonOpen(dungeonById.underworld)){
   if(!dungeonClearCount('frost')){
@@ -2000,31 +2022,33 @@ function showGateDuelPrelude(){
  duelStoryScene('data-gate-prelude','渡り門の前',lines,[resultAction('data-gate-duel-start','ヴァルドに挑む',true),resultAction('data-arena','渡り門の前へ',false,FINAL_DUEL)],FINAL_DUEL);
 }
 const gateReturnIntro=story=>{
- const [roden,vald,...road]=story.gateReturn;
- const portrait=art('figures',enemySprites[foes[FINAL_DUEL].name],'gate-intro-portrait');
- return '<aside class="story-note" data-gate-return><p class="kicker">'+story.gateReturnTitle+'</p><p>'+roden+'</p>'+
- '<figure class="gate-intro-person">'+portrait+'<figcaption><span>渡り門の金剛神</span><strong>ヴァルド・アイゼル</strong></figcaption></figure>'+
- '<p>'+vald+'</p>'+road.map(line=>'<p>'+line+'</p>').join('')+'</aside>';
+ const [roden,vald]=story.gateReturn;
+ return storyReadButton('門前広場での話',[['ロデン',roden,'門前広場'],['ヴァルド',vald,'渡り門の前']]);
 };
 function showArena(goal){
  g=null;run=null;
  const gate=!duelKnown(0)&&globalThis.kijinStory?.atTheGate;
  const returned=Boolean(progress.best[0]&&dungeonClearCount('forest')&&!progress.best[1]);
- const meeting=returned&&globalThis.kijinStory;
+ const meeting=returned&&!String(goal??'').match(/^[0-5]$/)?globalThis.kijinStory:null;
  const introduction=meeting?gateReturnIntro(meeting):gate?'<aside class="story-note"><p class="kicker">閉ざされた門</p>'+gate.map(line=>'<p>'+line+'</p>').join('')+'</aside>':'<p>ヴェルナと街道で、訪ねる場所を選ぶ。</p>';
  const cedric=duelOpen(2)&&saphiaRouteKnown()&&globalThis.kijinStory?.cedricLead?.length?'<div class="story-note"><p>ここで剣を教えている男は、以前は荷車の護衛をしていた。峠への道に詳しいはずだ。</p><button type="button" data-cedric-lead>'+(!progress.story?.cedricLeadSeen?'話を聞く':'セドリクとの話を読み返す')+'</button></div>':'<p>剣の稽古をしている男がいる。</p>';
  const i=String(goal??'').match(/^[0-5]$/)?Number(goal):-1;
  const f=foes[i],p=duelPlaces[i],nextLocked=duelPlaces.findLastIndex((_,i)=>duelOpen(i))+1;
  if(p&&duelOpen(i)){
   const firstVisit=!progress.best[i];
-  const detail=i===3?(firstVisit?campaignStoryNote('峠の見張り小屋',globalThis.kijinStory?.sigulVisit):'<p>峠を預かるシグルが、いつもの場所で稽古を続けている。</p>'):i===2?cedric:i<=1?introduction:'<p>'+p.activity+'。</p>';
+  const detail=i===3?(firstVisit?campaignStoryNote('峠の見張り小屋',globalThis.kijinStory?.sigulVisit):'<p>峠を預かるシグルが、いつもの場所で稽古を続けている。</p>'):i===2?cedric:i===1?storyReadButton('旧採掘場への道中',[['オルド',globalThis.kijinStory.gateReturn[2],'街の広場'],['',globalThis.kijinStory.gateReturn[3],'旧採掘場への坂道']]):'<p>ヴェルナと街道で、訪ねる場所を選ぶ。</p>';
   const title=duelKnown(i)?f.name:i===3?'シグルと手合わせする':p.activity;
   const portrait=duelKnown(i)?art('figures',enemySprites[f.name]):'';
   root.innerHTML='<section class="card venue arena duel-location" data-duel-location="'+i+'">'+duelVenueHeader(i)+detail+'<div class="stack"><button data-enemy="'+i+'" class="challenge venue-choice"><span class="enemy-option">'+portrait+'<strong>'+title+'</strong></span><span class="gold">'+stars(progress.best[i]||0)+'</span></button></div>'+(!saved?'<p class="muted">このブラウザでは記録を保存できません。</p>':'')+'</section>';
   globalThis.scrollTo?.(0,0);
-  ((i===2&&!progress.story?.cedricLeadSeen&&root.querySelector('[data-cedric-lead]'))||root.querySelector('[data-enemy="'+i+'"]'))?.focus({preventScroll:true});return;
+  ((i===2&&!progress.story?.cedricLeadSeen&&root.querySelector('[data-cedric-lead]'))||root.querySelector('[data-enemy="'+i+'"]'))?.focus({preventScroll:true});
+  if(i===1&&progress.story?.gateReturnSeen&&!progress.best[1]){
+   const road=globalThis.kijinStory.gateReturn;
+   oukanMessageWindow.open([['オルド',road[2],'街の広場'],['',road[3],'旧採掘場への坂道']]);
+  }
+  return;
  }
- root.innerHTML='<section class="card venue arena">'+venueHeader(meeting?'門前広場':'街と街道','arena')+introduction+(meeting?'<button type="button" class="challenge" data-dungeons="cave">旧採掘場へ向かう <span aria-hidden="true">›</span></button>':'')+'<div class="stack">'+townDuelPlaces.map(j=>{
+ root.innerHTML='<section class="card venue arena">'+venueHeader(meeting?'門前広場':'街と街道','arena')+introduction+(meeting?'<button type="button" class="challenge" data-arena="1">旧採掘場への坂道へ <span aria-hidden="true">›</span></button>':'')+'<div class="stack">'+townDuelPlaces.map(j=>{
   if(!duelOpen(j)&&j!==nextLocked)return '<button type="button" class="challenge venue-choice" disabled><strong>？？？</strong></button>';
   const place=duelPlaces[j],person=foes[j];
   const portrait=duelKnown(j)?art('figures',enemySprites[person.name]):'';
@@ -2032,6 +2056,13 @@ function showArena(goal){
   return '<button data-arena="'+j+'" class="challenge venue-choice" '+(duelOpen(j)?'':'disabled')+'><span class="enemy-option">'+portrait+'<span><strong>'+place.name+'</strong>'+(duelOpen(j)?'<small>'+label+'</small>':'')+'</span></span><span class="gold">'+(duelOpen(j)?'›':duelRequirement(j))+'</span></button>';
  }).join('')+'</div>'+(!saved?'<p class="muted">このブラウザでは記録を保存できません。</p>':'')+'</section>';
  globalThis.scrollTo?.(0,0);root.querySelector('[data-arena]:not(:disabled),[data-home]')?.focus({preventScroll:true});
+ if(meeting&&!progress.story?.gateReturnSeen){
+  oukanMessageWindow.open([[ 'ロデン',meeting.gateReturn[0],'門前広場'],['ヴァルド',meeting.gateReturn[1],'渡り門の前']],()=>{
+   const prior=progress.story;
+   progress.story={...meeting.normalize(prior),gateReturnSeen:true};
+   if(!save())progress.story=prior;
+  });
+ }
 }
 function directedHuntGroups(){
  return monsterSections.flatMap(([label,ids])=>{
@@ -2918,6 +2949,7 @@ function showMaterialBag(i=null,back=false){
  return true;
 }
 function showForge(fromLoadout=false){
+ if(forestCardPending()&&forestTalkSeen()){showForestCard();return}
  if(!forgeTabOpen(forgeTab))forgeTab='b';
  root.innerHTML='<section class="card forge"><div class="catalog-top">'+(fromLoadout?'<button data-loadout-open>← 装備</button>':'<button data-home>← 拠点</button>')+'<h2>工房</h2><span class="purse">'+goldText()+'</span></div>'+merchantWelcome('forge','素材があるなら見せてみな。何が作れるか、見てやる。')+gateForgeHint()+
   '<nav class="forge-tabs" aria-label="工房のカテゴリ">'+Object.entries(forgeTabs).filter(([key])=>forgeTabOpen(key)).map(([key,label])=>

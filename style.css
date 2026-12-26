@@ -1503,3 +1503,17 @@ img.slot-key-icon.is-frost-key.frost-key-26{filter:hue-rotate(258deg) saturate(.
 .message-controls button { min-height:42px; }
 .message-controls [data-message-skip] { font-size:.75rem; opacity:.85; }
 .story-read-button { margin:8px 0; }
+
+.message-content { display:flex; align-items:center; gap:16px; min-width:0; }
+.message-portrait {
+ width:clamp(70px,24vw,150px); height:clamp(100px,32vw,190px);
+ object-fit:contain; object-position:center bottom; flex:none;
+}
+.message-portrait[hidden] { display:none; }
+.message-copy { min-width:0; flex:1; }
+.message-sheet:focus-visible { outline:2px solid #d4ad78; outline-offset:-3px; }
+.message-hint { color:#d6bd9a; font-size:.78rem; }
+@media(max-width:360px) {
+ .message-content { gap:8px; }
+ .message-portrait { width:65px; height:100px; }
+}

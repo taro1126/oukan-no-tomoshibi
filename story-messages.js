@@ -46,21 +46,30 @@ globalThis.oukanMessageWindow = (() => {
   dialog.querySelector('.message-speaker').textContent = speaker || ' ';
   dialog.querySelector('.message-line').textContent = line;
   dialog.querySelector('.message-count').textContent = (index + 1) + ' / ' + pages.length;
-  dialog.querySelector('[data-message-next]').textContent = index === pages.length - 1 ? '閉じる' : '次へ ▸';
+  const portrait = dialog.querySelector('.message-portrait');
+  const src = globalThis.storyMessagePortrait?.(speaker) || '';
+  portrait.hidden = !src;
+  if (src) portrait.src = src;
+  else portrait.removeAttribute('src');
+  dialog.querySelector('.message-hint').textContent = index === pages.length - 1 ? 'タップして閉じる' : 'タップして読み進める ▸';
  }
  function open(lines, onFinish) {
   if (!dialog) {
    dialog = document.createElement('dialog');
    dialog.className = 'story-message-window';
    dialog.setAttribute('aria-label', '物語のメッセージ');
-   dialog.innerHTML = '<div class="message-sheet"><p class="message-place"></p><p class="message-speaker"></p><p class="message-line" aria-live="polite"></p><div class="message-controls"><small class="message-count"></small><button type="button" data-message-skip>読み終える</button><button type="button" data-message-next>次へ ▸</button></div></div>';
+   dialog.innerHTML = '<div class="message-sheet" tabindex="0" role="group" aria-label="タップして読み進める"><p class="message-place"></p><div class="message-content"><img class="message-portrait" alt="" hidden><div class="message-copy"><p class="message-speaker"></p><p class="message-line" aria-live="polite"></p></div></div><div class="message-controls"><small class="message-count"></small><span class="message-hint"></span><button type="button" data-message-skip>省略</button></div></div>';
    document.body.append(dialog);
-   dialog.querySelector('[data-message-next]').addEventListener('click', () => {
+   const advance = () => {
     if (index >= pages.length - 1) close();
     else { index++; render(); }
-   });
+   };
    dialog.querySelector('.message-sheet').addEventListener('click', e => {
-    if (!e.target.closest('button')) dialog.querySelector('[data-message-next]').click();
+    if (!e.target.closest('button')) advance();
+   });
+   dialog.querySelector('.message-sheet').addEventListener('keydown', e => {
+    if (e.target.closest('button') || !['Enter',' '].includes(e.key)) return;
+    e.preventDefault(); advance();
    });
    dialog.querySelector('[data-message-skip]').addEventListener('click', close);
    dialog.addEventListener('cancel', e => { e.preventDefault(); close(); });
@@ -71,7 +80,7 @@ globalThis.oukanMessageWindow = (() => {
   finish = onFinish;
   render();
   if (!dialog.open) dialog.showModal();
-  dialog.querySelector('[data-message-next]').focus();
+  dialog.querySelector('.message-sheet').focus();
  }
  document.addEventListener('click', e => {
   const button = e.target.closest('[data-story-read]');
