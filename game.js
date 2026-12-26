@@ -1108,7 +1108,7 @@ function home({afterRecruit=false}={}){
  '<nav class="hub-tools" aria-label="冒険の支度">'+roomButton('shop','道具屋','回復・買い物')+roomButton('forge','工房','作成・カード枠')+'</nav>'+materialMarkPanel('home')+
  adventureHome()+catalogHome()+homeStoryDoors();
 }
-function forestCardPending(){return dungeonClearCount('forest')>0&&!ownedCardCount()}
+function forestCardPending(){return dungeonClearCount('forest')>0&&!cardOwned(0)}
 function merchantScene(venue,quote,{gift=false}={}){
  const forge=venue==='forge',speaker=forge?'工房の店主 オルド':'道具屋の店員 ニナ・メルツ';
  const art=forge?'<img class="merchant-backdrop" src="assets/locations/'+(gift?'forge-card-handover':'forge-with-keeper')+'.webp" alt="" decoding="async">':roomArt(venue,'merchant-backdrop');
@@ -1126,8 +1126,8 @@ function showForestCard(){
   else showForge();
  });
 }
-function forestTalkSeen(){return Boolean(progress.story?.forestTalkSeen||progress.cards?.[0]||progress.best[1])}
-function forestForgeSeen(){return Boolean(progress.story?.forestForgeSeen||progress.cards?.[0]||progress.best[1])}
+function forestTalkSeen(){return Boolean(progress.story?.forestTalkSeen||progress.best[1])}
+function forestForgeSeen(){return Boolean(progress.story?.forestForgeSeen||progress.best[1])}
 function showForestTalk(){
  const lines=globalThis.oukanStoryMessages?.forest;
  if(!lines)return;
@@ -1302,14 +1302,18 @@ function battleResultTablet(state,enemy){
  if(state.rtaFinish&&globalThis.kijinRTA?.displayVisible)events.push({kind:'rta',text:state.rtaFinish});
  if(state.breakRoll!==undefined)events.push({kind:'seal',text:'限界突破の印（'+percent.format(state.breakRoll)+'）：'+(state.breakAward?'獲得！':'今回は落ちなかった')});
  const openingWin=!state.run&&!state.wild&&state.e===0&&state.end==='win'&&state.gearReward&&state.modeUnlock;
- const forestReturn=state.run&&state.end==='win'&&run?.def.id==='forest'&&run.round===run.def.rounds-1&&forestCardPending();
+ const forestReturn=state.run&&state.end==='win'&&run?.def.id==='forest'&&run.round===run.def.rounds-1&&!forestTalkSeen();
  const story=globalThis.kijinStory;
  const clue=['forest','cave'].includes(state.storyTrail)?null:story?.firstClear[state.storyTrail];
  const clear=state.run&&won&&run.round===run.def.rounds-1;
  const cleared=clear?'<h3 class="gold trail-clear-title">'+run.def.name+'・'+run.def.rounds+'連戦クリア！</h3>':'';
  const dialogue=state.finale&&globalThis.oukanMessageWindow?'':state.finale||(openingWin?'閉門の晩のことなら、盾守が知っている。街の番兵詰所に行ってみるといい。':forestReturn?'森の休み小屋で、灯り番が話をしてくれる。':'');
  const gearNames=won?[...new Set([...(state.gearReward||'').split('・'),...(state.drops||[]).filter(x=>x.kind==='gear').map(x=>x.name)].filter(Boolean))]:[];
- const gearNotice=gearNames.length?'<aside class="gear-acquired" role="status"><strong>装備を入手</strong><span>'+gearNames.join('・')+'</span></aside>':'';
+ const gearNotice=gearNames.length?'<aside class="gear-acquired" role="status"><strong>装備を入手</strong><div class="gear-acquired-items">'+gearNames.map(name=>{
+  const b=blades.findIndex(x=>x.name===name),a=armors.findIndex(x=>x.name===name);
+  const image=b>=0?gearArt('b',b):a>=0?gearArt('a',a):'';
+  return '<figure>'+image+'<figcaption>'+name+'</figcaption></figure>';
+ }).join('')+'</div></aside>':'';
  return gearNotice+globalThis.kijinResultUI.render({won:state.end==='win',dialogue,speaker:openingWin?enemy.name:forestReturn?'森からの帰還':state.storySpeaker,events,loot,levelUp:state.levelUp,levelDeferred:state.run})+cleared+dropResult(state)+globalThis.kijinResultUI.render({events:unlocks,separated:true})+(clue?campaignStoryNote(clue[0],clue[1])+(state.storyTrail==='frost'?storyPerson('sigul','峠の小屋番','シグル・ヴァン'):''):'');
 }
 let recruitSceneIndex=0;
@@ -2339,7 +2343,7 @@ function winTrail(){
 function trailResult(){
  const won=g.end==='win',clear=won&&run.round===run.def.rounds-1;
  const rows=won&&!clear?[resultAction('data-next','次の戦いへ',true),resultAction('data-suspend','中断してタイトルへ')]:[resultAction('data-start','もう一度挑む',false,run.def.id),resultAction('data-dungeons','連戦の入口へ')];
- if(clear&&g.storyTrail==='forest'&&!forestTalkSeen())rows.unshift(resultAction('data-forest-talk','森の休み小屋へ',true));
+ if(clear&&run.def.id==='forest'&&!forestTalkSeen())rows.unshift(resultAction('data-forest-talk','イネスのいる森の休み小屋へ',true));
  if(clear&&run.def.id==='frost')rows.unshift(resultAction('data-arena','見張り小屋へ',true,3));
  const nextClue=clear&&run.def.id==='cave'&&g.storyTrail==='cave'&&campaignNext().key==='saphia';
  if(nextClue)rows.unshift(resultAction('data-saphia-visit','道具屋へ',true));

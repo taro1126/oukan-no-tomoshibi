@@ -16,6 +16,12 @@ assert.deepEqual(kijinStory.gateIntroDialogue.map(x=>x[0]),['','ロデン','ユ�
 assert.equal(kijinStory.normalize({gateIntroSeen:true}).gateIntroSeen,true);
 assert.equal(goods.find(x=>x.id==='heal').price,12);
 progress=normalProgress(blankProgress());
+progress.cards[0]=1;
+assert.equal(forestTalkSeen(),false);
+assert.equal(forestForgeSeen(),false);
+progress.story={forestTalkSeen:true};
+assert.equal(forestTalkSeen(),true);
+assert.equal(forestForgeSeen(),false);
 const future=forgeRecipes.find(x=>x.recipe.some(([i])=>i>20));
 if(future)assert.equal(forgeRecipeVisible(future),false);
 const forest=dungeonById.forest;
