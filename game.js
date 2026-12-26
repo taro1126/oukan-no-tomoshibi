@@ -70,7 +70,7 @@ const chargeRisk=g=>Math.max(0,armors[g.a].charge-(g.perks?.risk||0)-(blades[g.b
 const chargeExtra=(g,d)=>chargeRisk(g)+(g.c===3?Math.max(3,Math.round(d*.20)):0);
 const chargeRiskText=g=>'＋'+chargeRisk(g)+(g.c===3?' ＋ 攻撃の20％（最低3）':'');
 function level(xp){return levels.filter(n=>n<=xp).length}
-const ROAM_RARE_CHANCE=.15,ROAM_RARE_LIMIT=7,TRAIL_RARE_LIMIT=5;
+const ROAM_RARE_CHANCE=.15,ROAM_RARE_LIMIT=7,TRAIL_RARE_LIMIT=5,INVASION_RARE_LIMIT=7;
 function encounter(lv,rand=Math.random,force=false,perks={}){
  const n=lv>=2?4:3,rareChance=lv>=3?rareEncounterRate(ROAM_RARE_CHANCE,perks):0,roll=rand();
  if(lv>=3&&(force||roll<rareChance))return 4;
@@ -1994,13 +1994,21 @@ function beginBossHunt(zone,rand=Math.random){
 function rareEncounterRate(base,perks){return Math.min(.95,base+(perks?.rareFind||0)/100)}
 function rollInvasion(state,rand=Math.random){
  const clearedRun=state.run&&run&&run.round===run.def.rounds-1;
- if((!state.wild&&!clearedRun)||state.targeted||state.end!=='win'||state.lv<3||isRare(foeOf(state))||rand()>=rareEncounterRate(INVASION_RATE,state.perks))return null;
+ const bossHunt=state.targeted&&state.expedition==='boss';
+ if((!state.wild&&!clearedRun&&!bossHunt)||(state.targeted&&!bossHunt)||state.end!=='win'||state.lv<3||isRare(foeOf(state)))return null;
  const pool=allMonsters.flatMap((f,i)=>isRare(f)&&!frostCatalogIds.includes(i)&&(wild.includes(f)||huntSeen(f))?[i]:[]);
- return pool.length?pool[Math.floor(rand()*pool.length)]:null;
+ if(!pool.length)return null;
+ const misses=progress.rareMisses.invasion||0;
+ const offered=misses>=INVASION_RARE_LIMIT-1||rand()<rareEncounterRate(INVASION_RATE,state.perks);
+ progress.rareMisses.invasion=Math.min(INVASION_RARE_LIMIT-1,misses+1);
+ if(!offered)return null;
+ return pool[Math.floor(rand()*pool.length)];
 }
 function acceptInvasion(){
  const i=g?.intruder;
- if(!Number.isInteger(i)||g.end!=='win'||(!g.wild&&!g.run)||g.targeted||!isRare(allMonsters[i]))return false;
+ const bossHunt=g?.targeted&&g.expedition==='boss';
+ if(!Number.isInteger(i)||g.end!=='win'||(!g.wild&&!g.run&&!bossHunt)||(g.targeted&&!bossHunt)||!isRare(allMonsters[i]))return false;
+ progress.rareMisses.invasion=0;
  return startSpecialRoam(i,'invasion',g);
 }
 function expeditionResult(g){
@@ -2224,7 +2232,7 @@ function trailOptionsFor(state,rand=Math.random){
  const misses=progress.rareMisses[def.id]||0;
  const offered=misses>=TRAIL_RARE_LIMIT-1||rand()<rareEncounterRate(def.rareRate+(state.incense?INCENSE_BONUS:0),state.perks);
  const choices=optionsFor(def,round,history,rand,offered);
- progress.rareMisses[def.id]=choices.some(i=>def.rare.includes(i))?0:Math.min(TRAIL_RARE_LIMIT-1,misses+1);
+ progress.rareMisses[def.id]=Math.min(TRAIL_RARE_LIMIT-1,misses+1);
  return choices;
 }
 function dungeonForEnemy(f){
@@ -2307,6 +2315,7 @@ function pickTrail(notice='',persist=true){
 }
 function beginTrail(i){
  if(!run||g||!run.options.includes(i))return;
+ if(run.def.rare.includes(i))progress.rareMisses[run.def.id]=0;
  const forestRules=run.def.id==='forest'&&Object.hasOwn(forestProfiles,i),depthZone=run.depthRules&&Object.hasOwn(depthProfiles,run.def.id)?run.def.id:null,f=trailCombatFoe(i,forestRules,depthZone,run.balanceVersion);run.history.push(i);g={run:true,balanceVersion:run.balanceVersion,forestRules,depthZone,e:i,b:run.b,a:run.a,c:run.c,lv:run.lv,cards:run.cards,perks:run.perks,turn:0,hp:run.hp,max:run.max,mp:run.round>0?carryKi(run.mp,run.c):run.mp,foe:f.hp,logs:[],end:null};
  g.chargeStreak=0;g.talismanReady=!run.talismanUsed&&progress.supplies.talisman>0;startIntent(g);progress.trailSeen[i]=true;
  const wildIndex=wild.indexOf(trail[i]);if(wildIndex>=0)progress.seen[wildIndex]=true;

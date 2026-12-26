@@ -4,7 +4,7 @@ let activeRaw=null, saveFailure=null;
 const slotFormat='tame-no-itte-save';
 let activeSlot=null, importSlot=null, pendingDeletion=null;
 function blankProgress(){
- return {xp:0,gold:0,bossTickets:0,tutorialRead:false,endlessRecords:[],breakthroughs:{},godEngravings:{},breakSeals:0,oddWins:0,rareMisses:{forest:0,cave:0,underworld:0,frost:0,roam:0},supplies:{heal:0,ki:0,mark:0,incense:0,talisman:0},materialTarget:null,best:{},wildWins:{},seen:{},weapon:STARTER_BLADE,armor:0,hero:0,heroUnlocks:{},loot:{},trailSeen:{},trailWins:{},duelSeen:{},clears:0,dungeonClears:null,materials:{},cards:{},rumorClippings:{},rumorMisses:0,cardShards:0,cardEquip:[],openedCardSlots:0,dropSeen:{},catalogRead:{},weaponSort:'catalog',weaponAcquisition:[STARTER_BLADE],armorSort:'catalog',armorAcquisition:[0]};
+ return {xp:0,gold:0,bossTickets:0,tutorialRead:false,endlessRecords:[],breakthroughs:{},godEngravings:{},breakSeals:0,oddWins:0,rareMisses:{forest:0,cave:0,underworld:0,frost:0,roam:0,invasion:0},supplies:{heal:0,ki:0,mark:0,incense:0,talisman:0},materialTarget:null,best:{},wildWins:{},seen:{},weapon:STARTER_BLADE,armor:0,hero:0,heroUnlocks:{},loot:{},trailSeen:{},trailWins:{},duelSeen:{},clears:0,dungeonClears:null,materials:{},cards:{},rumorClippings:{},rumorMisses:0,cardShards:0,cardEquip:[],openedCardSlots:0,dropSeen:{},catalogRead:{},weaponSort:'catalog',weaponAcquisition:[STARTER_BLADE],armorSort:'catalog',armorAcquisition:[0]};
 }
 const countValue=v=>Number.isSafeInteger(v)&&v>=0?Math.min(v,1000000000):0;
 function validCardEquipment(source,size,counts){
@@ -30,7 +30,7 @@ function normalProgress(v){
  if(v.underworldEntered===true)out.underworldEntered=true;
  out.endlessRecords=rankEndlessRecords(v.endlessRecords);
  for(const zone of Object.keys(out.rareMisses)){
-  out.rareMisses[zone]=Math.min(zone==='roam'?ROAM_RARE_LIMIT-1:TRAIL_RARE_LIMIT-1,countValue(v.rareMisses?.[zone]));
+  out.rareMisses[zone]=Math.min(zone==='roam'?ROAM_RARE_LIMIT-1:zone==='invasion'?INVASION_RARE_LIMIT-1:TRAIL_RARE_LIMIT-1,countValue(v.rareMisses?.[zone]));
  }
  for(const item of goods.filter(x=>!x.gear))out.supplies[item.id]=Math.min(item.max,countValue(v.supplies?.[item.id]));
  if(Number.isInteger(v.materialTarget)&&v.materialTarget>=0&&v.materialTarget<allMonsters.length)out.materialTarget=v.materialTarget;

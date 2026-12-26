@@ -257,7 +257,7 @@ check(()=>{
   const state={def,round:1,rareRoom:1,history:[def.normal[0]]},pick=roll=>trailOptionsFor(state,()=>roll);
   assert.ok(pick(rate-1e-5).includes(ix));
   for(let n=1;n<5;n++){const choices=pick(rate);assert.ok(!choices.includes(ix));assert.equal(progress.rareMisses[id],n)}
-  assert.ok(pick(.99).includes(ix));assert.equal(progress.rareMisses[id],0);
+  assert.ok(pick(.99).includes(ix));assert.equal(progress.rareMisses[id],4);
   assert.ok(!trailOptionsFor({...state,round:0},()=>0).includes(ix));
   assert.ok(def.bosses.includes(trailOptionsFor({...state,round:def.rounds-1},()=>.99)[0]));
   assert.equal(slotRead(activeSlot).progress.rareMisses[id],0);
