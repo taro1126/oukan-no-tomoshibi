@@ -184,7 +184,8 @@ function step(g,a,rand=Math.random){
   n.hp=Math.min(g.max,before+amount);return n.hp-before
  };
  if(a==='attack'){
-  const openHit=m!=='wall'||blade.attackPierce;
+  const attackPierce=Boolean(blade.attackPierce||perks.attackPierce);
+  const openHit=m!=='wall'||attackPierce;
   const oldEdge=openHit?edrenEdge(g):0,swordEdge=openHit?edrenDamage(g):0;
   const chain=m!=='wall'&&g.attackStreak?(blade.attackChain||0):0;
   const finish=m!=='wall'&&g.foe*3<=combatFoe(g).hp?(blade.finisher||0):0;
@@ -192,7 +193,7 @@ function step(g,a,rand=Math.random){
   const echo=m!=='wall'&&g.lastAction==='spell'?(blade.afterSpell||0):0;
   const counterGap=m!=='wall'&&g.lastGuardedHeavy?(blade.afterHeavyGuard||0):0;
   const firstAttack=(!g.firstAttackProc&&openHit)?(perks.firstAtk||0):0;
-  hit=m==='wall'&&!blade.attackPierce?1+(blade.chip||0):rollDamage(weaponAttack(blade)+atk+(perks.atk||0)+swordEdge+chain+finish+charged+echo+counterGap+firstAttack,rand);
+  hit=m==='wall'&&!attackPierce?1+(blade.chip||0):rollDamage(weaponAttack(blade)+atk+(perks.atk||0)+swordEdge+chain+finish+charged+echo+counterGap+firstAttack,rand);
   msg='こうげき：'+hit+'ダメージ。'+(swordEdge?' 剣勢でダメージ＋'+swordEdge+'。':'')+(chain?' 連撃！':'')+(finish?' 追い打ち！':'')+(charged?' ため斬り！':'')+(echo?' 残響斬り！':'')+(counterGap?' 踏み返し！':'');
   if(hit>0){
    if(openHit){
@@ -201,7 +202,7 @@ function step(g,a,rand=Math.random){
    }
    if(firstAttack)msg+=' 岩尾のサソリでダメージ＋'+firstAttack+'。';
    if(m==='wall'){
-    if(blade.attackPierce){markProc('attackPierce');msg+=' 盾を貫通！';}
+    if(attackPierce){if(blade.attackPierce)markProc('attackPierce');msg+=' 盾を貫通！';}
     else if(blade.chip){markProc('chip');msg+=' 盾越しに打ち込んだ。';}
    }else if(echo)markProc('echo');
    else if(finish)markProc('finish');
@@ -996,10 +997,11 @@ function gateForgeHint(){
  return '<aside class="story-note"><p class="kicker">オルド</p>'+clues+blade+'</aside>';
 }
 function writeTrueStage(stage){
- const prior=progress.story;
+ const prior=progress.story,priorCards=progress.cards;
  progress.story={...globalThis.kijinStory.normalize(prior),trueStage:stage};
+ if(stage==='seal')progress.cards={...progress.cards,[RIFT_CARD_ID]:1};
  if(save())return true;
- progress.story=prior;return false;
+ progress.story=prior;progress.cards=priorCards;return false;
 }
 function openTrueRoute(){
  if(!trueRouteUnlocked())return;
@@ -1678,10 +1680,10 @@ function catalogEntries(kind){
  if(kind==='hero')return heroes.map((x,i)=>({...x,name:typeof heroDisplayName==='function'?heroDisplayName(i):x.name,originalName:x.name,lore:catalogLore(kind,x.name),known:eligibleHero(i),set:'figures',sprite:heroSprite(i)}));
  if(kind==='weapon')return equip(blades,'b',eligibleBlade).filter(x=>x.sprite!==ODD_BLADE||x.known);
  if(kind==='armor')return equip(armors,'a',eligibleArmor).filter(x=>x.sprite!==ODD_ARMOR||x.known);
- if(kind==='card')return allMonsters.filter((_,i)=>i!==ODD_CATALOG_ID||cardOwned(i)).map(f=>{const i=allMonsters.indexOf(f);return {name:cardName(i),lore:catalogLore('card',f.name),known:cardOwned(i),cardId:i,group:cardRankNames[cardRank(f)],desc:cardRows[i][3]+(i===0?" ／ 入手：森の初クリア後、工房 ／ "+duelPlaceName(0):" ／ 入手："+(i===ODD_CATALOG_ID?'空間の狭間':dungeonForEnemy(f)?.name||(wild.includes(f)?"遠征の探索":duelPlaceName(foes.indexOf(f)))))}});
+ if(kind==='card')return allMonsters.filter((_,i)=>(i!==ODD_CATALOG_ID&&i!==RIFT_CARD_ID)||cardOwned(i)).map(f=>{const i=allMonsters.indexOf(f);return {name:cardName(i),lore:catalogLore('card',f.name),known:cardOwned(i),cardId:i,group:cardRankNames[cardRank(f)],desc:cardRows[i][3]+(i===0?" ／ 入手：森の初クリア後、工房 ／ "+duelPlaceName(0):" ／ 入手："+(i===RIFT_CARD_ID?'裂界の魔獣を初回撃破':i===ODD_CATALOG_ID?'空間の狭間':dungeonForEnemy(f)?.name||(wild.includes(f)?"遠征の探索":duelPlaceName(foes.indexOf(f)))))}});
  const enemy=(f,known,group,record)=>({f,monsterId:allMonsters.indexOf(f),name:f.name,known,group:isLegend(f)?'レジェンド':isBoss(f)?'ボス':isRare(f)?'レア':group,
    lore:catalogLore('enemy',f.name),desc:(f.quote||((progress.trailWins[trail.indexOf(f)]||0)>0?f.style:'')||'')+' HP '+(duelBalance[foes.indexOf(f)]?.hp||f.hp)+' ・'+record+(f===foes[ODD_DUEL]?' ／ 出現：空間の狭間':dungeonForEnemy(f)?' ／ 出現：'+dungeonForEnemy(f).name:wild.includes(f)?' ／ 出現：遠征':foes.includes(f)?' ／ 出現：'+duelPlaceName(foes.indexOf(f)):''),set:'figures',sprite:enemySprites[f.name]});
- const records=allMonsters.filter((_,i)=>i!==ODD_CATALOG_ID||Boolean(progress.best[ODD_DUEL])).map(f=>{
+ const records=allMonsters.filter((_,i)=>i!==RIFT_CARD_ID&&(i!==ODD_CATALOG_ID||Boolean(progress.best[ODD_DUEL]))).map(f=>{
   let i=foes.indexOf(f);
   if(i>=0)return enemy(f,duelKnown(i),'決闘',progress.best[i]?stars(progress.best[i]):'遭遇済み');
   i=wild.indexOf(f);
@@ -1722,6 +1724,7 @@ function catalogDisplay(kind,entries=catalogEntries(kind)){
  };
  if(kind==='rumor'){add('旅で集めた断片',[...byId.keys()].filter(id=>!byId.get(id).gateRecord));add('開門後の記録',[...byId.keys()].filter(id=>byId.get(id).gateRecord));return result;}
  (catalogSections[kind]||[]).forEach(([label,ids])=>add(label,kind==='enemy'||kind==='card'?regionalMonsterIds(ids):ids));
+ if(kind==='card')add('空間の狭間',[RIFT_CARD_ID]);
  add(catalogSections[kind]?'その他':'',[...byId.keys()]);
  return result;
 }
@@ -2249,26 +2252,31 @@ function endlessResult(state){
 
 // Monsters/cards/materials use persistent IDs; append new rivals after existing records.
 const PRE_RARE_TRAIL=19,PRE_RARE_ADDITIONS=10;
-const allMonsters=[...foes.slice(0,CORE_DUELS),...wild,...trail.slice(0,PRE_RARE_TRAIL),...foes.slice(CORE_DUELS,5),...trail.slice(PRE_RARE_TRAIL,legacyTrailLength),...foes.slice(5),...trail.slice(legacyTrailLength)];
+const allMonsters=[...foes.slice(0,CORE_DUELS),...wild,...trail.slice(0,PRE_RARE_TRAIL),...foes.slice(CORE_DUELS,5),...trail.slice(PRE_RARE_TRAIL,legacyTrailLength),...foes.slice(5),...trail.slice(legacyTrailLength),globalThis.oukanTrueBattle.foe];
+const RIFT_CARD_ID=allMonsters.length-1;
+enemySprites[allMonsters[RIFT_CARD_ID].name]=spriteData.figures.push(globalThis.oukanTrueBattle.sprite)-1;
 const cardSourceRows=[...lootData.rows,...dungeonData.additions.slice(0,PRE_RARE_ADDITIONS).map(row=>row[2]),
  ['霜面の欠片','start',2,'開始時の気力＋2'],
  ['蝕陽の徽章','def',2,'受けるダメージ−2'],
  ...dungeonData.additions.slice(PRE_RARE_ADDITIONS).map(row=>row[2]),
  ['鬼神の角片','spell'],
  ['ラウルの仮面片','guardKi'],
- ...frostRoster.map(row=>row[2]),...lateUnderworldRoster.map(row=>row[2])
+ ...frostRoster.map(row=>row[2]),...lateUnderworldRoster.map(row=>row[2]),
+ ['裂界の爪片','attackPierce',1]
 ];
 const cardRankNames={common:'コモン',uncommon:'アンコモン',rare:'レア',boss:'ボス',legend:'レジェンド'};
 const cardEquipRanks=['legend','boss','rare','uncommon','common'];
 // Card rarity is independent of the monster's encounter and material classifications.
 const cardRank=f=>f===trail[3]?'uncommon':f.rank;
 const cardRebalances=Object.freeze({
+ [RIFT_CARD_ID]:['attackPierce',1],
  3:['hp',2],5:['atk',1],10:['spell',1],11:['guard',2],13:['firstAtk',4],19:['gold',2],
  21:['firstGuardHeal',2],22:['materialExtra',25],23:['spell',3],25:['spellDiscount',1],26:['spellDef',3],
  28:['firstHeavy',5],30:['winHeal',3],33:['firstCharge',1],34:['atk',3],37:['heavyGuardHeal',2],
  [frostCatalogIds[7]]:['firstHeavy',2],[lateUnderworldCatalogIds[0]]:['wallCharge',2]
 });
 const specialCardText={
+ attackPierce:()=> '通常攻撃が敵の盾構えを無視する',
  firstAtk:n=>'各戦闘で最初に通した通常攻撃のダメージ＋'+n,
  gold:n=>'通常連戦と通常・指名遠征の勝利ゴールド×'+n+'（連戦クリアボーナス・討伐遠征・レア乱入は対象外）',
  firstGuardHeal:n=>'各戦闘で最初に敵の攻撃をまもるとHP＋'+n,

@@ -97,6 +97,7 @@ function normalProgress(v){
  }
  const race=globalThis.kijinRTA?.normalize(v.rta);if(race)out.rta=race;
  if(globalThis.kijinStory&&v.story)out.story=globalThis.kijinStory.normalize(v.story);
+ if(['seal','seen'].includes(out.story?.trueStage))out.cards[RIFT_CARD_ID]=1;
  return out;
 }
 function slotState(i){
