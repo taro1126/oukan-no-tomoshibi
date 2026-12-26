@@ -237,10 +237,11 @@ function step(g,a,rand=Math.random){
   if(stopped&&blade.interruptFx)n.gearProc=blade.interruptFx;
   const weaponHeal=(blade.heal||0)+(blade.drain?Math.floor(Math.min(hit,g.foe)/2):0);
   const heal=healHp(weaponHeal+(perks.heal||0)),pierced=m==='wall'&&blade.pierce&&hit>0;
+  const spellKi=hit>0&&armor.spellHitKi?addKi(armor.spellHitKi):0;
   if(pierced)markProc('spellPierce');
   if(surge&&hit>0)markProc('surge');
   if(weaponHeal>0&&heal>0)markProc('heal');
-  msg='必殺・'+blade.name+'：'+hit+'ダメージ。'+(garethFull(g)?' 渾身の一撃！':'')+(surge?' 過充電！':'')+(pierced?' 盾を貫通！':slippedShield?' 盾の隙を突いた！':'')+(stopped?' 敵の攻撃を止めた。':'')+(heal?' HP＋'+heal+'。':'');
+  msg='必殺・'+blade.name+'：'+hit+'ダメージ。'+(garethFull(g)?' 渾身の一撃！':'')+(surge?' 過充電！':'')+(pierced?' 盾を貫通！':slippedShield?' 盾の隙を突いた！':'')+(stopped?' 敵の攻撃を止めた。':'')+(heal?' HP＋'+heal+'。':'')+(spellKi?' '+armor.name+'で気力＋'+spellKi+'。':'');
  }
  const lastStand=g.hp*2<=g.max?(armor.lastStand||0):0;
  hurt=Math.max((a==='charge'&&d&&chargeRisk(g)>0)?1:0,hurt-armor.flat-lastStand-(perks.def||0));
@@ -510,7 +511,7 @@ function gearStats(type,x){
   x.riposte&&'攻撃をまもると反撃 '+x.riposte,x.chip&&'盾にも通常攻撃 '+(1+x.chip)
  ]:[
   x.mp>1&&'開始気力 '+x.mp,x.block!==4&&'まもりで被ダメ約1/'+x.block,x.regen&&'毎ターン終了時 HP＋'+x.regen,
-  x.guardKi&&'攻撃をまもると気力＋'+x.guardKi,x.wallGuardKi&&'敵の盾構えにまもりで気力＋'+x.wallGuardKi,
+  x.guardKi&&'攻撃をまもると気力＋'+x.guardKi,x.spellHitKi&&'必殺が命中すると気力＋'+x.spellHitKi,x.wallGuardKi&&'敵の盾構えにまもりで気力＋'+x.wallGuardKi,
   x.chargeWallHeal&&'敵の盾構えにためを合わせるとHP＋'+x.chargeWallHeal,
   x.guardHeavyHeal&&'敵の強い攻撃をまもるとHP＋'+x.guardHeavyHeal,x.guardHeal&&'敵の攻撃をまもるとHP＋'+x.guardHeal,x.wallGuardHeal&&'敵の盾構えにまもりを合わせるとHP＋'+x.wallGuardHeal,
   x.lastStand&&'ターン開始時、HP半分以下で被ダメ−'+x.lastStand,x.riposte&&'攻撃をまもると反撃 '+x.riposte
@@ -2380,6 +2381,7 @@ Object.assign(blades[14],{attack:5,spell:14,pierce:true,tip:'盾構えにも必�
 Object.assign(blades[15],{cost:8,spell:23,pierce:true,tip:'気力8を消費する大技。盾構えにも必殺がそのまま通る。'});
 Object.assign(armors[5],{regen:1});
 Object.assign(armors[15],{regen:2,flat:0});
+Object.assign(armors.find(x=>x.name==='晶殻の鎧'),{spellHitKi:1});
 for(const [id,armor,recipe,price] of [
  ['a16',{name:'返し棘の外套',mp:1,flat:0,charge:3,block:4,max:3,riposte:2},[[10,2],[8,2]],28],
  ['a17',{name:'晶鳴の胴鎧',mp:1,flat:3,charge:3,block:4,max:5,guardKi:1},[[18,2],[11,2]],42]
