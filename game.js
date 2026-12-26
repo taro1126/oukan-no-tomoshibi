@@ -2053,17 +2053,21 @@ function regionTargets(zone,boss=false){
  return pool.filter(f=>huntSeen(f)&&(boss?isBoss(f):!isRare(f)&&!isBoss(f))).map(f=>allMonsters.indexOf(f));
 }
 function showRoam(zone=null){
+ if(!regionKnown(zone)){showDungeons();return}
  const abandoned=encodeCheckpoint();if(abandoned){g=null;run=null;save()}
  g=null;run=null;
- if(!regionKnown(zone)){
-  root.innerHTML='<section class="card roam venue">'+venueHeader('各地の探索','roam')+'<p>踏破した土地を訪ねる。</p><div class="stack">'+dungeonRoute.map(d=>'<button class="challenge" data-roam-zone="'+d.id+'" '+(regionKnown(d.id)?'':'disabled')+'>'+d.name+(regionKnown(d.id)?'':' ・ クリア後に解放')+'</button>').join('')+'</div></section>';
- }else{
-  const targets=(boss)=>regionTargets(zone,boss).map(i=>'<button class="challenge" data-region-target="'+i+'" data-zone="'+zone+'" data-boss="'+(boss?'1':'0')+'" '+(boss&&!progress.bossTickets?'disabled':'')+'>'+allMonsters[i].name+'</button>').join('');
-  root.innerHTML='<section class="card roam venue">'+venueHeader(dungeonById[zone].name,'roam')+'<div class="roam-panel"><h3>探索</h3><p>土地を歩き、魔獣と遭遇する。</p><button data-region-explore="'+zone+'">探索に出る</button></div>'+
-   '<div class="roam-panel"><h3>気配を追う</h3><div class="stack">'+(targets(false)||'<p>まだ遭遇した相手がいない。</p>')+'</div></div>'+
-   '<div class="roam-panel"><h3>討伐</h3><p>討伐券：'+progress.bossTickets+'枚</p><div class="stack">'+(targets(true)||'<p>まだ討伐できる相手がいない。</p>')+'</div><button data-region-buy-tickets="'+zone+'" '+(canBuyBossTickets()?'':'disabled')+'>'+BOSS_TICKET_PRICE+' Gで'+BOSS_TICKET_PACK+'枚買う</button></div><button data-roam-open>地域一覧へ</button></section>';
- }
- root.querySelector('[data-home]')?.focus();
+ const def=dungeonById[zone];
+ const targets=boss=>regionTargets(zone,boss).map(i=>{
+  const f=allMonsters[i];
+  return '<button type="button" class="region-target" data-region-target="'+i+'" data-zone="'+zone+'" data-boss="'+(boss?'1':'0')+'" '+(boss&&!progress.bossTickets?'disabled':'')+'><span class="region-target-art">'+art('figures',enemySprites[f.name],'region-foe-art')+'</span><strong>'+f.name+'</strong></button>';
+ }).join('');
+ root.innerHTML='<section class="region-page card venue"><div class="region-page-head"><button type="button" class="region-back" data-dungeons>← 各地への道</button><h2>'+def.name+'</h2></div>'+
+  '<button type="button" class="region-landscape" data-region-explore="'+zone+'">'+stageArt(zone)+'<span><strong>探索</strong><small>土地を歩いて魔獣に遭遇する</small></span><b aria-hidden="true">›</b></button>'+
+  '<section class="region-section"><h3>気配を追う</h3><div class="region-target-grid">'+(targets(false)||'<p class="muted">まだ遭遇した相手がいない。</p>')+'</div></section>'+
+  '<section class="region-section"><div class="region-section-head"><h3>討伐</h3><small>討伐券 '+progress.bossTickets+'枚</small></div><div class="region-target-grid">'+(targets(true)||'<p class="muted">まだ討伐できる相手がいない。</p>')+'</div>'+
+  '<button type="button" class="region-text-action" data-region-buy-tickets="'+zone+'" '+(canBuyBossTickets()?'':'disabled')+'>'+BOSS_TICKET_PRICE+' Gで討伐券を'+BOSS_TICKET_PACK+'枚買う</button></section>'+
+  '<button type="button" class="region-text-action" data-start="'+zone+'">道をもう一度進む</button>'+(progress.supplies.incense?'<button type="button" class="region-text-action" data-incense-start="'+zone+'">誘い香を使って道を進む（'+progress.supplies.incense+'個）</button>':'')+'</section>';
+ root.querySelector('.region-back')?.focus({preventScroll:true});
 }
 const dungeonById=Object.fromEntries([...dungeonData.dungeons,frostPass].map(d=>[d.id,d]));
 for(const [id,lv] of Object.entries({forest:4,cave:8,frost:13,underworld:20}))dungeonById[id].level=lv;
@@ -2157,18 +2161,16 @@ function stageArt(id,locked=false){
 }
 function showDungeons(goal){
  g=null;run=null;
- root.innerHTML='<section class="card dungeon-list venue">'+venueHeader('各地への道','dungeons')+'<p>初めて訪れる土地では道を進む。踏破した土地では探索もできる。</p><div class="stack">'+dungeonRoute.map(d=>{
- const opened=dungeonOpen(d), clear=dungeonClearCount(d.id);
- const intro=d.id==='frost'&&!opened?'吹雪が続く峠。雪道の先に、小さな見張り小屋がある。':d.id==='frost'&&!clear?'冥界への古い道を知る人が、峠の見張り小屋にいる。雪を踏み、灯りを目指す。':d.id==='underworld'&&!opened?(frostRouteKnown()?'峠の見張り小屋に、渡し場へ下る古い道を知る者がいる。':'まだ渡し場へ向かう道は分からない。'):d.text;
- const lockedRoad=d.id==='cave'&&!opened&&dungeonClearCount('forest');
- const key={forest:'門前広場の入口の番兵に勝つと解放',cave:lockedRoad?'旧採掘場への坂道を通れるようになると解放':'森をクリアすると解放',frost:dungeonClearCount('cave')?'街で峠への道を聞く':'晶石の洞窟をクリアすると解放',underworld:dungeonClearCount('frost')?'見張り小屋でシグルに勝つと解放':frostRouteKnown()?'霜の峠を越え、見張り小屋を訪ねると道が分かる':'未解放'}[d.id];
- return '<article class="dungeon-tile theme-'+d.id+'"><div class="dungeon-heading"><h3>'+(!opened?lockGlyph():'')+d.title+'</h3><strong>'+d.rounds+'連戦</strong></div>'+stageArt(d.id,!opened)+'<p>'+intro+'</p><small>'+(opened?'目安 Lv.'+d.level+' ・ クリア '+clear+'回':key)+'</small><div class="dungeon-actions"><button data-start="'+d.id+'" '+(opened?'':'disabled')+'>'+(opened?(d.id==='frost'?'峠':d.name)+'へ':'未解放')+'</button>'+(opened&&progress.supplies.incense?'<button class="trail-incense" data-incense-start="'+d.id+'">誘い香を使って出発（'+progress.supplies.incense+'個）</button>':'')+'</div>'+(d.id==='cave'&&duelOpen(1)?'<aside class="story-note"><p class="kicker">旧採掘場への坂道</p><p>'+(duelKnown(1)?'白角の魔獣に挑む。':'坂道を確かめ、救助に向かう。')+'</p><button type="button" data-arena="1">坂道へ</button></aside>':'')+(d.id==='frost'&&duelOpen(3)?'<aside class="story-note"><p class="kicker">峠の見張り小屋</p><p>峠を越えた先に、シグルがいる。</p><button type="button" data-arena="3">見張り小屋へ</button></aside>':'')+'</article>';
- }).join('')+(endlessOpen()?endlessTile():'')+'</div></section>';
- root.querySelectorAll('[data-start]').forEach(button=>{
-  const zone=button.dataset.start;
-  if(regionKnown(zone))button.insertAdjacentHTML('afterend','<button type="button" data-roam-zone="'+zone+'">探索・気配を追う・討伐</button>');
- });
- (root.querySelector('[data-start="'+(goal??'')+'"]:not(:disabled)')||root.querySelector('[data-home]'))?.focus();
+ const cards=dungeonRoute.map(d=>{
+  const opened=dungeonOpen(d),clear=dungeonClearCount(d.id);
+  const key={forest:'門前広場の入口の番兵に勝つと解放',cave:dungeonClearCount('forest')?'旧採掘場への坂道を通れるようになると解放':'森をクリアすると解放',frost:dungeonClearCount('cave')?'街で峠への道を聞く':'晶石の洞窟をクリアすると解放',underworld:dungeonClearCount('frost')?'見張り小屋でシグルに勝つと解放':frostRouteKnown()?'霜の峠を越え、見張り小屋を訪ねると道が分かる':'未解放'}[d.id];
+  const action=clear?'data-roam-zone="'+d.id+'"':'data-start="'+d.id+'"';
+  const side=d.id==='cave'&&duelOpen(1)?'<button type="button" class="region-text-action" data-arena="1">旧採掘場への坂道へ</button>':d.id==='frost'&&duelOpen(3)?'<button type="button" class="region-text-action" data-arena="3">見張り小屋へ</button>':'';
+  return '<article class="region-route-card"><button type="button" class="region-landscape" '+action+' '+(opened?'':'disabled')+'>'+stageArt(d.id,!opened)+'<span><strong>'+d.title+'</strong><small>'+(opened?(clear?'探索・討伐へ':'道を進む'):key)+'</small></span><b aria-hidden="true">›</b></button>'+
+   '<p>'+intro+'</p>'+(!clear&&opened&&progress.supplies.incense?'<button type="button" class="region-text-action" data-incense-start="'+d.id+'">誘い香を使って出発（'+progress.supplies.incense+'個）</button>':'')+side+'</article>';
+ }).join('');
+ root.innerHTML='<section class="card region-page venue">'+venueHeader('各地への道','dungeons')+'<div class="region-route-grid">'+cards+'</div>'+(endlessOpen()?endlessTile():'')+'</section>';
+ if(goal)root.querySelector('[data-roam-zone="'+goal+'"],[data-start="'+goal+'"]')?.focus({preventScroll:true});
 }
 const INCENSE_BONUS=.15;
 function frostBossChoice(def,replays,rand=Math.random){
