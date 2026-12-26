@@ -2240,7 +2240,7 @@ function showDungeons(goal){
   return '<article class="region-route-card"><button type="button" class="region-landscape" '+action+' '+(opened?'':'disabled')+'>'+stageArt(d.id,!opened)+'<span><strong>'+d.title+'</strong><small>'+(opened?(clear?'探索・討伐へ':'道を進む'):key)+'</small></span><b aria-hidden="true">›</b></button>'+
    '<p>'+descriptions[d.id]+'</p>'+(!clear&&opened&&progress.supplies.incense?'<button type="button" class="region-text-action" data-incense-start="'+d.id+'">誘い香を使って出発（'+progress.supplies.incense+'個）</button>':'')+side+'</article>';
  }).join('');
- root.innerHTML='<section class="card region-page venue">'+regionNavigationHeader('各地への道','data-home','拠点へ戻る')+roomArt('dungeons','room-banner')+'<div class="region-route-grid">'+cards+'</div>'+(endlessOpen()?endlessTile():'')+'</section>';
+ root.innerHTML='<section class="card region-page venue">'+regionNavigationHeader('各地への道','data-home','拠点へ戻る')+'<div class="region-route-grid">'+cards+'</div>'+(endlessOpen()?endlessTile():'')+'</section>';
  if(goal)root.querySelector('[data-roam-zone="'+goal+'"],[data-start="'+goal+'"]')?.focus({preventScroll:true});
 }
 const INCENSE_BONUS=.15;
