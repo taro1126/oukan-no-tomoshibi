@@ -22,8 +22,8 @@ const wild=[
 {name:'苔むす番人',rank:'common',symbol:'苔',hp:17,quote:'苔のついた盾の向こうから、丸い目がのぞく。',script:['wall','jab','jab','heavy'],xp:3},
 {name:'風切りイタチ',rank:'common',symbol:'風',hp:19,quote:'足元を駆け回り、隙を探している。',script:['jab','jab','heavy','wall'],xp:3},
 {name:'遠吠えの狼',rank:'uncommon',symbol:'狼',hp:22,quote:'鼻を鳴らし、少し離れて足を止めた。',script:['wall','heavy','jab','jab'],xp:4},
-{name:'石の守護者',rank:'uncommon',symbol:'石',hp:25,quote:'石の腕がゆっくりと動く。',script:['wall','heavy','wall','jab','heavy'],xp:5},
-{name:'金色の影',rank:'rare',symbol:'金',hp:29,quote:'森の奥から、金色の瞳がこちらを見ている。',script:['heavy','wall','jab','heavy','wall'],xp:8}];
+{name:'石の守護者',rank:'uncommon',symbol:'石',hp:32,jabBonus:1,heavyBonus:2,quote:'石の腕がゆっくりと動く。',script:['wall','heavy','wall','jab','heavy'],xp:5},
+{name:'金色の影',rank:'rare',symbol:'金',hp:36,jabBonus:2,heavyBonus:3,quote:'暗がりから、金色の瞳がこちらを見ている。',script:['heavy','wall','jab','heavy','wall'],xp:8}];
 const levels=[0,3,7,12,19,28,39,52,67,84,103,124];
 // Preserve the original XP thresholds through Lv.12.
 const LEVEL_MAX=60;
@@ -1695,19 +1695,24 @@ function catalogEntries(kind){
 const catalogNumber=i=>String(i+1).padStart(3,'0');
 // These are display positions only. Saves, drops, gear and encounter IDs are unchanged.
 const monsterSections=[
- ['街と街道',[0,1,2,27,28,31],'arena'],['遠征',[3,4,5,6,7],'roam'],['森',[8,9,10,14,17],'forest'],
- ['洞窟',[18,11,13,19,29,15,20],'cave'],['霜の峠',[frostCatalogIds[0],frostCatalogIds[6],...frostCatalogIds.slice(1,3),frostCatalogIds[7],...frostCatalogIds.slice(3,6)],'frost'],['冥界',[22,21,12,23,24,...lateUnderworldCatalogIds,30,16,25,26],'underworld']
+ ['街',[0,1,2,27,28,31],'arena'],['森',[8,9,10,14,17,3,4,5],'forest'],
+ ['洞窟',[18,11,13,19,29,15,20,6],'cave'],['霜の峠',[frostCatalogIds[0],frostCatalogIds[6],...frostCatalogIds.slice(1,3),frostCatalogIds[7],...frostCatalogIds.slice(3,6)],'frost'],['冥界',[22,21,12,23,24,...lateUnderworldCatalogIds,30,16,25,26],'underworld'],
+ ['特殊遭遇',[7],'roam']
 ];
+const catalogRankOrder={common:0,uncommon:1,rare:2,boss:3,legend:4};
+function regionalMonsterIds(ids){
+ return [...ids].sort((a,b)=>(catalogRankOrder[allMonsters[a]?.rank]??5)-(catalogRankOrder[allMonsters[b]?.rank]??5)||a-b);
+}
 const catalogSections={
  weapon:[['旅立ち・遠征',[STARTER_BLADE,0,5,6]],['森',[1,13]],
   ['洞窟',[3,17,8,9,14,2,12]],['霜の峠',[23,24]],['冥界',[4,10,15]],['街と街道',[11,7,16,18]],['道具屋',[19,20]],['空間の狭間',[ODD_BLADE]]],
  armor:[['旅立ち',[0,1,11,3]],['森',[5,6,2,16,13]],
   ['洞窟',[7,8,12,17,14]],['霜の峠',[22]],['冥界',[4,9,10,15]],['街と街道',[18]],['道具屋',[19,20]],['空間の狭間',[ODD_ARMOR]]],
- enemy:[...monsterSections,['空間の狭間',[ODD_CATALOG_ID,TRUE_BEAST_CATALOG_ID]]],card:[...monsterSections.map(([label,ids])=>[label==='遠征'?'遠征の探索（専用の敵）':label,ids]),['空間の狭間',[ODD_CATALOG_ID]]]
+ enemy:[...monsterSections,['空間の狭間',[ODD_CATALOG_ID,TRUE_BEAST_CATALOG_ID]]],card:[...monsterSections,['空間の狭間',[ODD_CATALOG_ID]]]
 };
 function catalogDisplay(kind,entries=catalogEntries(kind)){
  if(kind==='special')return [['物語の品',false],['カード枠の鍵',true]].map(([label,key])=>({label,items:entries.filter(x=>(x.keyId!==undefined)===key).map(x=>({...x,number:catalogNumber(x.id)}))})).filter(x=>x.items.length);
- const byId=new Map(entries.map((entry,i)=>[entry.gear?entry.sprite:entry.cardId??entry.monsterId??i,entry]));
+ const byId=new Map(entries.map((entry,i)=>[entry.gear?entry.sprite:entry.cardId??entry.monsterId??(kind==='rumor'?entry.id:i),entry]));
  const used=new Set(),result=[];let cursor=0;
  const add=(label,ids)=>{
   const items=ids.filter(id=>byId.has(id)&&!used.has(id)).map(id=>{
@@ -1829,7 +1834,7 @@ function duelOpen(i){
 }
 function campaignNext(){
  if(!progress.best[0])return {key:'duel1',title:'ヴェルナの閉ざされた門',attr:'data-arena="0"',desc:'門を開けてもらい、向こうの世界へ姉を迎えに行く。'};
- if(!dungeonClearCount('forest'))return {key:'forest',title:'森・3連戦',attr:'data-dungeons="forest"',desc:'閉門の晩に何があったのか、森の休み小屋にいる灯り番に聞きに行く。'};
+ if(!dungeonClearCount('forest'))return {key:'forest',title:'森',attr:'data-dungeons="forest"',desc:'閉門の晩に何があったのか、森の休み小屋にいる灯り番に聞きに行く。'};
  if(!progress.best[1])return {key:'duel2',title:'門前広場に戻る',attr:'data-arena="1"',desc:'イネスから聞いたことをロデンに伝え、渡り門を預かる番兵の長に会う。'};
  if(!dungeonClearCount('cave'))return {key:'cave',title:'旧採掘場の洞窟へ',attr:'data-dungeons="cave"',desc:'オルドに頼まれた弟子のトビンを迎えに行く。救助に入った腕利きも、まだ戻っていない。'};
  if(!dungeonOpen(dungeonById.underworld)){
