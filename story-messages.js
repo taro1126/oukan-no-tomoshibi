@@ -1,0 +1,82 @@
+globalThis.oukanStoryMessages = {
+ forest: [
+  ['イネス','私はイネス・フェルン。森の道標の灯りを預かってる。閉門の晩なら、ランタンをいくつも積んだ荷車を覚えてるよ。女の行商人が連れていたんだ。'],
+  ['イネス','怪物が街側への道を塞いでね。あの人は荷車を置いて、後ろにいた人たちを連れて向こうの門へ引き返したんだ。'],
+  ['ユアン','ランタンを積んだ行商人……。姉さんかもしれない。そのあと、どうなったんですか？'],
+  ['イネス','向こうの門まで無事に着いたかは、私にも分からないよ。'],
+  ['イネス','あの人、よく客から預かったランタンを工房に持ち込んでいたから、オルドとは顔なじみのはずだよ。街に戻ったら、聞いてみたらどうだい？'],
+  ['ユアン','ありがとう。工房へ寄ってみるよ'],
+  ['オルド','いらっしゃい。刃の手入れか？'],
+  ['ユアン','それも頼みたいんだけど……イネスさんに、ここなら姉のことを知っているかもしれないって'],
+  ['オルド','姉さん？　名前を聞いてもいいか'],
+  ['ユアン','ユアン・ベルン。姉はマレナといいます'],
+  ['オルド','ベルン……マレナ・ベルンの弟か！　そりゃ気づかなかったな'],
+  ['オルド','あいつなら、よく客から預かったランタンを持ってきたよ。自分じゃ直せないものがあると、次の便までに直してくれってな'],
+  ['ユアン','そうだったんですか。姉さんがここに通っていたとは……'],
+  ['オルド','ああ。最後に来たときも、修理したランタンを荷車に積んで出ていったよ。あの晩から、まだ顔を見せてねえ'],
+  ['','オルドは作業台の引き出しから、一枚の絵札を取り出した。'],
+  ['オルド','門番の絵札だ。昔は森へ出るやつに、無事に帰れって渡したもんだよ。持っていきな。姉さんを迎えに行くんだろう？']
+ ]
+};
+
+// Shared message window for story passages.
+globalThis.oukanMessageWindow = (() => {
+ let dialog, pages = [], index = 0, finish;
+ function split(text) {
+  const chunks = [];
+  let rest = String(text || '');
+  while (rest.length > 90) {
+   let cut = Math.max(...['。','！','？','\n'].map(c => rest.lastIndexOf(c, 89))) + 1;
+   if (cut < 25) cut = 90;
+   chunks.push(rest.slice(0, cut));
+   rest = rest.slice(cut);
+  }
+  if (rest) chunks.push(rest);
+  return chunks;
+ }
+ function close() {
+  const callback = finish;
+  finish = null;
+  dialog.close();
+  callback?.();
+ }
+ function render() {
+  const [speaker, line, place] = pages[index];
+  dialog.querySelector('.message-place').textContent = place || '往還の灯火';
+  dialog.querySelector('.message-speaker').textContent = speaker || ' ';
+  dialog.querySelector('.message-line').textContent = line;
+  dialog.querySelector('.message-count').textContent = (index + 1) + ' / ' + pages.length;
+  dialog.querySelector('[data-message-next]').textContent = index === pages.length - 1 ? '閉じる' : '次へ ▸';
+ }
+ function open(lines, onFinish) {
+  if (!dialog) {
+   dialog = document.createElement('dialog');
+   dialog.className = 'story-message-window';
+   dialog.setAttribute('aria-label', '物語のメッセージ');
+   dialog.innerHTML = '<div class="message-sheet"><p class="message-place"></p><p class="message-speaker"></p><p class="message-line" aria-live="polite"></p><div class="message-controls"><small class="message-count"></small><button type="button" data-message-skip>読み終える</button><button type="button" data-message-next>次へ ▸</button></div></div>';
+   document.body.append(dialog);
+   dialog.querySelector('[data-message-next]').addEventListener('click', () => {
+    if (index >= pages.length - 1) close();
+    else { index++; render(); }
+   });
+   dialog.querySelector('.message-sheet').addEventListener('click', e => {
+    if (!e.target.closest('button')) dialog.querySelector('[data-message-next]').click();
+   });
+   dialog.querySelector('[data-message-skip]').addEventListener('click', close);
+   dialog.addEventListener('cancel', e => { e.preventDefault(); close(); });
+  }
+  pages = lines.flatMap(([speaker, line, place]) => split(line).map(part => [speaker, part, place]));
+  if (!pages.length) { onFinish?.(); return; }
+  index = 0;
+  finish = onFinish;
+  render();
+  if (!dialog.open) dialog.showModal();
+  dialog.querySelector('[data-message-next]').focus();
+ }
+ document.addEventListener('click', e => {
+  const button = e.target.closest('[data-story-read]');
+  if (!button) return;
+  try { open(JSON.parse(decodeURIComponent(button.dataset.storyRead))); } catch (_) {}
+ });
+ return {open};
+})();

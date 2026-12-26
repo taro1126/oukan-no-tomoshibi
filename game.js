@@ -931,7 +931,7 @@ function showCampaignStory(which){
  const controls=menu.length?'<div class="story-decisions" role="group" aria-label="行動を選ぶ">'+menu.map((label,i)=>'<button type="button" data-gate-choice="'+i+'">'+label+'</button>').join('')+'</div>':
   '<button type="button" data-story-continue="'+which+'">'+(s.action||'向こうの門へ進む')+'</button>';
  root.innerHTML='<section class="card campaign-story story-'+s.theme+'" aria-labelledby="campaign-story-title"><div class="story-gate'+(illustrated?' story-gate-illustrated':'')+'"'+(illustrated?'':' aria-hidden="true"')+'>'+art+'</div>'+
-  '<div class="story-leaf"><p class="kicker">'+story.title+(which==='aftermath'?'':' ／ ')+(which==='intro'?'序幕':which==='aftermath'?'':'終幕')+(which==='choice'&&path.length<3?' ・ '+(path.length+1)+' / 3':'')+'</p><h2 id="campaign-story-title" tabindex="-1">'+title+'</h2>' +lines.map((line,i)=>'<p>'+line+'</p>'+(which==='intro'&&i===0?storyPerson('malena','ユアンの姉','マレナ・ベルン'):'' )).join('')+bladePickup+controls+'</div></section>';
+  '<div class="story-leaf"><p class="kicker">'+story.title+(which==='aftermath'?'':' ／ ')+(which==='intro'?'序幕':which==='aftermath'?'':'終幕')+(which==='choice'&&path.length<3?' ・ '+(path.length+1)+' / 3':'')+'</p><h2 id="campaign-story-title" tabindex="-1">'+title+'</h2>' +storyReadButton('場面の文章',lines.map(line=>['',line,title]))+(which==='intro'?storyPerson('malena','ユアンの姉','マレナ・ベルン'):'')+bladePickup+controls+'</div></section>';
  if(which==='crossing'&&!replayEnding&&globalThis.kijinRTA?.displayVisible&&progress.rta?.gate!=null){
   root.querySelector('#campaign-story-title')?.insertAdjacentHTML?.('afterend','<p class="gold" role="status">開門RTA：'+globalThis.kijinRTA.format(progress.rta.gate)+'</p>');
  }
@@ -943,6 +943,7 @@ function showCampaignStory(which){
  }
  const poster=root.querySelector('.gate-film-still');poster?.addEventListener('error',()=>poster.remove(),{once:true});
  globalThis.scrollTo?.(0,0);root.querySelector('#campaign-story-title')?.focus({preventScroll:true});
+ oukanMessageWindow.open(lines.map(line=>['',line,title]));
 }
 function continueCampaignStory(which,selection){
  const story=globalThis.kijinStory;
@@ -1034,9 +1035,10 @@ function showTrueRoute(){
  if(!scene)return;
  g=null;run=null;
  root.innerHTML='<section class="card campaign-story true-route '+(stage==='seen'?'true-complete':'')+'">'+trueRouteArt(stage)+'<div class="story-leaf"><p class="kicker">'+(stage==='seen'?'TRUE END':'往還の灯火 ／ 渡り門の記録')+'</p><h2 tabindex="-1">'+scene.heading+'</h2>'+
-  scene.lines.map(([speaker,line])=>speaker?campaignStoryNote(speaker,line):'<p>'+line+'</p>').join('')+trueClueArt(stage)+
+  storyReadButton('場面の会話',scene.lines)+trueClueArt(stage)+
   (stage==='seen'?'<p class="gold">解放：無限連戦（連戦の入口）</p><button data-home>拠点へ戻る</button>':'<button type="button" data-true-step="'+stage+'">'+scene.action+'</button><button type="button" data-home>拠点へ戻る</button>')+'</div></section>';
  globalThis.scrollTo?.(0,0);root.querySelector('h2')?.focus({preventScroll:true});
+ oukanMessageWindow.open(scene.lines.map(([speaker,line])=>[speaker,line,scene.heading]));
 }
 function advanceTrueRoute(stage){
  if(!trueAvailable()||trueStage()!==stage||g&&!g.end)return;
@@ -1068,7 +1070,12 @@ function trueHomeDoor(){
  return '<nav class="hub-tools catalog-door corridor-door" aria-label="石の回廊">'+roomButton('corridor',!trueStage()?'石の回廊へ':'狭間の調査を続ける',!trueStage()?'崩れた壁の傷を調べる':'帰り道を確かめる','true-route')+'</nav>';
 }
 function campaignStoryNote(heading,line){
+ if(typeof line==='string'&&line.length>100)return storyReadButton(heading,[[heading,line]]);
  return line?'<aside class="story-note"><p class="kicker">'+heading+'</p><p>'+line+'</p></aside>':'';
+}
+function storyReadButton(heading,lines){
+ const data=encodeURIComponent(JSON.stringify(lines)).replace(/"/g,'%22');
+ return '<button type="button" class="story-read-button" data-story-read="'+data+'">'+heading+'を読む ▸</button>';
 }
 function campaignEncounterLine(state,f){
  const story=globalThis.kijinStory;
@@ -1101,8 +1108,13 @@ function merchantScene(venue,quote,{gift=false}={}){
   '<div class="merchant-dialogue"><p class="merchant-speaker">'+speaker+'</p><blockquote>'+quote+'</blockquote></div></section>';
 }
 function showForestCard(){
+ const lines=globalThis.oukanStoryMessages?.forest;
+ if(!lines){showForestCardReward();return}
+ oukanMessageWindow.open(lines.map(([speaker,line],i)=>[speaker,line,i<6?'森の休み小屋':'街の工房']),showForestCardReward);
+}
+function showForestCardReward(){
  root.innerHTML=homeNavigation()+'<section class="card forest-card-event" aria-labelledby="forest-card-title"><p class="kicker forest-card-kicker">森からの帰還 ／ 工房</p>'+
- '<h2 id="forest-card-title">最初の一枚</h2>'+campaignStoryNote('姉の話を聞く','姉のことを尋ねると、店主は手を止めた。'+(globalThis.kijinStory?.forgeGift?.[0]?'「'+globalThis.kijinStory.forgeGift[0]+'」':''))+merchantScene('forge',globalThis.kijinStory?.forgeGift?.[1]||'無事に戻ったな。これを持っていきな。',{gift:true})+
+ '<h2 id="forest-card-title">最初の一枚</h2>'+
  '<figure>'+sealedCardArt(0,'forest-card-art')+'<figcaption><strong>'+cardName(0)+'</strong><small>'+cardRows[0][3]+'</small></figcaption></figure>'+
  '<button type="button" data-forest-card>カードを受け取る</button></section>';
  root.querySelector('[data-forest-card]')?.focus({preventScroll:true});
@@ -1253,10 +1265,10 @@ function battleResultTablet(state,enemy){
  const openingWin=!state.run&&!state.wild&&state.e===0&&state.end==='win'&&state.gearReward&&state.modeUnlock;
  const forestReturn=state.run&&state.end==='win'&&run?.def.id==='forest'&&run.round===run.def.rounds-1&&forestCardPending();
  const story=globalThis.kijinStory;
- const clue=story?.firstClear[state.storyTrail];
+ const clue=state.storyTrail==='forest'?null:story?.firstClear[state.storyTrail];
  const clear=state.run&&won&&run.round===run.def.rounds-1;
  const cleared=clear?'<h3 class="gold trail-clear-title">'+run.def.name+'・'+run.def.rounds+'連戦クリア！</h3>':'';
- const dialogue=state.finale||(openingWin?'閉門の晩のことなら、盾守が知っている。街の番兵詰所に行ってみるといい。':forestReturn?'拠点で工房の職人が待っている。':'');
+ const dialogue=state.finale||(openingWin?'閉門の晩のことなら、盾守が知っている。街の番兵詰所に行ってみるといい。':forestReturn?'森の休み小屋で、灯り番が話をしてくれる。':'');
  return globalThis.kijinResultUI.render({won:state.end==='win',dialogue,speaker:openingWin?enemy.name:forestReturn?'森からの帰還':state.storySpeaker,events,loot,levelUp:state.levelUp,levelDeferred:state.run})+cleared+dropResult(state)+globalThis.kijinResultUI.render({events:unlocks,separated:true})+(clue?campaignStoryNote(clue[0],clue[1])+(state.storyTrail==='forest'?storyPerson('ines','森の灯り番','イネス・フェルン'):state.storyTrail==='cave'?storyPerson('gareth','救助に入った剣士','ガレス・ローク'):state.storyTrail==='frost'?storyPerson('sigul','峠の小屋番','シグル・ヴァン'):''):'');
 }
 let recruitSceneIndex=0;
