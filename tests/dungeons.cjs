@@ -704,9 +704,9 @@ check(()=>{
  for(const id of ['mark','incense','talisman']){assert.ok(!shopVisible(by(id)));assert.equal(buyFromShop(id),null)}
  progress.dungeonClears.forest=1;assert.ok(shopVisible(by('mark'))&&!shopVisible(by('incense')));
  assert.equal(buyFromShop('mark'),'素材の目印');assert.ok(!markMaterial(0));progress.duelSeen[0]=true;
- assert.ok(markMaterial(0));assert.equal(progress.supplies.mark,0);assert.equal(slotRead(activeSlot).progress.materialTarget,0);
- const other=collectMonsterDrops(wild[0],()=>.99);assert.equal(other.length,0);assert.equal(progress.materialTarget,0);
- const drops=collectMonsterDrops(foes[0],()=>.99);assert.equal(drops.length,1);assert.equal(drops[0].qty,2);assert.equal(progress.materials[0],2);assert.equal(progress.materialTarget,null);
+ assert.ok(markMaterial(0));assert.equal(progress.supplies.mark,0);assert.equal(slotRead(activeSlot).progress.materialMarks[0],1);
+ const other=collectMonsterDrops(wild[0],()=>.99);assert.equal(other.length,0);assert.equal(materialMarkCount(0),1);
+ const drops=collectMonsterDrops(foes[0],()=>.99);assert.equal(drops.length,1);assert.equal(drops[0].qty,2);assert.equal(progress.materials[0],2);assert.equal(materialMarkCount(0),0);
  assert.equal(collectMonsterDrops(foes[0],()=>.99).length,0);
  progress.dungeonClears.cave=1;assert.ok(shopVisible(by('incense'))&&!shopVisible(by('talisman')));
  progress.best[0]=1;assert.equal(buyFromShop('incense'),'誘い香');
@@ -723,7 +723,7 @@ check(()=>{
  g.hp=1;g.nextMove='heavy';click({act:'charge'});assert.equal(g.end,'loss');assert.equal(progress.supplies.talisman,1);
  progress.best[FINAL_DUEL]=1;progress.story={ending:'seen',trueStage:'seen'};startEndless();g.hp=1;g.nextMove='heavy';click({act:'charge'});
  assert.equal(g.end,'loss');assert.equal(progress.supplies.talisman,1);
- assert.equal(normalProgress({xp:0,materialTarget:999,supplies:{mark:100,incense:100,talisman:100}}).materialTarget,null);
+ assert.equal(Object.keys(normalProgress({xp:0,materialTarget:999,supplies:{mark:100,incense:100,talisman:100}}).materialMarks).length,0);
  assert.deepEqual(Object.values(normalProgress({xp:0,supplies:{mark:100,incense:100,talisman:100}}).supplies),[0,0,10,10,2,0]);
 });
 

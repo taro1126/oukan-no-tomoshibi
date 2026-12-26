@@ -93,3 +93,6 @@
 .material-mark-detail-drop {border:1px solid #7e6358;border-radius:.49rem;padding:.44rem .53rem;background:#261e25}
 .material-mark-detail-drop small {display:block}
 .material-mark-confirm {display:block;min-height:44px;width:100%;margin-top:.7rem}
+.mark-quantity {display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.6rem}
+.mark-quantity input,.mark-quantity select {min-height:42px;max-width:60%;padding:.3rem;color:inherit;background:#261e25;border:1px solid #a48366;border-radius:.4rem;font:inherit}
+.mark-quantity input {width:5rem}

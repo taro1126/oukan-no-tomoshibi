@@ -1472,9 +1472,20 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.di
  if(b.dataset.markMaterial!==undefined){
   const i=Number(b.dataset.markMaterial);
   if(root.querySelector('#material-mark-detail')?.open){
-   if(markMaterial(i)){playGameSound('item');showMaterialMarks(null,true);showMaterialMarkDetail(i,'素材の目印を設定した。次に倒すと素材を2個獲得。');}
+  const qty=Number(root.querySelector('[data-mark-quantity]')?.value||1);
+  if(markMaterial(i,qty)){playGameSound('item');showMaterialMarks(null,true);showMaterialMarkDetail(i,'目印を設定した。');}
    else showMaterialMarkDetail(i,'目印を設定できなかった。セーブに失敗した場合、所持数は変わらない。');
   }
+  return
+ }
+ if(b.dataset.unmarkMaterial!==undefined){
+  const i=Number(b.dataset.unmarkMaterial),qty=Number(root.querySelector('[data-unmark-quantity]')?.value||1);
+  if(unmarkMaterial(i,qty)){playGameSound('item');showMaterialMarks(null,true);showMaterialMarkDetail(i,'目印を回収した。');}
+  return
+ }
+ if(b.dataset.moveMaterial!==undefined){
+  const i=Number(b.dataset.moveMaterial),to=Number(root.querySelector('[data-mark-destination]')?.value);
+  if(moveMaterialMark(i,to)){playGameSound('item');showMaterialMarks(null,true);showMaterialMarkDetail(to,'目印を移動した。');}
   return
  }
  if(b.dataset.supply!==undefined){useSupply(b.dataset.supply);return}
@@ -2651,12 +2662,12 @@ function collectMonsterDrops(f,rand=Math.random,state={b:progress.weapon,a:progr
  const items=[];
  for(const item of monsterDropTable(f,cardRateMultiplier(state))){
   const {kind,key}=item;
-  const marked=kind==='material'&&progress.materialTarget===key&&!state.endless;
+  const markCount=kind==='material'&&!state.endless?materialMarkCount(key):0,marked=markCount>0;
   if(kind==='card'&&!ownedCardCount())continue;
   if(item.locked||rand()>=(marked?1:item.rate)||kind==='gear'&&progress.loot[key])continue;
-  const qty=marked?2:1;
+  const qty=1+markCount;
   if(kind==='material')progress.materials[key]=Math.min(1000000000,(progress.materials[key]||0)+qty);
-  if(marked)progress.materialTarget=null;
+  if(marked)delete progress.materialMarks[key];
   const duplicate=kind==='card'&&cardOwned(key);
   const shards=kind==='card'&&duplicate?1:0;
   if(shards)progress.cardShards=Math.min(1000000000,progress.cardShards+shards);
@@ -3164,9 +3175,9 @@ const goods=[
  {id:'b20',name:'晶砕きの槌',price:135,gear:true,trailUnlock:'cave'},
  {id:'a19',name:'風旅の軽衣',price:80,gear:true,trailUnlock:'forest'},
  {id:'a20',name:'星鉄の胸甲',price:220,gear:true,trailUnlock:'underworld'},
- {id:'mark',name:'素材の目印',price:35,max:10,trailUnlock:'forest',desc:'遭遇済みの敵に目印を設定。次の勝利で素材が必ず2個落ちる。カード・装備の確率はそのまま。'},
+ {id:'mark',name:'素材の目印',price:30,max:10,trailUnlock:'forest',desc:'遭遇済みの敵に目印を設定。次の勝利で素材を1＋設定数個獲得。回収・移動もできる。'},
  {id:'incense',name:'誘い香',price:55,max:10,trailUnlock:'cave',desc:'連戦の入口で使うと、その1周だけレア遭遇率＋15ポイント。カードと併用可。'},
- {id:'talisman',name:'身代わり札',price:110,max:2,trailUnlock:'underworld',desc:'通常の連戦で戦闘不能になると自動消費してHP1で耐える。1周に1回まで。無限連戦では使えない。'}
+ {id:'talisman',name:'身代わり札',price:110,max:1,desc:'通常の連戦で戦闘不能になると自動消費してHP1で耐える。1周に1回まで。無限連戦では使えない。'}
 ];
 const goldText=()=>'<strong>'+progress.gold.toLocaleString('ja-JP')+' G</strong>';
 function earnGold(state){
@@ -3183,14 +3194,14 @@ function earnGold(state){
  return base*multiplier+clearBonus;
 }
 function shopVisible(item){const zone=item.trailUnlock||(item.cave?'cave':null);return !zone||dungeonClearCount(zone)>0}
-function shopOwned(item){return item.gear?Number(Boolean(progress.loot[item.id])):(progress.supplies[item.id]||0)}
+function shopOwned(item){return item.gear?Number(Boolean(progress.loot[item.id])):(progress.supplies[item.id]||0)+(item.id==='mark'?assignedMarkTotal():0)}
 function canBuy(item){return Boolean(item&&!item.craftOnly&&shopVisible(item)&&shopOwned(item)<(item.max||1)&&progress.gold>=item.price)}
 function buyFromShop(id){
  const item=goods.find(x=>x.id===id);
  if(!canBuy(item))return null;
  const gold=progress.gold,oldLoot=progress.loot;
  progress.gold-=item.price;
- if(!item.gear){progress.supplies[id]=shopOwned(item)+1;save();return item.name;}
+ if(!item.gear){progress.supplies[id]=(progress.supplies[id]||0)+1;save();return item.name;}
  progress.loot={...oldLoot,[id]:true};
  if(save())return item.name;
  progress.gold=gold;progress.loot=oldLoot;return null;
@@ -3207,13 +3218,32 @@ function shopLabel(item){
 }
 let markOrigin='home',markArea='all';
 const markIsAvailable=()=>shopVisible(goods.find(item=>item.id==='mark'));
-function markMaterial(i){
- if(!Number.isInteger(i)||!allMonsters[i]||!huntSeen(allMonsters[i])||!(progress.supplies.mark>0)||
-    !markIsAvailable()||Number.isInteger(progress.materialTarget))return false;
- const before=progress.supplies.mark,oldTarget=progress.materialTarget;
- progress.supplies.mark--;progress.materialTarget=i;
+function materialMarkCount(i){return progress.materialMarks?.[i]||0}
+function assignedMarkTotal(){return Object.values(progress.materialMarks||{}).reduce((a,b)=>a+b,0)}
+function changeMaterialMarks(change){
+ const before=progress.materialMarks,stock=progress.supplies.mark||0;
+ progress.materialMarks={...before};
+ change();
  if(save())return true;
- progress.supplies.mark=before;progress.materialTarget=oldTarget;return false;
+ progress.materialMarks=before;progress.supplies.mark=stock;return false;
+}
+function markMaterial(i,qty=1){
+ if(!Number.isInteger(i)||!allMonsters[i]||!huntSeen(allMonsters[i])||!markIsAvailable()||
+    !Number.isInteger(qty)||qty<1||qty>(progress.supplies.mark||0))return false;
+ return changeMaterialMarks(()=>{progress.supplies.mark-=qty;progress.materialMarks[i]=materialMarkCount(i)+qty});
+}
+function unmarkMaterial(i,qty=materialMarkCount(i)){
+ if(!Number.isInteger(i)||!Number.isInteger(qty)||qty<1||qty>materialMarkCount(i))return false;
+ return changeMaterialMarks(()=>{
+  progress.supplies.mark=(progress.supplies.mark||0)+qty;
+  progress.materialMarks[i]-=qty;if(!progress.materialMarks[i])delete progress.materialMarks[i];
+ });
+}
+function moveMaterialMark(from,to){
+ if(from===to||!Number.isInteger(from)||!Number.isInteger(to)||!allMonsters[to]||!huntSeen(allMonsters[to])||!materialMarkCount(from))return false;
+ return changeMaterialMarks(()=>{
+  progress.materialMarks[to]=materialMarkCount(to)+materialMarkCount(from);delete progress.materialMarks[from];
+ });
 }
 function materialMarkGroups(){
  return [...monsterSections.map(([label,ids,id])=>({id,label,ids})),
@@ -3222,31 +3252,25 @@ function materialMarkGroups(){
   return found.length?[{id,label,ids:found}]:[];
  });
 }
-function markActiveName(){
- const i=progress.materialTarget;
- if(!Number.isInteger(i)||!allMonsters[i])return '';
- return huntSeen(allMonsters[i])?allMonsters[i].name:'対象に設定済み';
-}
 function materialMarkPanel(from='shop'){
  if(!markIsAvailable())return '';
- const active=markActiveName(),count=progress.supplies.mark||0;
+ const active=assignedMarkTotal(),count=progress.supplies.mark||0;
  return '<button type="button" class="material-mark-entry" data-material-marks="'+from+'">'+supplyArt('mark')+
- '<span><strong>素材の目印</strong><small>'+(active?'設定中：'+active:'所持 '+count+'個 ・ 入手先を探す')+'</small></span><span aria-hidden="true">›</span></button>';
+ '<span><strong>素材の目印</strong><small>未設定 '+count+'個'+(active?' ・ 設定中 '+active+'個':'')+'</small></span><span aria-hidden="true">›</span></button>';
 }
 function markLocation(f,i){return i===ODD_CATALOG_ID?'空間の狭間':dropLocation(f)}
 function markTargetTile(i){
- const f=allMonsters[i],material=monsterDropTable(f)[0],active=progress.materialTarget===i;
+ const f=allMonsters[i],material=monsterDropTable(f)[0],active=materialMarkCount(i);
  return '<button type="button" class="material-mark-target'+(active?' is-marked':'')+'" data-material-mark-open="'+i+'" aria-haspopup="dialog">'+
   '<span class="material-mark-foe">'+art('figures',enemySprites[f.name])+'</span><span class="material-mark-target-text">'+
-  '<strong>'+f.name+'</strong><small class="material-mark-source">'+markLocation(f,i)+(active?' ・ 目印設定中':'')+'</small>'+
+  '<strong>'+f.name+'</strong><small class="material-mark-source">'+markLocation(f,i)+(active?' ・ 目印 ×'+active:'')+'</small>'+
   '<span class="material-mark-loot">'+materialRewardArt(material.key)+'<span>'+material.name+'<small>所持 '+(progress.materials[i]||0)+'個</small></span></span></span>'+
   '<span class="material-mark-arrow" aria-hidden="true">›</span></button>';
 }
 function markInfo(){
- const active=markActiveName(),count=progress.supplies.mark||0;
- return '<div class="material-mark-info">'+supplyArt('mark')+'<div><p class="kicker">所持 '+count+'個</p>'+
-  (active?'<p class="gold"><strong>設定中：'+active+'</strong></p>':'<p>遭遇済みの敵を選び、目印を1個使う。</p>')+
-  '<small>対象に次に勝ったとき、その敵の素材が必ず2個。カード・装備の確率は変わらない。無限連戦は対象外。</small></div></div>';
+ const active=assignedMarkTotal(),count=progress.supplies.mark||0;
+ return '<div class="material-mark-info">'+supplyArt('mark')+'<div><p class="kicker">未設定 '+count+'個 ・ 設定中 '+active+'個</p>'+
+  '<small>敵ごとに複数設定できます。次の勝利で設定数をすべて消費し、素材を「1＋設定数」個獲得します。設定は回収・移動できます。無限連戦は対象外。</small></div></div>';
 }
 function showMaterialMarks(from=null,focusArea=false){
  if(!markIsAvailable())return false;
@@ -3271,15 +3295,19 @@ function showMaterialMarks(from=null,focusArea=false){
 function showMaterialMarkDetail(i,notice=''){
  const f=allMonsters[i],dialog=root.querySelector('#material-mark-detail');
  if(!Number.isInteger(i)||!f||!huntSeen(f)||!dialog)return false;
- const material=monsterDropTable(f)[0],count=progress.supplies.mark||0,active=progress.materialTarget===i,other=markActiveName();
+ const material=monsterDropTable(f)[0],count=progress.supplies.mark||0,active=materialMarkCount(i);
+ const destinations=allMonsters.flatMap((m,j)=>j!==i&&huntSeen(m)?['<option value="'+j+'">'+m.name+'</option>']:[]).join('');
  dialog.innerHTML='<button type="button" class="material-mark-close" data-material-mark-close aria-label="閉じる" autofocus>✕</button>'+
   '<div class="material-mark-detail-art">'+art('figures',enemySprites[f.name])+'</div>'+
   '<p class="kicker">'+markLocation(f,i)+'</p><h3 id="material-mark-detail-title">'+f.name+'</h3>'+
   '<div class="material-mark-detail-drop">'+materialRewardArt(material.key)+'<div><strong>'+material.name+'</strong><small>所持 '+(progress.materials[i]||0)+'個</small></div></div>'+
-  (active?'<p class="gold" role="status">'+(notice||'目印を設定済み。次に倒すと素材を2個獲得。')+'</p>':
-   notice?'<p class="gold" role="status">'+notice+'</p>':
-   other?'<p>別の敵に設定中。対象に勝つと次の目印を使える。</p>':count?'<p>所持 '+count+' → '+(count-1)+'個。対象に勝つまで有効。</p>':'<p>目印を使うには道具屋で補充する。</p>')+
-  '<button type="button" class="material-mark-confirm" data-mark-material="'+i+'" '+(other||!count?'disabled':'')+'>'+(active?'設定済み':'目印を1個使う')+'</button>';
+  (notice?'<p class="gold" role="status">'+notice+'</p>':'')+
+  '<p>設定中 ×'+active+' ・ 次の勝利で素材 '+(1+active)+'個</p>'+
+  (count?'<label class="mark-quantity">追加する数 <input type="number" min="1" max="'+count+'" value="1" data-mark-quantity></label>'+
+   '<button type="button" class="material-mark-confirm" data-mark-material="'+i+'">目印を追加</button>':'<p>未設定の目印はありません。</p>')+
+  (active?'<label class="mark-quantity">回収する数 <input type="number" min="1" max="'+active+'" value="'+active+'" data-unmark-quantity></label>'+
+   '<button type="button" class="material-mark-confirm" data-unmark-material="'+i+'">目印を回収</button>'+
+   (destinations?'<label class="mark-quantity">移動先 <select data-mark-destination>'+destinations+'</select></label><button type="button" class="material-mark-confirm" data-move-material="'+i+'">設定分を移動</button>':''):'');
  if(!dialog.open){dialog.showModal();dialog.scrollTop=0;}
  else dialog.querySelector('[data-material-mark-close]')?.focus({preventScroll:true});
  return true;
