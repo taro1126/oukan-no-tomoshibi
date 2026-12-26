@@ -930,8 +930,9 @@ function showCampaignStory(which){
  const bladePickup=which==='choice'&&path.join('')==='001'?'<figure class="story-item-acquired" role="status">'+specialCatalogArt({icon:'blade'},'story-item-icon')+'<figcaption><small>大切なもの</small><strong>折れた刃</strong><span class="gold">'+(replayEnding&&!replayBladeNew?'入手済み':'入手')+'</span></figcaption></figure>':'';
  const controls=menu.length?'<div class="story-decisions" role="group" aria-label="行動を選ぶ">'+menu.map((label,i)=>'<button type="button" data-gate-choice="'+i+'">'+label+'</button>').join('')+'</div>':
   '<button type="button" data-story-continue="'+which+'">'+(s.action||'向こうの門へ進む')+'</button>';
+ const messageLines=lines.map((line,i)=>which==='intro'?['ユアンの語り',line,title,i===0?['ユアン','マレナ']:i===2?['ユアン']:[]]:['',line,title]);
  root.innerHTML='<section class="card campaign-story story-'+s.theme+'" aria-labelledby="campaign-story-title"><div class="story-gate'+(illustrated?' story-gate-illustrated':'')+'"'+(illustrated?'':' aria-hidden="true"')+'>'+art+'</div>'+
-  '<div class="story-leaf"><p class="kicker">'+story.title+(which==='aftermath'?'':' ／ ')+(which==='intro'?'序幕':which==='aftermath'?'':'終幕')+(which==='choice'&&path.length<3?' ・ '+(path.length+1)+' / 3':'')+'</p><h2 id="campaign-story-title" tabindex="-1">'+title+'</h2>' +storyReadButton('場面の文章',lines.map(line=>['',line,title]))+(which==='intro'?storyPerson('malena','ユアンの姉','マレナ・ベルン'):'')+bladePickup+controls+'</div></section>';
+  '<div class="story-leaf"><p class="kicker">'+story.title+(which==='aftermath'?'':' ／ ')+(which==='intro'?'序幕':which==='aftermath'?'':'終幕')+(which==='choice'&&path.length<3?' ・ '+(path.length+1)+' / 3':'')+'</p><h2 id="campaign-story-title" tabindex="-1">'+title+'</h2>' +storyReadButton('場面の文章',messageLines)+bladePickup+controls+'</div></section>';
  if(which==='crossing'&&!replayEnding&&globalThis.kijinRTA?.displayVisible&&progress.rta?.gate!=null){
   root.querySelector('#campaign-story-title')?.insertAdjacentHTML?.('afterend','<p class="gold" role="status">開門RTA：'+globalThis.kijinRTA.format(progress.rta.gate)+'</p>');
  }
@@ -943,7 +944,7 @@ function showCampaignStory(which){
  }
  const poster=root.querySelector('.gate-film-still');poster?.addEventListener('error',()=>poster.remove(),{once:true});
  globalThis.scrollTo?.(0,0);root.querySelector('#campaign-story-title')?.focus({preventScroll:true});
- oukanMessageWindow.open(lines.map(line=>['',line,title]));
+ oukanMessageWindow.open(messageLines);
 }
 function continueCampaignStory(which,selection){
  const story=globalThis.kijinStory;
@@ -1109,9 +1110,16 @@ function merchantScene(venue,quote,{gift=false}={}){
 function showForestCard(){
  const lines=globalThis.oukanStoryMessages?.forest;
  if(!lines){showForestCardReward();return}
- oukanMessageWindow.open(lines.slice(6).map(([speaker,line])=>[speaker,line,'街の工房']),showForestCardReward);
+ oukanMessageWindow.open(lines.slice(6).map(([speaker,line])=>[speaker,line,'街の工房']),()=>{
+  const prior=progress.story;
+  progress.story={...globalThis.kijinStory.normalize(prior),forestForgeSeen:true};
+  if(!save()){progress.story=prior;return}
+  if(forestCardPending())showForestCardReward();
+  else showForge();
+ });
 }
-function forestTalkSeen(){return Boolean(progress.story?.forestTalkSeen)}
+function forestTalkSeen(){return Boolean(progress.story?.forestTalkSeen||progress.cards?.[0]||progress.best[1])}
+function forestForgeSeen(){return Boolean(progress.story?.forestForgeSeen||progress.cards?.[0]||progress.best[1])}
 function showForestTalk(){
  const lines=globalThis.oukanStoryMessages?.forest;
  if(!lines)return;
@@ -1125,7 +1133,8 @@ function showForestTalk(){
 function storyMessagePortrait(speaker){
  const ids={'ユアン':heroSprite(0),'イネス':heroSprite(2),'セラ':heroSprite(1)};
  if(Object.hasOwn(ids,speaker))return spriteData.figures[ids[speaker]];
- if(speaker==='オルド')return 'assets/locations/forge-with-keeper.webp';
+ if(speaker==='マレナ')return storyPeopleArt.malena;
+ if(speaker==='オルド')return 'assets/characters/forgekeeper.webp';
  if(speaker==='ヴァルド')return spriteData.figures[enemySprites[foes[FINAL_DUEL].name]];
  return '';
 }
@@ -1874,7 +1883,7 @@ function duelRequirement(i){return ['','森クリアで解放','洞窟クリア�
 function duelOpen(i){
  if(!foes[i]||i>=ODD_DUEL)return false;
  if(i===0)return true;
- if(i===1)return Boolean(progress.best[0]&&dungeonClearCount('forest'));
+ if(i===1)return Boolean(progress.best[0]&&dungeonClearCount('forest')&&forestForgeSeen());
  if(i===2)return Boolean(dungeonClearCount('cave'));
  if(i===3)return Boolean(dungeonClearCount('frost')||duelKnown(i));
  return Boolean(dungeonClearCount('underworld')&&(i===4||progress.best[4]));
@@ -1883,6 +1892,7 @@ function campaignNext(){
  if(!progress.best[0])return {key:'duel1',title:'ヴェルナの閉ざされた門',attr:'data-arena="0"',desc:'門を開けてもらい、向こうの世界へ姉を迎えに行く。'};
  if(!dungeonClearCount('forest'))return {key:'forest',title:'森',attr:'data-dungeons="forest"',desc:'閉門の晩に何があったのか、森の休み小屋にいる灯り番に聞きに行く。'};
  if(!forestTalkSeen())return {key:'forest-talk',title:'森の灯り番に話を聞く',attr:'data-forest-talk',desc:'森の休み小屋でイネスに会おう。'};
+ if(!forestForgeSeen())return {key:'forest-forge',title:'街の工房へ',attr:'data-forge',desc:'イネスに聞いた行商人のことを、オルドに尋ねよう。'};
  if(!progress.best[1])return {key:'duel2',title:'門前広場に戻る',attr:'data-arena',desc:'イネスから聞いたことをロデンに伝え、渡り門を預かる番兵の長に会う。'};
  if(!dungeonClearCount('cave'))return {key:'cave',title:'旧採掘場の洞窟へ',attr:'data-dungeons="cave"',desc:'オルドに頼まれた弟子のトビンを迎えに行く。救助に入った腕利きも、まだ戻っていない。'};
  if(!dungeonOpen(dungeonById.underworld)){
@@ -2027,6 +2037,10 @@ const gateReturnIntro=story=>{
 };
 function showArena(goal){
  g=null;run=null;
+ if(dungeonClearCount('forest')&&(!forestTalkSeen()||!forestForgeSeen())){
+  root.innerHTML='<section class="card campaign-next"><h2>門前広場へ向かう前に</h2><p>'+(forestTalkSeen()?'まず工房のオルドに、行商人のことを尋ねよう。':'まず森の休み小屋でイネスの話を聞こう。')+'</p><button '+(forestTalkSeen()?'data-forge':'data-forest-talk')+'>'+(forestTalkSeen()?'工房へ':'イネスに会う')+'</button><button data-home>拠点へ戻る</button></section>';
+  return;
+ }
  const gate=!duelKnown(0)&&globalThis.kijinStory?.atTheGate;
  const returned=Boolean(progress.best[0]&&dungeonClearCount('forest')&&!progress.best[1]);
  const meeting=returned&&!String(goal??'').match(/^[0-5]$/)?globalThis.kijinStory:null;
@@ -2949,7 +2963,10 @@ function showMaterialBag(i=null,back=false){
  return true;
 }
 function showForge(fromLoadout=false){
- if(forestCardPending()&&forestTalkSeen()){showForestCard();return}
+ if(dungeonClearCount('forest')&&forestTalkSeen()){
+  if(!forestForgeSeen()){showForestCard();return}
+  if(forestCardPending()){showForestCardReward();return}
+ }
  if(!forgeTabOpen(forgeTab))forgeTab='b';
  root.innerHTML='<section class="card forge"><div class="catalog-top">'+(fromLoadout?'<button data-loadout-open>← 装備</button>':'<button data-home>← 拠点</button>')+'<h2>工房</h2><span class="purse">'+goldText()+'</span></div>'+merchantWelcome('forge','素材があるなら見せてみな。何が作れるか、見てやる。')+gateForgeHint()+
   '<nav class="forge-tabs" aria-label="工房のカテゴリ">'+Object.entries(forgeTabs).filter(([key])=>forgeTabOpen(key)).map(([key,label])=>

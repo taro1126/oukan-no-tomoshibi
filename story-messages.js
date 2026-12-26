@@ -41,16 +41,21 @@ globalThis.oukanMessageWindow = (() => {
   callback?.();
  }
  function render() {
-  const [speaker, line, place] = pages[index];
+  const [speaker, line, place, visuals] = pages[index];
   dialog.querySelector('.message-place').textContent = place || '往還の灯火';
   dialog.querySelector('.message-speaker').textContent = speaker || ' ';
   dialog.querySelector('.message-line').textContent = line;
   dialog.querySelector('.message-count').textContent = (index + 1) + ' / ' + pages.length;
   const portrait = dialog.querySelector('.message-portrait');
-  const src = globalThis.storyMessagePortrait?.(speaker) || '';
-  portrait.hidden = !src;
-  if (src) portrait.src = src;
-  else portrait.removeAttribute('src');
+  const names = visuals || [speaker];
+  const images = [portrait, dialog.querySelector('.message-portrait-secondary')];
+  images.forEach((img, i) => {
+   const src = names[i] && globalThis.storyMessagePortrait?.(names[i]) || '';
+   img.hidden = !src;
+   if (src) img.src = src;
+   else img.removeAttribute('src');
+  });
+  dialog.querySelector('.message-portraits').hidden = images.every(img => img.hidden);
   dialog.querySelector('.message-hint').textContent = index === pages.length - 1 ? 'タップして閉じる' : 'タップして読み進める ▸';
  }
  function open(lines, onFinish) {
@@ -58,7 +63,7 @@ globalThis.oukanMessageWindow = (() => {
    dialog = document.createElement('dialog');
    dialog.className = 'story-message-window';
    dialog.setAttribute('aria-label', '物語のメッセージ');
-   dialog.innerHTML = '<div class="message-sheet" tabindex="0" role="group" aria-label="タップして読み進める"><p class="message-place"></p><div class="message-content"><img class="message-portrait" alt="" hidden><div class="message-copy"><p class="message-speaker"></p><p class="message-line" aria-live="polite"></p></div></div><div class="message-controls"><small class="message-count"></small><span class="message-hint"></span><button type="button" data-message-skip>省略</button></div></div>';
+   dialog.innerHTML = '<div class="message-sheet" tabindex="0" role="group" aria-label="タップして読み進める"><p class="message-place"></p><div class="message-content"><div class="message-portraits" hidden><img class="message-portrait" alt="" hidden><img class="message-portrait message-portrait-secondary" alt="" hidden></div><div class="message-copy"><p class="message-speaker"></p><p class="message-line" aria-live="polite"></p></div></div><div class="message-controls"><small class="message-count"></small><span class="message-hint"></span><button type="button" data-message-skip>省略</button></div></div>';
    document.body.append(dialog);
    const advance = () => {
     if (index >= pages.length - 1) close();
@@ -74,7 +79,7 @@ globalThis.oukanMessageWindow = (() => {
    dialog.querySelector('[data-message-skip]').addEventListener('click', close);
    dialog.addEventListener('cancel', e => { e.preventDefault(); close(); });
   }
-  pages = lines.flatMap(([speaker, line, place]) => split(line).map(part => [speaker, part, place]));
+  pages = lines.flatMap(([speaker, line, place, visuals]) => split(line).map(part => [speaker, part, place, visuals]));
   if (!pages.length) { onFinish?.(); return; }
   index = 0;
   finish = onFinish;
