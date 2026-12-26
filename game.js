@@ -533,7 +533,7 @@ for(const [i,asset] of [[3,'frost-mask'],[4,'eclipse-champion'],[5,'kijin-god'],
 const refinedEnemyArt=new Set(["wind-weasel","whitehorn","frost-mask","grave-hound","weeping-tree","gate-golem","crystal-centipede","shadow-king","ferryman","bone-crown-dragon","ash-guard","mirror-knight","eclipse-champion","kijin-god","kijin-odd","bone-raven","hollow-lantern","spectral-wheels","skeletal-sentry","rocktail-scorpion","prism-mole","ore-mimic","swamp-slime","armored-beetle","crystal-bat","grassland-charger","howling-wolf","mist-beast","golden-shadow","ghost-fox","stone-guardian","moss-sentinel","forest-veteran"]);
 for(const [i,src] of spriteData.figures.entries()){
  const stem=src.split('/').at(-1).split('.')[0];
- if(src.startsWith('assets/enemies/')&&refinedEnemyArt.has(stem))spriteData.figures[i]=src.split('?')[0]+(stem==='kijin-odd'?'?v=20261223a':'?v=20261220c');
+ if(src.startsWith('assets/enemies/')&&refinedEnemyArt.has(stem))spriteData.figures[i]=src.split('?')[0]+(stem==='crystal-centipede'?'?v=20261222d':stem==='kijin-odd'?'?v=20261223a':'?v=20261220c');
 }
 const lanternKnightSprite=spriteData.figures.push('assets/characters/lantern-knight.webp')-1;
 const refinedHeroArt=new Set(["traveler","shield-warden","edgeblade","lantern-knight"]);
@@ -2945,11 +2945,11 @@ function sealedCardArt(i,extra){
  const f=allMonsters[i],tone=cardSealTone(f);
  const source=spriteData.figures[enemySprites[f.name]];
  const key=source?.split('/').at(-1).split('.')[0];
- const [x,y,zoom]=cardPortraits[key]||[50,48,155];
+ const [x,y,zoom]=key==='crystal-centipede'?[40,40,175]:(cardPortraits[key]||[50,48,155]);
  const focus='--portrait-x:'+(-x)+'%;--portrait-y:'+(-y)+'%;--portrait-scale:'+zoom+'%';
  const emblem=tone==='legend'?'<span class="visually-hidden">✦</span><svg class="legend-glyph" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 .8 12.6 7.4 19.2 10 12.6 12.6 10 19.2 7.4 12.6 .8 10 7.4 7.4Z" fill="currentColor"/><path d="m10 5 1.5 3.5L15 10l-3.5 1.5L10 15l-1.5-3.5L5 10l3.5-1.5z" fill="#fff4df"/></svg>':tone==='royal'&&(extra==='battle-card-icon'||extra==='battle-detail-card')?'<svg class="battle-boss-glyph" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 1l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L1 7.6l6.2-.9Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round" stroke-width=".6"/></svg>':cardRankMarks[cardRank(f)];
  const portrait=(extra==='catalog-large-art'||extra==='rift-card')&&detailedCardArt.has(key)
-  ?'<img alt="" class="sealed-creature" decoding="async" src="assets/cards/sprites/'+key+'.webp?v='+(key==='kijin-odd'?'20261223a':'20261221a')+'">'
+  ?'<img alt="" class="sealed-creature" decoding="async" src="assets/cards/sprites/'+key+'.webp?v='+(key==='crystal-centipede'?'20261222d':key==='kijin-odd'?'20261223a':'20261221a')+'">'
   :art('figures',enemySprites[f.name],'sealed-creature');
  return '<span aria-hidden="true" class="sealed-card seal-'+tone+' '+extra+'" style="'+focus+'"><span class="sealed-window">'+
  portrait+'</span><span class="seal-trim"></span><img class="seal-filigree" src="assets/ui/grimoire-frame.svg" alt=""><span class="seal-emblem">'+emblem+'</span></span>';
