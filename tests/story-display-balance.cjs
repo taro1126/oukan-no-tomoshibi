@@ -39,5 +39,16 @@ for(let i=0;i<500;i++){
  choices.forEach(x=>seen.add(x));
 }
 assert.deepEqual([...seen].sort((a,b)=>a-b),[...forest.normal].sort((a,b)=>a-b));
+progress.story={};progress.best={};progress.dungeonClears.forest=1;
+run={def:forest,round:forest.rounds-1};
+const win={run:true,end:'win',storyTrail:'forest',unlocked:[heroes[2].name]};
+assert.match(battleResultTablet(win,trail[9]),/森からの帰還/);
+assert.doesNotMatch(battleResultTablet({...win,storyTrail:undefined},trail[9]),/森からの帰還/);
+g=win;assert.match(trailResult(),/data-forest-talk/);
+document.getElementById().querySelector=s=>s==='.recruit-scene'?{}:null;
+let returned=false;fight=()=>{returned=true};
+recruitSceneIndex=0;nextRecruitScene();
+assert.equal(returned,true);assert.equal(g.recruitsSeen,true);
+assert.match(trailResult(),/data-forest-talk/);
 `,context);
 console.log('PASS story portraits, guard, forge visibility and prices');

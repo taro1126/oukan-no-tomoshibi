@@ -1302,7 +1302,7 @@ function battleResultTablet(state,enemy){
  if(state.rtaFinish&&globalThis.kijinRTA?.displayVisible)events.push({kind:'rta',text:state.rtaFinish});
  if(state.breakRoll!==undefined)events.push({kind:'seal',text:'限界突破の印（'+percent.format(state.breakRoll)+'）：'+(state.breakAward?'獲得！':'今回は落ちなかった')});
  const openingWin=!state.run&&!state.wild&&state.e===0&&state.end==='win'&&state.gearReward&&state.modeUnlock;
- const forestReturn=state.run&&state.end==='win'&&run?.def.id==='forest'&&run.round===run.def.rounds-1&&!forestTalkSeen();
+ const forestReturn=state.storyTrail==='forest'&&state.run&&state.end==='win'&&run?.def.id==='forest'&&run.round===run.def.rounds-1&&!forestTalkSeen();
  const story=globalThis.kijinStory;
  const clue=['forest','cave'].includes(state.storyTrail)?null:story?.firstClear[state.storyTrail];
  const clear=state.run&&won&&run.round===run.def.rounds-1;
@@ -1330,6 +1330,11 @@ function nextRecruitScene(){
  if(!root.querySelector('.recruit-scene')||!pendingRecruits(g).length)return;
  const queue=pendingRecruits(g),next=recruitSceneIndex+1;
  if(next<queue.length){showRecruitScene(next);return}
+ if(g.run&&run?.def.id==='forest'&&run.round===run.def.rounds-1&&!forestTalkSeen()){
+  g.recruitsSeen=true;
+  if(!save()){g.recruitsSeen=false;return}
+  fight();return;
+ }
  const priorBattle=g,priorRun=run;g=null;run=null;
  if(!save()){g=priorBattle;run=priorRun;return}
  home({afterRecruit:true});root.querySelector('.campaign-next button')?.focus({preventScroll:true});
