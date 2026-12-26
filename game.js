@@ -125,7 +125,7 @@ function surfaceIntent(g,f){
   case '鏡の剣士':return t%3===1&&g.lastAction==='attack'?'wall':t%3===2&&g.lastAction==='charge'?'heavy':null;
   case '霜面の剣客':return !isHidden(g)&&afterHalf?['jab','heavy','wall','jab'][t%4]:null;
   case '蝕陽の闘王':return afterHalf?['heavy','jab','heavy','wall'][t%4]:null;
-  case '渡り門の金剛神':return afterHalf&&g.chargeStreak<2?['jab','heavy','wall','heavy'][t%4]:null;
+  case '渡り門の金剛神':return afterHalf?['jab','heavy','wall','jab'][t%4]:null;
   default:return null;
  }
 }
@@ -217,7 +217,7 @@ function step(g,a,rand=Math.random){
   msg='ため：気力＋'+gained+(gained>baseKi?'（'+perkCardLabel(g,'wallCharge','霞の獣')+' ＋'+(gained-baseKi)+'）':'')+'。'+(d&&!covered?' 無防備で被ダメージ＋'+chargeExtra(g,d)+'。':'')+(heal?' HP＋'+heal+'。':'');
  }
  if(a==='guard'){
-  hurt=Math.ceil(d/armor.block)-(perks.guard||0);msg='まもり：被ダメージを抑えた。';
+  hurt=guardDamage(d,armor.block,armor.flat)-(perks.guard||0);msg='まもり：被ダメージを抑えた。';
   const owl=heavyGuardKi(g,Boolean(d),move),guardPower=guardGain(g,Boolean(d),move),gained=addKi(guardPower);
   if(gained)msg+=' 気力＋'+gained+(owl&&gained>guardPower-owl?'（吹雪梟）':'')+'。';
   if(d&&blade.guardKi&&gained>guardPower-blade.guardKi)markProc('guardKi');
@@ -232,8 +232,8 @@ function step(g,a,rand=Math.random){
   hit=rollDamage(blade.spell+atk+boost+surge+(perks.spell||0),rand);
   const slippedShield=m==='wall'&&g.c===2&&!blade.pierce;
   if(m==='wall'&&!blade.pierce&&!slippedShield)hit=Math.ceil(hit/2);
-  const stopped=Boolean(blade.interrupt&&d&&hit<g.foe);
-  if(blade.interrupt)hurt=0;
+  const stopped=Boolean(blade.interrupt&&m==='heavy'&&d&&hit<g.foe);
+  if(stopped)hurt=0;
   if(stopped&&blade.interruptFx)n.gearProc=blade.interruptFx;
   const weaponHeal=(blade.heal||0)+(blade.drain?Math.floor(Math.min(hit,g.foe)/2):0);
   const heal=healHp(weaponHeal+(perks.heal||0)),pierced=m==='wall'&&blade.pierce&&hit>0;
@@ -245,6 +245,7 @@ function step(g,a,rand=Math.random){
  }
  const lastStand=g.hp*2<=g.max?(armor.lastStand||0):0;
  hurt=Math.max((a==='charge'&&d&&chargeRisk(g)>0)?1:0,hurt-armor.flat-lastStand-(perks.def||0));
+ if(a==='guard'&&d&&armor.flat>=2)hurt=Math.max(hurt,Math.ceil(d*.15));
  if(g.c===4&&g.hp*2<=g.max&&hurt>0){const relief=Math.min(hurt,Math.max(1,Math.round(hurt*.20)));hurt-=relief;msg+=' 踏ん張りで被ダメージ−'+relief+'。';}
  n.foe=Math.max(0,g.foe-hit);
  if(n.foe&&a==='spell'&&perks.spellDef&&hurt>0){const reduced=Math.min(hurt,perks.spellDef);hurt-=reduced;msg+=' 骸冠の竜で被ダメージ−'+reduced+'。';}
@@ -470,10 +471,10 @@ const campaignTrailProfiles={forest:{
  2:{...trail[2],hp:21,jabBonus:1,heavyBonus:1,pressure:9},6:{...trail[6],hp:26,jabBonus:1,heavyBonus:2,pressure:9},
  9:{...forestProfiles[9],hp:34,jabBonus:1,heavyBonus:2,pressure:9}
 }};
-for(const [zone,ratio,jab,heavy] of [['cave',1.25,1,2],['frost',1.4,2,3],['underworld',1.48,2,3]]){
+for(const [zone,ratio,jab,heavy] of [['cave',1.25,1,2],['frost',1.4,3,4],['underworld',1.48,3,4]]){
  campaignTrailProfiles[zone]=Object.fromEntries(Object.entries(depthProfiles[zone]).map(([i,f])=>[i,{...f,hp:Math.ceil(f.hp*ratio),jabBonus:(f.jabBonus||0)+jab,heavyBonus:(f.heavyBonus||0)+heavy,pressure:f.pressure||10}]));
 }
-const duelBalance=Object.fromEntries([[1,42,3,4],[2,34,1,1],[3,60,1,2],[4,82,1,2],[5,132,1,2],[6,150,1,2]].map(([i,hp,jab,heavy])=>[i,{...foes[i],hp,jabBonus:(foes[i].jabBonus||0)+jab,heavyBonus:(foes[i].heavyBonus||0)+heavy,...(i===1?{pressure:9}:{})}]));
+const duelBalance=Object.fromEntries([[1,42,3,4],[2,34,1,1],[3,60,1,2],[4,82,1,2],[5,115,1,3],[6,150,1,2]].map(([i,hp,jab,heavy])=>[i,{...foes[i],hp,jabBonus:(foes[i].jabBonus||0)+jab,heavyBonus:(foes[i].heavyBonus||0)+heavy,...(i===1?{pressure:9}:{})}]));
 function trailCombatFoe(id,forestRules,zone,balanceVersion){
  if(balanceVersion===2&&campaignTrailProfiles[zone||'forest']?.[id])return campaignTrailProfiles[zone||'forest'][id];
  return (zone&&Object.hasOwn(depthProfiles,zone)?depthProfiles[zone][id]:null)||forestTrailFoe(id,forestRules);
@@ -485,11 +486,12 @@ function guardGain(g,isAttack,move){
  const w=effectiveWeapon(g.b),a=armors[g.a];
  return (g.c===1?1:0)+(g.perks?.guardKi||0)+heavyGuardKi(g,isAttack,move)+(isAttack?((w.guardKi||0)+(a.guardKi||0)):(a.wallGuardKi||0));
 }
+function guardDamage(d,block,flat){return flat>=2?Math.ceil(d*(1/3+Math.max(0,5-block)*.035)):Math.ceil(d/block)}
 function armorHelp(x=armors[0]){
- const d=8,def=x.flat,guard=Math.ceil(d/x.block);
+ const d=8,def=x.flat,guard=guardDamage(d,x.block,def);
  return '<details class="game-explain armor-help"><summary>防具の数値を詳しく見る</summary><dl>'+
  '<dt>防御力 '+def+'</dt><dd>受けるダメージから引く固定値。たとえば8ダメージなら '+d+' → '+Math.max(0,d-def)+'。</dd>'+
- '<dt>まもり</dt><dd>先にダメージを約1/'+x.block+'（切り上げ）にしてから防御力を引く。この防具で8ダメージをまもると、8 → '+guard+' → '+Math.max(0,guard-def)+'。</dd>'+
+ '<dt>まもり</dt><dd>防具の軽減率で切り上げた後に防御力を引く。防御力2以上では元のダメージの15%以上を受ける。この防具で8ダメージをまもると、8 → '+guard+' → '+Math.max(def>=2?Math.ceil(d*.15):0,guard-def)+'。</dd>'+
  '<dt>ため</dt><dd>気力＋'+armorGain(x)+'。ため中に攻撃を受けたときだけ、軽減前のダメージに＋'+x.charge+'。敵が盾を構えた手なら攻撃は来ない。</dd>'+
  '<dt>最大HP ＋'+x.max+' ・ 開始気力 '+x.mp+'</dt><dd>HPはキャラの最大値に加算。開始気力は連戦の最初だけで、次の相手には残りを持ち越す。</dd>'+
  '</dl><small>表示は防具だけの例。キャラやカードの効果、特殊な敵・連戦の侵食は別に反映される。</small></details>';
@@ -500,7 +502,7 @@ function gearStats(type,x){
   [['通常攻撃',weaponAttack(x)],['必殺攻撃',x.spell,'気力 '+weaponCost(x)]] :
   [['最大HP','＋'+x.max],['防御力',x.flat]];
  const effects=weapon?[
-  x.attackPierce&&'通常攻撃が盾を貫通',x.pierce&&'必殺が盾を貫通',x.interrupt&&'必殺で敵の攻撃を止める',x.heal&&'必殺でHP＋'+x.heal,
+  x.attackPierce&&'通常攻撃が盾を貫通',x.pierce&&'必殺が盾を貫通',x.interrupt&&'必殺で敵の大振りを止める',x.heal&&'必殺でHP＋'+x.heal,
   x.drain&&'必殺で与ダメの半分を吸収',x.surge&&'気力'+x.surge.at+'以上で必殺＋'+x.surge.bonus,
   x.attackKi&&'通常攻撃が盾に当たらなければ気力＋'+x.attackKi,
   x.chargeCover&&'ため中の追加被ダメージ−'+x.chargeCover,
@@ -915,7 +917,7 @@ function showCampaignStory(which){
  }
  if(which==='choice'){
   title=['石の回廊の入口','石の回廊の途中','向こうの灯りのそば','向こうの門へ'][path.length];
-  lines.push(...(path.length===0?['ヴァルドは剣を抜いたまま、足音を忍ばせて歩く。壁が崩れたところまで、あと少しだ。']:memory.at==='choice'?memory.lines:['向こうの門が近い。人の気配がする。']));
+  lines.push(...(path.length===0?['街側の閂を離れたヴァルドが、ユアンと並んで回廊へ入った。街の番が灯りを守り、仲間たちはその後ろを進む。壁が崩れたところまで、あと少しだ。']:memory.at==='choice'?memory.lines:['向こうの門が近い。人の気配がする。']));
  }else if(which==='arrival'&&memory.at==='arrival')lines.splice(2,0,...memory.lines);
  else if(which==='reunion'&&memory.at==='reunion')lines.splice(2,0,...memory.lines);
  const actorArt=(i)=>spriteData.figures[heroSprite(i)];
@@ -930,9 +932,15 @@ function showCampaignStory(which){
  const bladePickup=which==='choice'&&path.join('')==='001'?'<figure class="story-item-acquired" role="status">'+specialCatalogArt({icon:'blade'},'story-item-icon')+'<figcaption><small>大切なもの</small><strong>折れた刃</strong><span class="gold">'+(replayEnding&&!replayBladeNew?'入手済み':'入手')+'</span></figcaption></figure>':'';
  const controls=menu.length?'<div class="story-decisions" role="group" aria-label="行動を選ぶ">'+menu.map((label,i)=>'<button type="button" data-gate-choice="'+i+'">'+label+'</button>').join('')+'</div>':
   '<button type="button" data-story-continue="'+which+'">'+(s.action||'向こうの門へ進む')+'</button>';
- const messageLines=lines.map((line,i)=>which==='intro'?['ユアンの語り',line,title,i===0?['ユアン','マレナ']:i===2?['ユアン']:[]]:['',line,title]);
+ const messageLines=lines.map((line,i)=>{
+  if(which==='intro')return ['ユアンの語り',line,title,i===0?['ユアン','マレナ']:i===2?['ユアン']:[]];
+  const named=line.match(/^(ユアン|マレナ|ヴァルド|ロデン|サフィア|イネス|セラ|ガレス|エドレン)「([^」]+)」$/);
+  if(named)return [named[1],named[2],title];
+  if(line==='「帰ろう、姉さん」')return ['ユアン','帰ろう、姉さん',title];
+  return ['',line,title];
+ });
  root.innerHTML='<section class="card campaign-story story-'+s.theme+'" aria-labelledby="campaign-story-title"><div class="story-gate'+(illustrated?' story-gate-illustrated':'')+'"'+(illustrated?'':' aria-hidden="true"')+'>'+art+'</div>'+
-  '<div class="story-leaf"><p class="kicker">'+story.title+(which==='aftermath'?'':' ／ ')+(which==='intro'?'序幕':which==='aftermath'?'':'終幕')+(which==='choice'&&path.length<3?' ・ '+(path.length+1)+' / 3':'')+'</p><h2 id="campaign-story-title" tabindex="-1">'+title+'</h2>' +storyReadButton('場面の文章',messageLines)+bladePickup+controls+'</div></section>';
+  '<div class="story-leaf"><p class="kicker">'+story.title+(which==='aftermath'?'':' ／ ')+(which==='intro'?'序幕':which==='aftermath'?'':'終幕')+(which==='choice'&&path.length<3?' ・ '+(path.length+1)+' / 3':'')+'</p><h2 id="campaign-story-title" tabindex="-1">'+title+'</h2>' +(which==='intro'?'':storyReadButton('場面の文章',messageLines))+bladePickup+controls+'</div></section>';
  if(which==='crossing'&&!replayEnding&&globalThis.kijinRTA?.displayVisible&&progress.rta?.gate!=null){
   root.querySelector('#campaign-story-title')?.insertAdjacentHTML?.('afterend','<p class="gold" role="status">開門RTA：'+globalThis.kijinRTA.format(progress.rta.gate)+'</p>');
  }
@@ -944,7 +952,7 @@ function showCampaignStory(which){
  }
  const poster=root.querySelector('.gate-film-still');poster?.addEventListener('error',()=>poster.remove(),{once:true});
  globalThis.scrollTo?.(0,0);root.querySelector('#campaign-story-title')?.focus({preventScroll:true});
- oukanMessageWindow.open(messageLines);
+ globalThis.oukanMessageWindow?.open(messageLines);
 }
 function continueCampaignStory(which,selection){
  const story=globalThis.kijinStory;
@@ -1134,8 +1142,10 @@ function storyMessagePortrait(speaker){
  const ids={'ユアン':heroSprite(0),'イネス':heroSprite(2),'セラ':heroSprite(1)};
  if(Object.hasOwn(ids,speaker))return spriteData.figures[ids[speaker]];
  if(speaker==='マレナ')return storyPeopleArt.malena;
+ if(speaker==='サフィア')return storyPeopleArt.saphia;
  if(speaker==='オルド')return 'assets/characters/forgekeeper.webp';
  if(speaker==='シグル')return storyPeopleArt.sigul;
+ if(speaker==='ガレス')return storyPeopleArt.gareth;
  if(speaker==='ラウル')return spriteData.figures[enemySprites[foes[ODD_DUEL].name]];
  if(speaker==='ヴァルド')return spriteData.figures[enemySprites[foes[FINAL_DUEL].name]];
  return '';
@@ -1293,11 +1303,13 @@ function battleResultTablet(state,enemy){
  const openingWin=!state.run&&!state.wild&&state.e===0&&state.end==='win'&&state.gearReward&&state.modeUnlock;
  const forestReturn=state.run&&state.end==='win'&&run?.def.id==='forest'&&run.round===run.def.rounds-1&&forestCardPending();
  const story=globalThis.kijinStory;
- const clue=state.storyTrail==='forest'?null:story?.firstClear[state.storyTrail];
+ const clue=['forest','cave'].includes(state.storyTrail)?null:story?.firstClear[state.storyTrail];
  const clear=state.run&&won&&run.round===run.def.rounds-1;
  const cleared=clear?'<h3 class="gold trail-clear-title">'+run.def.name+'・'+run.def.rounds+'連戦クリア！</h3>':'';
  const dialogue=state.finale&&globalThis.oukanMessageWindow?'':state.finale||(openingWin?'閉門の晩のことなら、盾守が知っている。街の番兵詰所に行ってみるといい。':forestReturn?'森の休み小屋で、灯り番が話をしてくれる。':'');
- return globalThis.kijinResultUI.render({won:state.end==='win',dialogue,speaker:openingWin?enemy.name:forestReturn?'森からの帰還':state.storySpeaker,events,loot,levelUp:state.levelUp,levelDeferred:state.run})+cleared+dropResult(state)+globalThis.kijinResultUI.render({events:unlocks,separated:true})+(clue?campaignStoryNote(clue[0],clue[1])+(state.storyTrail==='forest'?storyPerson('ines','森の灯り番','イネス・フェルン'):state.storyTrail==='cave'?storyPerson('gareth','救助に入った剣士','ガレス・ローク'):state.storyTrail==='frost'?storyPerson('sigul','峠の小屋番','シグル・ヴァン'):''):'');
+ const gearNames=won?[...new Set([...(state.gearReward||'').split('・'),...(state.drops||[]).filter(x=>x.kind==='gear').map(x=>x.name)].filter(Boolean))]:[];
+ const gearNotice=gearNames.length?'<aside class="gear-acquired" role="status"><strong>装備を入手</strong><span>'+gearNames.join('・')+'</span></aside>':'';
+ return gearNotice+globalThis.kijinResultUI.render({won:state.end==='win',dialogue,speaker:openingWin?enemy.name:forestReturn?'森からの帰還':state.storySpeaker,events,loot,levelUp:state.levelUp,levelDeferred:state.run})+cleared+dropResult(state)+globalThis.kijinResultUI.render({events:unlocks,separated:true})+(clue?campaignStoryNote(clue[0],clue[1])+(state.storyTrail==='frost'?storyPerson('sigul','峠の小屋番','シグル・ヴァン'):''):'');
 }
 let recruitSceneIndex=0;
 function showRecruitScene(index=0){
@@ -1343,6 +1355,10 @@ function fight(focus,animateGear=false){
   banner?.focus({preventScroll:true});
   banner?.scrollIntoView({block:'nearest'});
  }else if(focus)(root.querySelector('[data-act="'+focus+'"]:not([disabled])')||root.querySelector('[data-next], [data-endless-next], [data-start], [data-roam], [data-retry], [data-home], [data-recruit-open]')||root.querySelector('[data-act="attack"]'))?.focus({preventScroll:true})
+ if(g.end==='win'&&g.storyTrail==='cave'&&!g.caveMessageShown&&globalThis.oukanMessageWindow){
+  g.caveMessageShown=true;
+  oukanMessageWindow.open(globalThis.oukanStoryMessages.caveAfter);
+ }
  if(g.end==='win'&&g.finale&&!g.messageShown&&globalThis.oukanMessageWindow){
   g.messageShown=true;
   const speaker=['シグル','ヴァルド','セラ','ラウル','オルド','イネス','ガレス'].find(name=>g.storySpeaker?.includes(name))||'';
@@ -1579,7 +1595,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.di
    progress.gold=Math.min(1000000000,progress.gold+g.gold);
    xp+=g.perks?.reward||0;
    g.intruder=rollInvasion(g,rand);
-   const prev=progress.xp;progress.xp=Math.min(levels.at(-1),prev+xp);g.reward=progress.xp-prev;
+   const prev=progress.xp;progress.xp=Math.min(levels.at(-1),prev+(xp>0&&!g.endless?Math.max(1,Math.round(xp*.7)):xp));g.reward=progress.xp-prev;
    if(level(progress.xp)>level(prev))g.levelUp=level(progress.xp);g.unlocked=heroes.filter((_,i)=>!before[i]&&eligibleHero(i)).map(x=>x.name);
     if(g.trueRaul)progress.story={...progress.story,trueStage:'monster'};
    const rumor=awardRumor(g,turnRandom((rand.seed()^0x2df4718b)>>>0));if(rumor)g.drops.push(rumor);
@@ -1845,7 +1861,7 @@ function showRift(reveal=false){
  button?.focus({preventScroll:true});
 }
 function catalogHome(){
- const counts=Object.keys(catalogTabs).map(k=>catalogEntries(k).filter(x=>!isFrostCatalog(k,x)));
+ const counts=Object.keys(catalogLabels()).map(k=>catalogEntries(k).filter(x=>!isFrostCatalog(k,x)));
  const have=counts.reduce((n,items)=>n+items.filter(x=>x.known).length,0);
  const total=counts.reduce((n,items)=>n+items.length,0),fresh=Object.values(catalogNewCounts()).reduce((n,x)=>n+x,0);
  return '<nav class="hub-tools catalog-door" aria-label="図鑑">'+roomButton('archive','図鑑',have+' / '+total+' 登録'+(fresh?' <span class="catalog-home-new">新着 '+fresh+'件</span>':''),'catalog-open')+'</nav>';
@@ -1918,14 +1934,16 @@ function campaignNext(){
  return {key:'hunt',title:'指名遠征',attr:'data-roam-open',desc:'図鑑で見つけた敵と再戦して、素材やカードを狙える。'};
 }
 function campaignHome(){
- if(trueAvailable()&&!trueStage()&&!gateCluesRead())return '<section class="card campaign-next"><div><p class="kicker">街のうわさ</p><h2>工房へ</h2><p>回廊の修繕を頼まれたオルドが、話があるらしい。</p></div><button data-forge>進む</button></section>';
+ if(trueAvailable()&&!trueStage()&&!gateCluesRead())return '<section class="card campaign-next"><div><p class="kicker">クリア後の目標</p><h2>石の回廊の再調査</h2><p>工房のオルドに話を聞き、図鑑の「うわさの断片」で回廊の手がかりを読もう。</p></div><button data-forge>工房へ</button></section>';
+ if(trueAvailable()&&!trueStage()&&gateCluesRead())return '<section class="card campaign-next"><div><p class="kicker">クリア後の目標</p><h2>石の回廊の再調査</h2><p>門前広場の石の回廊で、崩れた壁の傷を調べよう。</p></div><button data-true-route>石の回廊へ</button></section>';
  let n=campaignNext();
  if(n.key==='hunt'){
   const next=foes.findIndex((_,i)=>i>=4&&i<=FINAL_DUEL&&!progress.best[i]);
   if(next<0)return '';
   n={title:duelPlaceName(next)+'へ',attr:'data-arena="'+next+'"',desc:({4:'冥界から戻り、閉門の晩に避難所を開いたドラガンを旧闘技場に訪ねる。',5:'街の門に灯りを戻すため、渡り門を預かるヴァルドに会う。'})[next]};
  }
- return '<section class="card campaign-next"><div><p class="kicker">次の目標</p><h2>'+n.title+'</h2><p>'+n.desc+'</p></div><button '+n.attr+'>進む</button></section>';
+ const goalTitle=n.key==='duel1'?'ヴェルナの<span class="goal-phrase">閉ざされた門</span>':n.title;
+ return '<section class="card campaign-next"><div><p class="kicker">次の目標</p><h2>'+goalTitle+'</h2><p>'+n.desc+'</p></div><button '+n.attr+'>進む</button></section>';
 }
 const BOSS_TICKET_PRICE=180,BOSS_TICKET_PACK=3,BOSS_TICKET_MAX=99,INVASION_RATE=.06;
 function expeditionsUnlocked(){return dungeonClearCount('underworld')>0}
@@ -2175,7 +2193,9 @@ function shuffleChoices(list,rand){
 function optionsFor(def,round,history=[],rand=Math.random,rareOffer=null){
  if(round===def.rounds-1)return [def.bosses.length===1?def.bosses[0]:def.bosses[Math.floor(rand()*def.bosses.length)]];
  const times=i=>history.filter(j=>i===j).length, last=history.at(-1);
- const pool=shuffleChoices(def.normal.filter(i=>i!==last),rand).sort((a,b)=>times(a)-times(b));
+ const pool=def.id==='forest'
+  ?shuffleChoices(def.normal,rand)
+  :shuffleChoices(def.normal.filter(i=>i!==last),rand).sort((a,b)=>times(a)-times(b));
  const rares=def.rare.filter(i=>i!==last&&times(i)===0);
  if(round>0&&rares.length&&(rareOffer??rand()<def.rareRate))return [pool[0],rares[Math.floor(rand()*rares.length)]];
  return pool.slice(0,2);
@@ -2377,7 +2397,7 @@ function endlessResult(state){
 const PRE_RARE_TRAIL=19,PRE_RARE_ADDITIONS=10;
 // Keep old encounter and card IDs stable while sharing the forest's regional monsters.
 const regionalWildTrailIds=wild.slice(0,4).map(f=>{const id=trail.length;trail.push(f);return id});
-dungeonData.dungeons.find(d=>d.id==='forest').normal=regionalWildTrailIds.slice(0,3);
+dungeonData.dungeons.find(d=>d.id==='forest').normal=[0,1,2,...regionalWildTrailIds.slice(0,3)];
 const stoneTrailId=regionalWildTrailIds[3],stoneBase=wild[3];
 dungeonData.dungeons.find(d=>d.id==='cave').normal.push(stoneTrailId);
 depthProfiles.cave[stoneTrailId]={...stoneBase,hp:Math.round(stoneBase.hp*1.10),jabBonus:(stoneBase.jabBonus||0)+1,heavyBonus:(stoneBase.heavyBonus||0)+1};
@@ -2477,6 +2497,11 @@ Object.assign(blades[15],{cost:8,spell:23,pierce:true,tip:'気力8を消費す�
 Object.assign(armors[5],{regen:1});
 Object.assign(armors[15],{regen:2,flat:0});
 Object.assign(armors.find(x=>x.name==='晶殻の鎧'),{spellHitKi:1});
+Object.assign(blades.find(x=>x.name==='苔鉄の剣'),{attackKi:1,tip:'盾構えに当たらなかった通常攻撃で気力＋1。'});
+Object.assign(blades.find(x=>x.name==='晶洞の穿槍'),{pierce:true,tip:'盾構えにも必殺がそのまま通る。'});
+Object.assign(armors.find(x=>x.name==='毛皮の外套'),{max:3,chargeWallHeal:1});
+Object.assign(armors.find(x=>x.name==='革の胸当て'),{max:3});
+Object.assign(armors.find(x=>x.name==='灰盾の鎧'),{wallGuardKi:1});
 for(const [id,armor,recipe,price] of [
  ['a16',{name:'返し棘の外套',mp:1,flat:0,charge:3,block:4,max:3,riposte:2},[[10,2],[8,2]],28],
  ['a17',{name:'晶鳴の胴鎧',mp:1,flat:3,charge:3,block:4,max:5,guardKi:1},[[18,2],[11,2]],42]
@@ -2660,7 +2685,7 @@ function dropResult(state=g){
  }).join('')+'</ul></section>';
 }
 function hasForgeMaterials(entry){return entry.recipe.every(([i,n])=>(progress.materials[i]||0)>=n)}
-const forgeRecipeVisible=entry=>Boolean(entry&&(!entry.odd||progress.best[ODD_DUEL]||progress.loot[entry.id])&&(!entry.after||dungeonClearCount(entry.after)||progress.loot[entry.id]));
+const forgeRecipeVisible=entry=>Boolean(entry&&(progress.loot[entry.id]||((!entry.odd||progress.best[ODD_DUEL])&&(!entry.after||dungeonClearCount(entry.after))&&entry.recipe.every(([i])=>progress.materials[i]>0||huntSeen(allMonsters[i])))));
 function canForge(entry){return Boolean(forgeRecipeVisible(entry)&&!progress.loot[entry.id]&&progress.gold>=entry.price&&hasForgeMaterials(entry))}
 function forge(id){
  const entry=forgeRecipes.find(x=>x.id===id);
@@ -3110,7 +3135,7 @@ function catalogArt(entry,extra){
 }
 
 const goods=[
- {id:'heal',name:'傷薬',price:16,max:5,stat:'hp',amount:8},
+ {id:'heal',name:'傷薬',price:12,max:5,stat:'hp',amount:8},
  {id:'ki',name:'気力薬',price:22,max:5,stat:'mp',amount:3,desc:'連戦の戦闘間に気力を3回復。'},
  {id:'frostSalve',name:'雪路膏',price:55,max:3,stat:'hp',amount:10,mpAmount:3,trailUnlock:'frost'},
  {id:'a3',name:'毛皮の外套',price:32,gear:true},

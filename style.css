@@ -1614,3 +1614,26 @@ img.slot-key-icon.is-frost-key.frost-key-26{filter:hue-rotate(258deg) saturate(.
 }
 @media(prefers-reduced-motion:reduce) { .message-indicator { animation:none; } }
 .story-read-button { margin:8px 0; }
+
+/* Keep portraits and their scenery visible at the edges of the scene. */
+.story-night .story-gate .ending-illustration .ending-illustration-plate{filter:brightness(1.12) saturate(.95)}
+.story-night .story-gate .ending-illustration .ending-illustration-portrait{filter:drop-shadow(0 3px 9px #0c0911bc)}
+.story-night .story-gate:has(.ending-illustration)::after{background:linear-gradient(#171b4330,transparent 75%,#211b2b45)}
+.ending-illustration{animation:none}
+.dock-hero .equip-art,.loadout-hero-art{transform:none;object-fit:contain;object-position:center bottom}
+.dock-hero .dock-art{min-height:0;overflow:visible}
+.campaign-next>div{min-width:0;flex:1 1 210px}
+.campaign-next{flex-wrap:wrap}
+.campaign-next h2{word-break:normal;overflow-wrap:normal;text-wrap:balance;line-height:1.35}
+.goal-phrase{display:inline-block}
+.gear-acquired{display:grid;gap:2px;margin:8px 0;padding:10px 14px;border:1px solid #c29a58;border-radius:10px;background:linear-gradient(125deg,#53412d,#29212a);color:#ffe5ae}
+.gear-acquired span{font-weight:700}
+.damage-pop{animation:damage-clear 1s ease-out forwards}
+@keyframes damage-clear{0%,65%{opacity:1}100%{opacity:0;visibility:hidden}}
+@media(min-height:701px){
+ .battle-live .faceoff{--human-size:clamp(90px,25vw,155px)}
+ .battle-live .foe-duelist .foe-sprite{width:clamp(95px,26vw,145px);height:clamp(90px,24vw,140px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .damage-pop{animation:none;visibility:hidden}
+}

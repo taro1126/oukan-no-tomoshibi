@@ -1,4 +1,12 @@
 globalThis.oukanStoryMessages = {
+ caveAfter: [
+  ['','梁の下で、男が片膝をついていた。傍らには、足を痛めた若い職人がいる。','坑道の外'],
+  ['ガレス','俺はガレス。そこの子を先に頼む。','坑道の外'],
+  ['','ユアンがトビンを支えて外へ出ると、オルドが駆け寄った。ガレスも救助に来た人たちと梁を固定し、坑道を出た。','坑道の外'],
+  ['ガレス','名前を聞いてなかったな。ユアンか。覚えとく。','坑道の外'],
+  ['オルド','助かった。トビンは俺が連れて帰る。','坑道の外'],
+  ['オルド','街に戻ったら、道具屋の軒先にいる布商人を訪ねな。閉門の晩のことで、何か聞いたらしい。姉さんのことを尋ねてみるといい。','坑道の外']
+ ],
  forest: [
   ['イネス','私はイネス・フェルン。森の道標の灯りを預かってる。閉門の晩なら、ランタンをいくつも積んだ荷車を覚えてるよ。女の行商人が連れていたんだ。'],
   ['イネス','怪物が街側への道を塞いでね。あの人は荷車を置いて、後ろにいた人たちを連れて向こうの門へ引き返したんだ。'],
@@ -28,6 +36,8 @@ globalThis.oukanMessageWindow = (() => {
   while (rest.length > 90) {
    let cut = Math.max(...['。','！','？','\n'].map(c => rest.lastIndexOf(c, 89))) + 1;
    if (cut < 25) cut = 90;
+   while (cut < rest.length && '」』）】'.includes(rest[cut])) cut++;
+   if (cut < rest.length && '「『（【'.includes(rest[cut-1])) cut--;
    chunks.push(rest.slice(0, cut));
    rest = rest.slice(cut);
   }
@@ -79,7 +89,11 @@ globalThis.oukanMessageWindow = (() => {
    dialog.querySelector('[data-message-skip]').addEventListener('click', close);
    dialog.addEventListener('cancel', e => { e.preventDefault(); close(); });
   }
-  pages = lines.flatMap(([speaker, line, place, visuals]) => split(line).map(part => [speaker, part, place, visuals]));
+  pages = lines.flatMap(([speaker, line, place, visuals]) => {
+   const prefix = speaker && String(line).startsWith(speaker+'「');
+   const clean = prefix && String(line).endsWith('」') ? String(line).slice(speaker.length+1,-1) : line;
+   return split(clean).map(part => [speaker, part, place, visuals]);
+  });
   if (!pages.length) { onFinish?.(); return; }
   index = 0;
   finish = onFinish;
