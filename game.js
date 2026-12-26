@@ -305,10 +305,10 @@ armors.push(
 const trail=[
  {name:'沼地のスライム',rank:'common',symbol:'沼',hp:13,style:'守り多め',script:['wall','jab','wall','jab'],xp:2,tier:0,loot:'a3'},
  {name:'草原の突進獣',rank:'common',symbol:'牙',hp:15,style:'攻め多め',script:['jab','heavy','wall','jab'],xp:2,tier:0,loot:'a3'},
- {name:'森の古兵',rank:'uncommon',symbol:'森',hp:17,style:'最初に大振り',script:['heavy','wall','jab','wall'],xp:3,tier:0,loot:'b3'},
+ {name:'森の古兵',rank:'uncommon',symbol:'森',hp:17,style:'最初に大振り',script:['heavy','wall','jab','wall'],xp:3,tier:0},
  {name:'洞窟の鎧虫',rank:'common',symbol:'甲',hp:20,style:'盾で粘る',script:['wall','jab','wall','heavy'],xp:3,tier:1,loot:'a3'},
- {name:'霞の獣',rank:'uncommon',symbol:'霞',hp:19,style:'ときどき予告不能',script:['wall','jab','wall','jab'],xp:4,tier:1,loot:'b3',masked:true},
- {name:'岩尾のサソリ',rank:'uncommon',symbol:'尾',hp:21,style:'毎ターン行動を抽選',randomMoves:true,script:['jab'],xp:4,tier:1,loot:'b3'},
+ {name:'霞の獣',rank:'uncommon',symbol:'霞',hp:19,style:'ときどき予告不能',script:['wall','jab','wall','jab'],xp:4,tier:1,masked:true},
+ {name:'岩尾のサソリ',rank:'uncommon',symbol:'尾',hp:21,style:'毎ターン行動を抽選',randomMoves:true,script:['jab'],xp:4,tier:1},
  {name:'幻灯の狐',rank:'rare',symbol:'幻',hp:20,style:'レア・ときどき予告不能',script:['wall','jab','wall','jab'],xp:6,tier:1,loot:'b4',masked:true},
  {name:'鉱脈ゴーレム',rank:'boss',symbol:'鉱',hp:25,style:'ためを見て鉱石の腕で反撃',reactive:true,script:['wall','jab','wall','jab','heavy'],xp:6,tier:2,loot:'a4'},
  {name:'影喰いの王',rank:'boss',symbol:'王',hp:24,style:'ときどき予告不能',script:['wall','jab','wall','heavy'],xp:6,tier:2,loot:'b4',masked:true}
@@ -2340,7 +2340,7 @@ const cardRows=cardSourceRows.map(([material,stat,sourceValue,, ...drops],i)=>{
  return [material,effect,value,desc,...drops];
 });
 for(const i of [2,6])delete trail[i].loot;
-trail[7].loot='b3';
+trail[12].loot='b3';trail[12].lootRate=.25;
 trail[17].loot='a4';
 const materialRate=.8;
 const percent=new Intl.NumberFormat('ja-JP',{style:'percent',maximumFractionDigits:2});
@@ -2838,13 +2838,13 @@ function gearSources(type,i){
  else if(type==='a'&&!item.drop&&item.level)rows.push('Lv.'+item.level+(i===2?' ＋ 森クリア':'')+'で解放');
  for(const [zone,keys] of Object.entries(dungeonRewards))if(keys.includes(id))rows.push(dungeonById[zone].name+'の初クリア');
  const recipe=forgeRecipes.find(r=>r.id===id);
- if(recipe)rows.push('工房で作成'+(recipe.after?'（'+dungeonById[recipe.after].name+'クリア後）':''));
+ if(recipe)rows.push('工房で作成（'+(recipe.after?dungeonById[recipe.after].name+'クリアで解放':recipe.odd?'ラウルに勝利で解放':'初期解放')+'）');
  const shop=goods.find(q=>q.gear&&q.id===id);
- if(shop){const zone=shop.trailUnlock||(shop.cave?'cave':null);rows.push('道具屋で購入'+(zone?'（'+dungeonById[zone].name+'クリア後）':''));}
+ if(shop){const zone=shop.trailUnlock||(shop.cave?'cave':null);rows.push('道具屋で購入（'+(zone?dungeonById[zone].name+'クリアで解放':'初期解放')+'）');}
  for(const f of allMonsters){
   if(f===foes[ODD_DUEL]&&!huntSeen(f))continue;
   const route=monsterDropTable(f).find(x=>x.kind==='gear'&&x.key===id);
-  if(route)rows.push('ドロップ：'+dropLocation(f)+' ／ '+sourceEnemy(f)+(route.locked?'（洞窟クリア後）':''));
+  if(route)rows.push('ドロップ：'+dropLocation(f)+' ／ '+sourceEnemy(f)+(route.locked?'（洞窟クリアで解放）':''));
  }
  return rows.length?'<details class="game-explain"><summary>入手先</summary><ul>'+[...new Set(rows)].map(row=>'<li>'+row+'</li>').join('')+'</ul></details>':'';
 }
