@@ -84,7 +84,7 @@ function roamEncounter(rand=Math.random){
 }
 function foeOf(g){return g.trueBoss&&globalThis.oukanTrueBattle?globalThis.oukanTrueBattle.foeFor(g):g.flickFoe||(g.endless?g.endless.foe:g.targeted?allMonsters[g.huntIndex]:(g.run?trail:g.wild?wild:foes)[g.e])}
 const vanillaCombatFoeBeforeCave=g=>g.run&&(g.forestRules||g.depthZone||g.balanceVersion===2)?trailCombatFoe(g.e,g.forestRules,g.depthZone,g.balanceVersion):g.balanceVersion===2&&!g.wild&&!g.targeted&&!g.endless&&!g.trueBoss&&!g.flickFoe?duelBalance[g.e]||foeOf(g):foeOf(g);
-const combatFoe=g=>{const f=vanillaCombatFoeBeforeCave(g);const tactics=g.targeted?caveTactics[trail.indexOf(foeOf(g))]:null;return tactics?{...f,...tactics}:f};
+const combatFoe=g=>{const base=vanillaCombatFoeBeforeCave(g),i=trail.indexOf(foeOf(g));const f=g.zone&&i>=0?trailCombatFoe(i,g.zone==='forest',g.zone,2):base;const tactics=g.targeted?caveTactics[i]:null;return tactics?{...f,...tactics}:f};
 function rollDamage(base,rand){return base>0?Math.max(1,base+Math.floor(rand()*3)-1):0}
 function fresh(e,b=0,a=0,lv=1,isWild=false,c=0,cards=[]){
  const armor=armors[a], foe=(isWild?wild:foes)[e];const perks=cardBoost(cards),baseHp=23+hpGrowth(lv)+armor.max,max=baseHp+Math.round(baseHp*(HERO_HP_RATES[c]||0))+(perks.hp||0);
@@ -1449,7 +1449,17 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.di
   if(i===FINAL_DUEL&&!duelKnown(i)&&globalThis.kijinStory?.beforeGateDuel?.length){showGateDuelPrelude();return}
   begin(i)
  }
- else if(b.hasAttribute('data-roam-open'))showRoam();
+ else if(b.dataset.roamZone!==undefined)showRoam(b.dataset.roamZone);
+ else if(b.dataset.regionBuyTickets!==undefined){if(buyBossTickets()){playGameSound('buy');showRoam(b.dataset.regionBuyTickets);transactionNotice('討伐券を'+BOSS_TICKET_PACK+'枚購入。')}}
+ else if(b.dataset.regionExplore!==undefined)beginRegionExplore(b.dataset.regionExplore);
+ else if(b.dataset.regionTarget!==undefined){
+  const zone=b.dataset.zone,i=Number(b.dataset.regionTarget),boss=b.dataset.boss==='1';
+  if(regionTargets(zone,boss).includes(i)&&(!boss||progress.bossTickets>0)){
+   if(boss)progress.bossTickets--;
+   startSpecialRoam(i,boss?'boss':'direct',null,zone);
+  }
+ }
+ else if(b.hasAttribute('data-roam-open'))showRoam(g?.zone||null);
  else if(b.dataset.hunt!==undefined)beginHunt(Number(b.dataset.hunt));
  else if(b.hasAttribute('data-roam')&&count()>0)begin(roamEncounter(),true);
  else if(b.hasAttribute('data-home')){if((run||g?.endless)&&encodeCheckpoint())leaveChallengeDialog(b);else leaveToHome()}
@@ -1873,12 +1883,15 @@ function canHunt(i){
  const f=Number.isInteger(i)?allMonsters[i]:null;
  return Boolean(expeditionsUnlocked()&&f&&!isBoss(f)&&!isRare(f)&&huntSeen(f));
 }
-function startSpecialRoam(i,mode,parent=null){
+function startSpecialRoam(i,mode,parent=null,zone=null){
  const f=allMonsters[i],a=parent||{b:progress.weapon,a:progress.armor,c:progress.hero,lv:level(progress.xp),cards:loadoutCards()};
  run=null;g=fresh(0,a.b,a.a,a.lv,true,a.c,a.cards);
  Object.assign(g,{targeted:true,huntIndex:i,foe:f.hp,expedition:mode});
+ if(zone)g.zone=zone;
+ if(zone)g.foe=combatFoe(g).hp;
  if(parent)Object.assign(g,{hp:parent.hp,mp:carryKi(parent.mp,g.c),max:parent.max});
  const wildIndex=wild.indexOf(f);if(wildIndex>=0)progress.seen[wildIndex]=true;
+ const trailIndex=trail.indexOf(f);if(trailIndex>=0)progress.trailSeen[trailIndex]=true;
  startIntent(g);save();fight('attack');return true;
 }
 function beginHunt(i){
@@ -1890,7 +1903,7 @@ function bossHuntPool(zone){
  return dungeonById[zone].bosses.map(i=>trail[i]).filter(huntSeen).map(f=>allMonsters.indexOf(f));
 }
 function canBuyBossTickets(){
- return expeditionsUnlocked()&&progress.gold>=BOSS_TICKET_PRICE&&progress.bossTickets<=BOSS_TICKET_MAX-BOSS_TICKET_PACK;
+ return dungeonClearCount('forest')>0&&progress.gold>=BOSS_TICKET_PRICE&&progress.bossTickets<=BOSS_TICKET_MAX-BOSS_TICKET_PACK;
 }
 function buyBossTickets(){
  if(!canBuyBossTickets())return false;
@@ -1943,7 +1956,7 @@ function refreshBossTicketPanel(){
 
 function adventureHome(){
  return '<section class="adventure-home" aria-labelledby="adventure-title"><h2 id="adventure-title">冒険に出る</h2><nav class="hub-tools adventure-places" aria-label="冒険の行き先">'+
-  roomButton('arena','街と街道','門前広場・各地の決闘')+roomButton('roam','遠征','探索と素材集め','roam-open',!count())+roomButton('dungeons','連戦','森・洞窟・峠・冥界','dungeons',!dungeonOpen(dungeonById.forest))+'</nav></section>';
+  roomButton('arena','街','門前広場・各地の決闘')+roomButton('dungeons','各地への道','森・洞窟・峠・冥界','dungeons',!dungeonOpen(dungeonById.forest))+'</nav></section>';
 }
 function venueHeader(title,id){
  return '<div class="catalog-top"><button data-home>← 拠点</button><h2>'+title+'</h2><span></span></div>'+roomArt(id,'room-banner');
@@ -2009,7 +2022,7 @@ function showArena(goal){
 }
 function directedHuntGroups(){
  return monsterSections.flatMap(([label,ids])=>{
-  const targets=ids.filter(canHunt);
+  const targets=regionalMonsterIds(ids).filter(canHunt);
   return targets.length?[{label,targets}]:[];
  });
 }
@@ -2021,17 +2034,34 @@ function directedHuntList(){
   return '<button class="challenge" data-hunt="'+i+'"><span class="enemy-option">'+art('figures',enemySprites[f.name])+'<span>'+f.name+'</span></span><small class="gold">'+monsterDropTable(f)[0].name+' ×'+(progress.materials[i]||0)+'所持</small></button>';
  }).join('')+'</div></section>').join('');
 }
-function showRoam(){
+function regionWild(zone){return zone==='forest'?wild.slice(0,3):zone==='cave'?[wild[3]]:[]}
+function regionPool(zone){
+ const def=dungeonById[zone];if(!def)return [];
+ return [...regionWild(zone),...def.normal.map(i=>trail[i])];
+}
+function regionKnown(zone){return Boolean(dungeonById[zone]&&dungeonClearCount(zone)>0)}
+function beginRegionExplore(zone,rand=Math.random){
+ if(!regionKnown(zone))return false;
+ const def=dungeonById[zone],pool=regionPool(zone);
+ const f=rand()<.02?wild[4]:rand()<rareEncounterRate(def.rareRate,cardBoost(loadoutCards()))?trail[def.rare[0]]:pool[Math.floor(rand()*pool.length)];
+ return startSpecialRoam(allMonsters.indexOf(f),'regional',null,zone);
+}
+function regionTargets(zone,boss=false){
+ if(!regionKnown(zone))return [];
+ const def=dungeonById[zone],pool=boss?def.bosses.map(i=>trail[i]):regionPool(zone);
+ return pool.filter(f=>huntSeen(f)&&(boss?isBoss(f):!isRare(f)&&!isBoss(f))).map(f=>allMonsters.indexOf(f));
+}
+function showRoam(zone=null){
  const abandoned=encodeCheckpoint();if(abandoned){g=null;run=null;save()}
  g=null;run=null;
- const open=count()>0,directed=open&&dungeonClearCount('underworld')>0;
- root.innerHTML='<section class="card roam venue">'+venueHeader('遠征','roam')+
- '<p>探索を始めるときはHP満タン。素材やカードを集めよう。</p>'+
- '<div class="roam-panel"><h3>探索する</h3><p>勝利後、まれに別の敵が乱入する。</p><button data-roam '+(open?'':'disabled')+'>ランダム探索</button>'+(open?'':'<p class="muted">門前広場で番兵に勝つと解放。</p>')+'</div>'+
- '<div id="boss-ticket-panel">'+bossTicketPanel()+'</div>'+transactionStatus()+
- (directed?'<div class="roam-panel"><h3>敵を指名する</h3><p>発見済みのコモン・アンコモンを選んで素材を集められる。</p>'+
- directedHuntList()+'</div>':'')+
- '</section>';
+ if(!regionKnown(zone)){
+  root.innerHTML='<section class="card roam venue">'+venueHeader('各地の探索','roam')+'<p>踏破した土地を訪ねる。</p><div class="stack">'+dungeonRoute.map(d=>'<button class="challenge" data-roam-zone="'+d.id+'" '+(regionKnown(d.id)?'':'disabled')+'>'+d.name+(regionKnown(d.id)?'':' ・ クリア後に解放')+'</button>').join('')+'</div></section>';
+ }else{
+  const targets=(boss)=>regionTargets(zone,boss).map(i=>'<button class="challenge" data-region-target="'+i+'" data-zone="'+zone+'" data-boss="'+(boss?'1':'0')+'" '+(boss&&!progress.bossTickets?'disabled':'')+'>'+allMonsters[i].name+'</button>').join('');
+  root.innerHTML='<section class="card roam venue">'+venueHeader(dungeonById[zone].name,'roam')+'<div class="roam-panel"><h3>探索</h3><p>土地を歩き、魔獣と遭遇する。</p><button data-region-explore="'+zone+'">探索に出る</button></div>'+
+   '<div class="roam-panel"><h3>気配を追う</h3><div class="stack">'+(targets(false)||'<p>まだ遭遇した相手がいない。</p>')+'</div></div>'+
+   '<div class="roam-panel"><h3>討伐</h3><p>討伐券：'+progress.bossTickets+'枚</p><div class="stack">'+(targets(true)||'<p>まだ討伐できる相手がいない。</p>')+'</div><button data-region-buy-tickets="'+zone+'" '+(canBuyBossTickets()?'':'disabled')+'>'+BOSS_TICKET_PRICE+' Gで'+BOSS_TICKET_PACK+'枚買う</button></div><button data-roam-open>地域一覧へ</button></section>';
+ }
  root.querySelector('[data-home]')?.focus();
 }
 const dungeonById=Object.fromEntries([...dungeonData.dungeons,frostPass].map(d=>[d.id,d]));
@@ -2126,13 +2156,17 @@ function stageArt(id,locked=false){
 }
 function showDungeons(goal){
  g=null;run=null;
- root.innerHTML='<section class="card dungeon-list venue">'+venueHeader('連戦','dungeons')+'<p>道中は2択。戦闘後に自動回復せず、残りHPと気力を次の戦闘に持ち越す。</p><div class="stack">'+dungeonRoute.map(d=>{
+ root.innerHTML='<section class="card dungeon-list venue">'+venueHeader('各地への道','dungeons')+'<p>初めて訪れる土地では道を進む。踏破した土地では探索もできる。</p><div class="stack">'+dungeonRoute.map(d=>{
  const opened=dungeonOpen(d), clear=dungeonClearCount(d.id);
  const intro=d.id==='frost'&&!opened?'吹雪が続く峠。雪道の先に、小さな見張り小屋がある。':d.id==='frost'&&!clear?'冥界への古い道を知る人が、峠の見張り小屋にいる。雪を踏み、灯りを目指す。':d.id==='underworld'&&!opened?(frostRouteKnown()?'峠の見張り小屋に、渡し場へ下る古い道を知る者がいる。':'まだ渡し場へ向かう道は分からない。'):d.text;
  const lockedRoad=d.id==='cave'&&!opened&&dungeonClearCount('forest');
  const key={forest:'門前広場の入口の番兵に勝つと解放',cave:lockedRoad?'旧採掘場への坂道を通れるようになると解放':'森をクリアすると解放',frost:dungeonClearCount('cave')?'街で峠への道を聞く':'晶石の洞窟をクリアすると解放',underworld:dungeonClearCount('frost')?'見張り小屋でシグルに勝つと解放':frostRouteKnown()?'霜の峠を越え、見張り小屋を訪ねると道が分かる':'未解放'}[d.id];
  return '<article class="dungeon-tile theme-'+d.id+'"><div class="dungeon-heading"><h3>'+(!opened?lockGlyph():'')+d.title+'</h3><strong>'+d.rounds+'連戦</strong></div>'+stageArt(d.id,!opened)+'<p>'+intro+'</p><small>'+(opened?'目安 Lv.'+d.level+' ・ クリア '+clear+'回':key)+'</small><div class="dungeon-actions"><button data-start="'+d.id+'" '+(opened?'':'disabled')+'>'+(opened?(d.id==='frost'?'峠':d.name)+'へ':'未解放')+'</button>'+(opened&&progress.supplies.incense?'<button class="trail-incense" data-incense-start="'+d.id+'">誘い香を使って出発（'+progress.supplies.incense+'個）</button>':'')+'</div>'+(d.id==='cave'&&duelOpen(1)?'<aside class="story-note"><p class="kicker">旧採掘場への坂道</p><p>'+(duelKnown(1)?'白角の魔獣に挑む。':'坂道を確かめ、救助に向かう。')+'</p><button type="button" data-arena="1">坂道へ</button></aside>':'')+(d.id==='frost'&&duelOpen(3)?'<aside class="story-note"><p class="kicker">峠の見張り小屋</p><p>峠を越えた先に、シグルがいる。</p><button type="button" data-arena="3">見張り小屋へ</button></aside>':'')+'</article>';
  }).join('')+(endlessOpen()?endlessTile():'')+'</div></section>';
+ root.querySelectorAll('[data-start]').forEach(button=>{
+  const zone=button.dataset.start;
+  if(regionKnown(zone))button.insertAdjacentHTML('afterend','<button type="button" data-roam-zone="'+zone+'">探索・気配を追う・討伐</button>');
+ });
  (root.querySelector('[data-start="'+(goal??'')+'"]:not(:disabled)')||root.querySelector('[data-home]'))?.focus();
 }
 const INCENSE_BONUS=.15;
@@ -2818,7 +2852,7 @@ function ownedMaterialIds(){
 function materialBagGroups(){
  const remaining=new Set(ownedMaterialIds()),groups=[];
  for(const [label,ids] of [...monsterSections,['狭間',[ODD_CATALOG_ID]]]){
-  const owned=ids.filter(i=>remaining.delete(i));
+  const owned=regionalMonsterIds(ids).filter(i=>remaining.delete(i));
   if(owned.length)groups.push([label,owned]);
  }
  if(remaining.size)groups.push(['その他',[...remaining]]);
@@ -3031,7 +3065,7 @@ function markMaterial(i){
 function materialMarkGroups(){
  return [...monsterSections.map(([label,ids,id])=>({id,label,ids})),
   {id:'rift',label:'空間の狭間',ids:[ODD_CATALOG_ID]}].flatMap(({id,label,ids})=>{
-  const found=ids.filter(i=>allMonsters[i]&&huntSeen(allMonsters[i]));
+  const found=regionalMonsterIds(ids).filter(i=>allMonsters[i]&&huntSeen(allMonsters[i]));
   return found.length?[{id,label,ids:found}]:[];
  });
 }
