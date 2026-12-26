@@ -2984,12 +2984,18 @@ const cardRankMarks={common:'●',uncommon:'■',rare:'◆',boss:'★',legend:'�
 // Focal point (x, y) and scale for each square enemy sprite; card framing never changes battle art.
 const detailedCardArt=new Set(["wind-weasel","whitehorn","frost-mask","grave-hound","weeping-tree","gate-golem","crystal-centipede","shadow-king","ferryman","bone-crown-dragon","ash-guard","mirror-knight","eclipse-champion","kijin-god","kijin-odd","bone-raven","hollow-lantern","spectral-wheels","skeletal-sentry","rocktail-scorpion","prism-mole","ore-mimic","swamp-slime","armored-beetle","crystal-bat","grassland-charger","howling-wolf","mist-beast","golden-shadow","ghost-fox","stone-guardian","moss-sentinel","forest-veteran","frost-bear"]);
 const cardPortraits={"armored-beetle":[30,43,155],"ash-guard":[53,19,195],"bone-crown-dragon":[15,37,161],"bone-raven":[39,53,122],"crystal-bat":[33,69,152],"crystal-centipede":[17,66,156],"eclipse-champion":[53,33,230],"ferryman":[47,29,189],"forest-veteran":[47,28,183],"frost-bear":[24,27,165],"frost-boar":[44,51,119],"frost-hare":[23,59,161],"frost-mask":[50,23,175],"frost-owl":[37,55,127],"frost-stag":[41,48,126],"frost-wolf":[43,51,128],"frost-ibex":[45,49,116],"frost-skink":[45,52,116],"chain-haunt":[47,44,124],"gate-golem":[47,27,174],"ghost-fox":[16,49,152],"golden-shadow":[40,47,116],"grassland-charger":[22,57,160],"grave-hound":[23,55,140],"hollow-lantern":[47,43,162],"howling-wolf":[16,27,168],"kijin-god":[54,21,225],"kijin-odd":[47,25,244],"mirror-knight":[59,17,192],"mist-beast":[43,51,116],"moss-sentinel":[42,42,164],"ore-mimic":[46,47,128],"prism-mole":[27,53,164],"rocktail-scorpion":[39,61,157],"shadow-king":[46,27,183],"skeletal-sentry":[43,23,186],"spectral-wheels":[28,29,157],"stone-guardian":[53,33,177],"swamp-slime":[45,54,155],"weeping-tree":[44,52,157],"whitehorn":[39,35,147],"wind-weasel":[40,51,130]};
+// Portrait focus is in image percentages. Scale controls the card crop.
+const cardPortraitAdjustments={
+ 'rift-beast':[16,55,280], 'mirror-knight':[56,20,192], 'swamp-slime':[45,54,145],
+ 'ghost-fox':[16,49,185], 'frost-wolf':[20,51,190], 'grave-hound':[23,55,155],
+ 'shadow-king':[46,27,195], 'frost-hare':[23,59,150]
+};
 const cardSealTone=f=>isLegend(f)?'legend':isBoss(f)?'royal':cardRank(f);
 function sealedCardArt(i,extra){
  const f=allMonsters[i],tone=cardSealTone(f);
  const source=spriteData.figures[enemySprites[f.name]];
  const key=source?.split('/').at(-1).split('.')[0];
- const [x,y,zoom]=key==='crystal-centipede'?[40,40,175]:(cardPortraits[key]||[50,48,155]);
+ const [x,y,zoom]=key==='crystal-centipede'?[40,40,175]:(cardPortraitAdjustments[key]||cardPortraits[key]||[50,48,155]);
  const focus='--portrait-x:'+(-x)+'%;--portrait-y:'+(-y)+'%;--portrait-scale:'+zoom+'%';
  const emblem=tone==='legend'?'<span class="visually-hidden">✦</span><svg class="legend-glyph" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 .8 12.6 7.4 19.2 10 12.6 12.6 10 19.2 7.4 12.6 .8 10 7.4 7.4Z" fill="currentColor"/><path d="m10 5 1.5 3.5L15 10l-3.5 1.5L10 15l-1.5-3.5L5 10l3.5-1.5z" fill="#fff4df"/></svg>':tone==='royal'&&(extra==='battle-card-icon'||extra==='battle-detail-card')?'<svg class="battle-boss-glyph" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 1l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L1 7.6l6.2-.9Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round" stroke-width=".6"/></svg>':cardRankMarks[cardRank(f)];
  const portrait=(extra==='catalog-large-art'||extra==='rift-card')&&detailedCardArt.has(key)
