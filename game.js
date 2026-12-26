@@ -2173,13 +2173,19 @@ function stageArt(id,locked=false){
 }
 function showDungeons(goal){
  g=null;run=null;
+ const descriptions={
+  forest:'森の道標をたどり、休み小屋へ向かう。',
+  cave:'旧採掘場の奥へ続く洞窟を進む。',
+  frost:'雪に覆われた峠を越え、見張り小屋を目指す。',
+  underworld:'峠の古い石段を下り、冥界の渡し場へ向かう。'
+ };
  const cards=dungeonRoute.map(d=>{
   const opened=dungeonOpen(d),clear=dungeonClearCount(d.id);
   const key={forest:'門前広場の入口の番兵に勝つと解放',cave:dungeonClearCount('forest')?'旧採掘場への坂道を通れるようになると解放':'森をクリアすると解放',frost:dungeonClearCount('cave')?'街で峠への道を聞く':'晶石の洞窟をクリアすると解放',underworld:dungeonClearCount('frost')?'見張り小屋でシグルに勝つと解放':frostRouteKnown()?'霜の峠を越え、見張り小屋を訪ねると道が分かる':'未解放'}[d.id];
   const action=clear?'data-roam-zone="'+d.id+'"':'data-start="'+d.id+'"';
   const side=d.id==='cave'&&duelOpen(1)?'<button type="button" class="region-text-action" data-arena="1">旧採掘場への坂道へ</button>':d.id==='frost'&&duelOpen(3)?'<button type="button" class="region-text-action" data-arena="3">見張り小屋へ</button>':'';
   return '<article class="region-route-card"><button type="button" class="region-landscape" '+action+' '+(opened?'':'disabled')+'>'+stageArt(d.id,!opened)+'<span><strong>'+d.title+'</strong><small>'+(opened?(clear?'探索・討伐へ':'道を進む'):key)+'</small></span><b aria-hidden="true">›</b></button>'+
-   '<p>'+intro+'</p>'+(!clear&&opened&&progress.supplies.incense?'<button type="button" class="region-text-action" data-incense-start="'+d.id+'">誘い香を使って出発（'+progress.supplies.incense+'個）</button>':'')+side+'</article>';
+   '<p>'+descriptions[d.id]+'</p>'+(!clear&&opened&&progress.supplies.incense?'<button type="button" class="region-text-action" data-incense-start="'+d.id+'">誘い香を使って出発（'+progress.supplies.incense+'個）</button>':'')+side+'</article>';
  }).join('');
  root.innerHTML='<section class="card region-page venue">'+venueHeader('各地への道','dungeons')+'<div class="region-route-grid">'+cards+'</div>'+(endlessOpen()?endlessTile():'')+'</section>';
  if(goal)root.querySelector('[data-roam-zone="'+goal+'"],[data-start="'+goal+'"]')?.focus({preventScroll:true});
