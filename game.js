@@ -606,7 +606,8 @@ function pendingRecruits(state){
 }
 function encodeCheckpoint(){
  const joins=pendingRecruits(g).length>0;
- const stage=run&&(!g||!g.end||(g.end==='win'&&(joins||run.round<run.def.rounds-1)));
+ const forestPending=run?.def.id==='forest'&&run.round===run.def.rounds-1&&g?.end==='win'&&!forestTalkSeen();
+ const stage=run&&(!g||!g.end||(g.end==='win'&&(joins||forestPending||run.round<run.def.rounds-1)));
  const combat=g&&(!g.end||(g.end==='win'&&(stage||joins||g.endless||Number.isInteger(g.intruder))));
  if(!stage&&!combat)return null;
  const player=combat?{...g,logs:g.logs.slice(0,24)}:null;
@@ -1127,6 +1128,11 @@ function showForestCard(){
  });
 }
 function forestTalkSeen(){return Boolean(progress.story?.forestTalkSeen||progress.best[1])}
+function forestHutInvitation(state){
+ if(state?.end!=='win'||!state.run||forestTalkSeen()||!dungeonClearCount('forest')||pendingRecruits(state).length)return '';
+ if(state.storyTrail!=='forest'&&!(run?.def.id==='forest'&&run.round===run.def.rounds-1))return '';
+ return '<section class="card campaign-next" aria-label="森の休み小屋"><div><p class="kicker">森からの帰還</p><h2>森の休み小屋</h2><p>灯り番のイネスが待っている。</p></div><button type="button" data-forest-talk>森の休み小屋へ</button></section>';
+}
 function forestForgeSeen(){return Boolean(progress.story?.forestForgeSeen||progress.best[1])}
 function showForestTalk(){
  const lines=globalThis.oukanStoryMessages?.forest;
@@ -1314,7 +1320,7 @@ function battleResultTablet(state,enemy){
   const image=b>=0?gearArt('b',b):a>=0?gearArt('a',a):'';
   return '<figure>'+image+'<figcaption>'+name+'</figcaption></figure>';
  }).join('')+'</div></aside>':'';
- return gearNotice+globalThis.kijinResultUI.render({won:state.end==='win',dialogue,speaker:openingWin?enemy.name:forestReturn?'森からの帰還':state.storySpeaker,events,loot,levelUp:state.levelUp,levelDeferred:state.run})+cleared+dropResult(state)+globalThis.kijinResultUI.render({events:unlocks,separated:true})+(clue?campaignStoryNote(clue[0],clue[1])+(state.storyTrail==='frost'?storyPerson('sigul','峠の小屋番','シグル・ヴァン'):''):'');
+ return gearNotice+globalThis.kijinResultUI.render({won:state.end==='win',dialogue,speaker:openingWin?enemy.name:forestReturn?'森からの帰還':state.storySpeaker,events,loot,levelUp:state.levelUp,levelDeferred:state.run})+cleared+forestHutInvitation(state)+dropResult(state)+globalThis.kijinResultUI.render({events:unlocks,separated:true})+(clue?campaignStoryNote(clue[0],clue[1])+(state.storyTrail==='frost'?storyPerson('sigul','峠の小屋番','シグル・ヴァン'):''):'');
 }
 let recruitSceneIndex=0;
 function showRecruitScene(index=0){
@@ -1354,7 +1360,7 @@ function fight(focus,animateGear=false){
  const soundtrack=g.end?'':(g.rift||g.endless||isBoss(f)||isLegend(f)?'boss':'battle');
  root.innerHTML='<section data-music="'+soundtrack+'" class="card battle-screen '+(g.end?'':'battle-live ')+(g.trueBoss?'rift-battle true-boss-screen':g.rift?'rift-battle':g.endless?'dungeon-pick theme-underworld':g.run?'dungeon-pick theme-'+run.def.id:'')+'">'+(g.end?'':'<div class="battle-stage">')+'<div class="encounter-top"><p class="kicker">'+(g.endless?'無限連戦 ・ 第'+(g.endless.wins+(g.end==='win'?0:1))+'戦 ・ ':g.run?run.def.name+' '+(run.round+1)+' / '+run.def.rounds+' ・ ':g.wild?(g.expedition==='boss'?'討伐遠征 / ':g.expedition==='invasion'?'レア乱入 / ':'遠征 / '):g.trueBossReplay?'再戦 ・ 狭間の記憶 / ':g.trueBoss?'終戦 ・ 空間の狭間 / ':g.rift?'空間の狭間 / ':duelPlaceName(g.e)+' / ')+title+'</p><div class="encounter-tools">'+(g.end?'':'<button type="button" data-battle-panel="log" aria-haspopup="dialog" aria-label="戦闘ログ・中断">ログ</button>')+'<button type="button" class="encounter-audio" data-game-audio aria-label="ゲーム全体の音" aria-pressed="false">音 OFF</button></div></div><div class="encounter-name"><h2>'+foeTitle+'</h2>'+(isLegend(f)?'<span class="legend-badge">レジェンド</span>':'')+'</div>'+(encounterLine?'<p class="muted encounter-line">'+encounterLine+'</p>':'')+defeatBanner(g) +faceoff(g,f,animateGear)+'<div class="stats"><div><div class="battle-player-stats" aria-label="自分のHP '+g.hp+' / '+g.max+(Number.isInteger(g.lv)?'、レベル '+g.lv:'')+'"><strong>自分のHP '+g.hp+' / '+g.max+'</strong></div>'+fill(g.hp,g.max)+'</div><div class="foe"><strong>敵 HP '+g.foe+' / '+f.hp+'</strong>'+fill(g.foe,f.hp)+'</div></div>'+battleOverview(g)+(g.talismanSpent?'<p class="gold" role="status">身代わり札でHP1で踏みとどまった！</p>':'')+(g.endless&&!g.end?endlessPressureText(g.endless.wins+1):'')+
  battleResultTablet(g,f)+
- (g.end?(g.endless?endlessResult(g):pendingRecruits(g).length?recruitResult(g):g.run?trailResult():g.wild?expeditionResult(g):duelResultControls(g)):enemyOmen(g,move,base)+tutorialPrompt(g,base)+inlineBattleLog(g)+'</div><div class="battle-tray">'+turnControls(g,base,isHidden(g))+'</div>')+
+ (g.end?(g.endless?endlessResult(g):pendingRecruits(g).length?recruitResult(g):forestHutInvitation(g)?'':g.run?trailResult():g.wild?expeditionResult(g):duelResultControls(g)):enemyOmen(g,move,base)+tutorialPrompt(g,base)+inlineBattleLog(g)+'</div><div class="battle-tray">'+turnControls(g,base,isHidden(g))+'</div>')+
  (g.end&&g.logs.length?'<details class="battle-result-log"><summary>戦闘ログ</summary>'+lastTurnLabel(g)+'<p id="result" class="muted">'+g.logs[0]+'</p>'+
   (g.logs.length>1?'<ol class="log">'+g.logs.slice(1,4).map(l=>'<li>'+l+'</li>').join('')+'</ol>':'')+'</details>':'')+
  '<dialog class="battle-panel" id="battle-panel" aria-labelledby="battle-panel-title"></dialog></section>';
@@ -1767,7 +1773,7 @@ function awardRumor(state,rand){
  const id=pool[Math.floor(rand()*pool.length)],row=globalThis.oukanRumorFragments[id];
  baselineCatalogRead();
  progress.rumorClippings={...progress.rumorClippings,[id]:true};progress.rumorMisses=0;
- return {kind:'rumor',name:'No. '+String(id+1).padStart(2,'0')+'　'+row.title,rumorForm:row.form};
+ return {kind:'rumor',name:'No. '+String((globalThis.oukanRumorCatalog?.fragmentId(id)??id)+1).padStart(2,'0')+'　'+row.title,rumorForm:row.form};
 }
 const rumorArtwork=new Set(['memo','letter','ledger','tag','diary']);
 function rumorArt(form,cls){
@@ -1819,11 +1825,11 @@ function catalogDisplay(kind,entries=catalogEntries(kind)){
  const used=new Set(),result=[];let cursor=0;
  const add=(label,ids)=>{
   const items=ids.filter(id=>byId.has(id)&&!used.has(id)).map(id=>{
-   used.add(id);return {...byId.get(id),id,number:kind==='rumor'?String(++cursor).padStart(2,'0'):catalogNumber(cursor++)};
+   used.add(id);return {...byId.get(id),id,number:kind==='rumor'?String(id+1).padStart(2,'0'):catalogNumber(cursor++)};
   });
   if(items.length)result.push({label,items});
  };
- if(kind==='rumor'){add('旅で集めた断片',[...byId.keys()].filter(id=>!byId.get(id).gateRecord));add('開門後の記録',[...byId.keys()].filter(id=>byId.get(id).gateRecord));return result;}
+ if(kind==='rumor'){add('',[...byId.keys()].sort((a,b)=>a-b));return result;}
  (catalogSections[kind]||[]).forEach(([label,ids])=>add(label,kind==='enemy'||kind==='card'?regionalMonsterIds(ids):ids));
  if(kind==='card')add('空間の狭間',[RIFT_CARD_ID]);
  add(catalogSections[kind]?'その他':'',[...byId.keys()]);
@@ -2359,7 +2365,6 @@ function winTrail(){
 function trailResult(){
  const won=g.end==='win',clear=won&&run.round===run.def.rounds-1;
  const rows=won&&!clear?[resultAction('data-next','次の戦いへ',true),resultAction('data-suspend','中断してタイトルへ')]:[resultAction('data-start','もう一度挑む',false,run.def.id),resultAction('data-dungeons','連戦の入口へ')];
- if(clear&&run.def.id==='forest'&&!forestTalkSeen())rows.unshift(resultAction('data-forest-talk','イネスのいる森の休み小屋へ',true));
  if(clear&&run.def.id==='frost')rows.unshift(resultAction('data-arena','見張り小屋へ',true,3));
  const nextClue=clear&&run.def.id==='cave'&&g.storyTrail==='cave'&&campaignNext().key==='saphia';
  if(nextClue)rows.unshift(resultAction('data-saphia-visit','道具屋へ',true));
