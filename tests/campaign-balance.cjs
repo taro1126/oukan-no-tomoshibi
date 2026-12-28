@@ -28,9 +28,12 @@ function routeSim([zone,lv,b,a,c,heals],seed,rev){
 }
 const sample=fn=>{const a=Array.from({length:100},(_,i)=>fn((i+1)*29311)),wins=a.filter(x=>x.win);return [wins.length,wins.length?Math.round(wins.reduce((s,x)=>s+x.hp,0)/wins.length):0]};
 for(const kit of [['forest',2,21,0,0,0],['forest',3,21,0,0,0],['forest',4,0,1,0,2],['forest',4,0,5,1,2],['cave',7,0,1,0,2],['cave',7,13,5,1,2],['cave',10,13,7,1,3],['frost',12,14,17,1,2],['frost',16,13,5,1,0],['underworld',22,16,22,1,3],['underworld',26,13,5,1,0]]){
- const old=sample(seed=>routeSim(kit,seed,undefined)),now=sample(seed=>routeSim(kit,seed,2));console.log(kit.join(','),'old',old,'new',now);
- if(kit[0]==='forest'&&kit[2]===21)assert.ok(now[0]<=10);
- if(kit[0]==='forest'&&kit[2]===0)assert.ok(now[0]>=50);
+ const old=sample(seed=>routeSim(kit,seed,undefined)),prior=sample(seed=>routeSim(kit,seed,2)),now=sample(seed=>routeSim(kit,seed,3));console.log(kit.join(','),'old',old,'prior',prior,'current',now);
+ if(kit[0]==='forest'&&kit[1]===2)assert.ok(now[0]>=50&&now[0]<=75);
+ if(kit[0]==='forest'&&kit[2]===0)assert.ok(now[0]>=85);
+ if(kit[0]==='cave'&&kit[1]===7&&kit[2]===0)assert.ok(now[0]>=60&&now[0]<=80);
+ if(kit[0]==='frost'&&kit[1]===12)assert.ok(now[0]>=65&&now[0]<=85);
+ if(kit[0]==='underworld'&&kit[1]===22)assert.ok(now[0]>=65&&now[0]<=85);
 }
 function duelSim([lv,b,a,c,cs],seed,boss,rev){
  const state={...fresh(6,b,a,lv,false,c,cs),balanceVersion:rev,rift:true,trueRaul:!boss,trueBoss:boss};
@@ -44,6 +47,7 @@ const white=(kit,seed)=>{const [lv,b,a,c]=kit,state={...fresh(1,b,a,lv,false,c),
 const bareWhite=sample(seed=>white([5,21,0,0],seed)),preparedWhite=sample(seed=>white([5,13,5,1],seed));
 console.log('whitehorn starter/prepared',bareWhite,preparedWhite);assert.ok(bareWhite[0]<=10&&preparedWhite[0]>=70);
 assert.equal(trailCombatFoe(9,true,null,undefined).hp,25);assert.equal(trailCombatFoe(9,true,null,2).hp,34);
+assert.equal(trailCombatFoe(9,true,null,3).hp,21);assert.equal(foeDamage(trailCombatFoe(9,true,null,3),'rootJab'),7);
 assert.equal(trailCombatFoe(7,false,'cave',undefined).hp,38);assert.equal(trailCombatFoe(7,false,'cave',2).hp,48);
 assert.equal(oukanTrueBattle.foeFor({}).hp,168);assert.equal(oukanTrueBattle.foeFor({balanceVersion:2}).hp,300);
 console.log('PASS campaign difficulty: old checkpoints, first forest wall, stronger preparation, final boss gap');

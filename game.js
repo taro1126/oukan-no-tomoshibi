@@ -45,7 +45,7 @@ const isBoss=f=>f.rank==='boss'||isLegend(f), isRare=f=>f.rank==='rare';
 const attackGrowth=lv=>Math.floor(Math.min(12,lv)/2)+Math.floor(Math.max(0,Math.min(lv,40)-12)/4)+Math.floor(Math.max(0,lv-40)/6);
 const hpGrowth=lv=>2*(Math.min(20,lv)-1)+Math.max(0,lv-20);
 const rageBoost=(f,turn)=>f.pressure&&turn>=f.pressure?2+2*Math.floor((turn-f.pressure)/3):0;
-const foeDamage=(f,m,turn=0)=>globalThis.oukanTrueBattle&&(f===globalThis.oukanTrueBattle.foe||f===globalThis.oukanTrueBattle.legacyFoe)&&Object.hasOwn(globalThis.oukanTrueBattle.moves,m)?globalThis.oukanTrueBattle.damageFor(f,m,turn):Object.hasOwn(forestMoves,m)?forestMoves[m].damage:Object.hasOwn(frostBearMoves,m)?frostBearMoves[m].damage:m==='wall'?0:moves[m].damage+(m==='jab'?(f.jabBonus||0):(f.heavyBonus||0))+rageBoost(f,turn);
+const foeDamage=(f,m,turn=0)=>globalThis.oukanTrueBattle&&(f===globalThis.oukanTrueBattle.foe||f===globalThis.oukanTrueBattle.legacyFoe)&&Object.hasOwn(globalThis.oukanTrueBattle.moves,m)?globalThis.oukanTrueBattle.damageFor(f,m,turn):Object.hasOwn(forestMoves,m)?(f[m+'Damage']??forestMoves[m].damage):Object.hasOwn(frostBearMoves,m)?frostBearMoves[m].damage:m==='wall'?0:moves[m].damage+(m==='jab'?(f.jabBonus||0):(f.heavyBonus||0))+rageBoost(f,turn);
 const heroes=[
  {name:'ユアン',hint:'最初から',desc:'戦闘開始時に気力＋1。連戦の2戦目以降は、持ち越した気力に＋1。'},
  {name:'盾守',hint:'決闘で1勝',desc:'最大HP＋12％。「まもり」で気力がさらに＋1。開始気力は装備に関わらず0。連戦の2戦目以降はそのまま持ち越す。'},
@@ -474,8 +474,18 @@ const campaignTrailProfiles={forest:{
 for(const [zone,ratio,jab,heavy] of [['cave',1.25,1,2],['frost',1.4,3,4],['underworld',1.48,3,4]]){
  campaignTrailProfiles[zone]=Object.fromEntries(Object.entries(depthProfiles[zone]).map(([i,f])=>[i,{...f,hp:Math.ceil(f.hp*ratio),jabBonus:(f.jabBonus||0)+jab,heavyBonus:(f.heavyBonus||0)+heavy,pressure:f.pressure||10}]));
 }
+// Current campaign tuning. Older checkpoints keep the version-2 profiles above.
+const campaignTrailProfilesV3={forest:{
+ 0:{...trail[0],hp:10,jabBonus:0,pressure:9},1:{...trail[1],hp:12,jabBonus:0,pressure:9},
+ 2:{...trail[2],hp:14,jabBonus:0,heavyBonus:1,pressure:9},6:{...trail[6],hp:19,jabBonus:0,heavyBonus:1,pressure:9},
+ 9:{...trail[9],hp:21,jabBonus:0,heavyBonus:1,rushDamage:7,rootJabDamage:7,pressure:9}
+}};
+for(const [zone,ratio,jab,heavy] of [['cave',1.10,0,1],['frost',1.48,4,4],['underworld',1.40,4,4]]){
+ campaignTrailProfilesV3[zone]=Object.fromEntries(Object.entries(depthProfiles[zone]).map(([i,f])=>[i,{...f,hp:Math.ceil(f.hp*ratio),jabBonus:(f.jabBonus||0)+jab,heavyBonus:(f.heavyBonus||0)+heavy,pressure:f.pressure||10}]));
+}
 const duelBalance=Object.fromEntries([[1,42,3,4],[2,34,1,1],[3,60,1,2],[4,82,1,2],[5,115,1,3],[6,150,1,2]].map(([i,hp,jab,heavy])=>[i,{...foes[i],hp,jabBonus:(foes[i].jabBonus||0)+jab,heavyBonus:(foes[i].heavyBonus||0)+heavy,...(i===1?{pressure:9}:{})}]));
 function trailCombatFoe(id,forestRules,zone,balanceVersion){
+ if(balanceVersion===3&&campaignTrailProfilesV3[zone||'forest']?.[id])return campaignTrailProfilesV3[zone||'forest'][id];
  if(balanceVersion===2&&campaignTrailProfiles[zone||'forest']?.[id])return campaignTrailProfiles[zone||'forest'][id];
  return (zone&&Object.hasOwn(depthProfiles,zone)?depthProfiles[zone][id]:null)||forestTrailFoe(id,forestRules);
 }
@@ -2326,7 +2336,7 @@ function startTrail(id='forest',incense=false){
  if(incense)progress.supplies.incense--;
  if(id==='underworld')progress.underworldEntered=true;
  const start=fresh(0,progress.weapon,progress.armor,level(progress.xp),false,progress.hero,loadoutCards());
- run={def,balanceVersion:2,contentRevision:def.revision,...(id==='frost'?{frostBossId:frostBossChoice(def,dungeonClearCount(id))}:{}),depthRules:Object.hasOwn(depthProfiles,id),incense,talismanUsed:false,round:0,rareRoom:rareRoom(def),history:[],options:optionsFor(def,0,[],Math.random,false),hp:start.hp,max:start.max,mp:start.mp,b:start.b,a:start.a,c:start.c,lv:start.lv,cards:start.cards,perks:start.perks};pickTrail();return true
+ run={def,balanceVersion:3,contentRevision:def.revision,...(id==='frost'?{frostBossId:frostBossChoice(def,dungeonClearCount(id))}:{}),depthRules:Object.hasOwn(depthProfiles,id),incense,talismanUsed:false,round:0,rareRoom:rareRoom(def),history:[],options:optionsFor(def,0,[],Math.random,false),hp:start.hp,max:start.max,mp:start.mp,b:start.b,a:start.a,c:start.c,lv:start.lv,cards:start.cards,perks:start.perks};pickTrail();return true
 }
 function pickTrail(notice='',persist=true){
  g=null;if(persist)save();

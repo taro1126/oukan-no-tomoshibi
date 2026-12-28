@@ -2,7 +2,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const root={innerHTML:'',addEventListener(){},querySelector(){return null}};
 const db=new Map();
 const c=vm.createContext({assert,console,document:{getElementById:()=>root},localStorage:{getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v)}});
-for(const f of ['dungeon-data.js','loot-data.js','slot-keys.js','rta.js','save-slots-v56.js','battle-result-ui.js','game.js'])vm.runInContext(fs.readFileSync(f,'utf8'),c);
+for(const f of ['dungeon-data.js','loot-data.js','slot-keys.js','rta.js','save-slots-v56.js','battle-result-ui.js','true-battle.js','game.js'])vm.runInContext(fs.readFileSync(f,'utf8'),c);
 vm.runInContext(String.raw`
 progress=normalProgress({xp:3,best:{0:1},loot:{b0:true}});
 const testFight=(i,over={})=>({...fresh(0,STARTER_BLADE,0,2),rng:123,e:i,run:true,forestRules:true,foe:forestProfiles[i].hp,...over});
