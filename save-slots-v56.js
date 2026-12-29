@@ -4,7 +4,7 @@ let activeRaw=null, saveFailure=null;
 const slotFormat='tame-no-itte-save';
 let activeSlot=null, importSlot=null, pendingDeletion=null;
 function blankProgress(){
- return {xp:0,gold:0,bossTickets:0,tutorialRead:false,endlessRecords:[],breakthroughs:{},godEngravings:{},breakSeals:0,oddWins:0,rareMisses:{forest:0,cave:0,underworld:0,frost:0,roam:0,invasion:0},supplies:{heal:0,ki:0,mark:0,incense:0,talisman:1},materialMarks:{},best:{},wildWins:{},seen:{},weapon:STARTER_BLADE,armor:0,hero:0,heroUnlocks:{},loot:{},trailSeen:{},trailWins:{},duelSeen:{},clears:0,dungeonClears:null,materials:{},cards:{},rumorClippings:{},rumorMisses:0,cardShards:0,cardEquip:[],openedCardSlots:0,dropSeen:{},catalogRead:{},weaponSort:'catalog',weaponAcquisition:[STARTER_BLADE],armorSort:'catalog',armorAcquisition:[0]};
+ return {xp:0,gold:0,bossTickets:0,tutorialRead:false,gearRecipeRevision:1,endlessRecords:[],breakthroughs:{},godEngravings:{},breakSeals:0,oddWins:0,rareMisses:{forest:0,cave:0,underworld:0,frost:0,roam:0,invasion:0},supplies:{heal:0,ki:0,mark:0,incense:0,talisman:1},materialMarks:{},best:{},wildWins:{},seen:{},weapon:STARTER_BLADE,armor:0,hero:0,heroUnlocks:{},loot:{},trailSeen:{},trailWins:{},duelSeen:{},clears:0,dungeonClears:null,materials:{},cards:{},rumorClippings:{},rumorMisses:0,cardShards:0,cardEquip:[],openedCardSlots:0,dropSeen:{},catalogRead:{},weaponSort:'catalog',weaponAcquisition:[STARTER_BLADE],armorSort:'catalog',armorAcquisition:[0]};
 }
 const countValue=v=>Number.isSafeInteger(v)&&v>=0?Math.min(v,1000000000):0;
 function validCardEquipment(source,size,counts){
@@ -71,6 +71,12 @@ function normalProgress(v){
  out.dungeonClears=ds&&typeof ds==='object'&&!Array.isArray(ds)?
   {forest:countValue(ds.forest),cave:countValue(ds.cave),underworld:countValue(ds.underworld),frost:countValue(ds.frost)}
   :{forest:0,cave:0,underworld:0,frost:0};
+ // Preserve the two old clear-unlocked blades for saves made before they became craftable.
+ if(v.gearRecipeRevision===undefined){
+  if(out.dungeonClears.forest)out.loot.b1=true;
+  if(out.dungeonClears.cave)out.loot.b2=true;
+ }
+ out.gearRecipeRevision=1;
  out.weaponSort=['catalog','power','acquired'].includes(v.weaponSort)?v.weaponSort:'catalog';
  out.weaponAcquisition=Array.isArray(v.weaponAcquisition)?[...new Set(v.weaponAcquisition.slice(0,blades.length*2).filter(i=>Number.isInteger(i)&&bladeOwnedBy(i,out)))]:[];
  out.armorSort=['catalog','hp','defense','acquired'].includes(v.armorSort)?v.armorSort:'catalog';

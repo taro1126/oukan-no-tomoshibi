@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="蝕陽の闘鎧">
+  <defs>
+    <linearGradient id="plate" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fae4a0"/>
+      <stop offset=".28" stop-color="#b94b35"/>
+      <stop offset=".62" stop-color="#5a2630"/>
+      <stop offset="1" stop-color="#d89a53"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#fff0b4"/>
+      <stop offset="1" stop-color="#7c3c2e"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="8"/>
+      <feOffset dy="8"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <ellipse cx="160" cy="274" rx="104" ry="20" fill="#120e18" opacity=".45"/>
+  <g filter="url(#shadow)" stroke="#41212a" stroke-width="8" stroke-linejoin="round">
+    <path d="M76 78 117 48l43 17 43-17 41 30-11 57 23 91-40 39h-35l-21-25-21 25h-35l-40-39 23-91Z" fill="url(#plate)"/>
+    <path d="m117 48 14 64-55 23M203 48l-14 64 55 23M131 112h58l22 114-51 14-51-14Z" fill="#7c3540" stroke="url(#edge)" stroke-width="6"/>
+    <path d="m131 112 29 19 29-19-7 82-22 26-22-26Z" fill="#d18a49" stroke="#f4d188" stroke-width="5"/>
+    <path d="M160 139c-20-18-38-1-27 16 10 14 27 24 27 24s17-10 27-24c11-17-7-34-27-16Z" fill="#742b35" stroke="#ffe19a" stroke-width="5"/>
+    <path d="m69 107-24 36 18 38 30-10M251 107l24 36-18 38-30-10" fill="#a64738" stroke="url(#edge)" stroke-width="7"/>
+    <path d="m102 239 58 16 58-16" fill="none" stroke="#f5d07d" stroke-width="7"/>
+    <circle cx="103" cy="91" r="6" fill="#ffe5a1" stroke="none"/>
+    <circle cx="217" cy="91" r="6" fill="#ffe5a1" stroke="none"/>
+  </g>
+</svg>

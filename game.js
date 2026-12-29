@@ -738,7 +738,7 @@ function bladeOwnedBy(i,state){
  const b=blades[i];if(!b||!state)return false;
  const d=state.dungeonClears;
  return Boolean(b.godReward?state.best?.[FINAL_DUEL]:b.drop?state.loot?.['b'+i]:
-  i===STARTER_BLADE||i===0&&(state.loot?.b0||state.best?.[0]||d?.forest>0)||i===1&&d?.forest>0||i===2&&d?.cave>0);
+  state.loot?.['b'+i]||i===STARTER_BLADE||i===0&&(state.loot?.b0||state.best?.[0]||d?.forest>0));
 }
 function eligibleBlade(i){return bladeOwnedBy(i,progress)}
 function armorOwnedBy(i,state){
@@ -1846,13 +1846,19 @@ const catalogRankOrder={common:0,uncommon:1,rare:2,boss:3,legend:4};
 function regionalMonsterIds(ids){
  return [...ids].sort((a,b)=>(catalogRankOrder[allMonsters[a]?.rank]??5)-(catalogRankOrder[allMonsters[b]?.rank]??5)||a-b);
 }
+function regionalCardIds(ids){
+ return [...ids].sort((a,b)=>(catalogRankOrder[cardRank(allMonsters[a])]??5)-(catalogRankOrder[cardRank(allMonsters[b])]??5)||a-b);
+}
 const catalogSections={
  weapon:[['旅立ち・遠征',[STARTER_BLADE,0,5,6]],['森',[1,13]],
   ['洞窟',[3,17,8,9,14,2,12]],['霜の峠',[23,24]],['冥界',[4,10,15]],['街と街道',[11,7,16,18]],['道具屋',[19,20]],['空間の狭間',[ODD_BLADE]]],
  armor:[['旅立ち',[0,1,11,3]],['森',[5,6,2,16,13]],
-  ['洞窟',[7,8,12,17,14]],['霜の峠',[22]],['冥界',[4,9,10,15]],['街と街道',[18]],['道具屋',[19,20]],['空間の狭間',[ODD_ARMOR]]],
+  ['洞窟',[7,8,12,17,14]],['霜の峠',[22]],['冥界',[4,9,10,15]],['街と街道',[18,23]],['道具屋',[19,20]],['空間の狭間',[ODD_ARMOR]]],
  enemy:[...monsterSections,['空間の狭間',[ODD_CATALOG_ID,TRUE_BEAST_CATALOG_ID]]],card:[...monsterSections,['空間の狭間',[ODD_CATALOG_ID]]]
 };
+function cardCatalogSections(){
+ return catalogSections.card.map(([label,ids])=>[label,label==='空間の狭間'?[...ids,RIFT_CARD_ID]:ids]);
+}
 function catalogDisplay(kind,entries=catalogEntries(kind)){
  if(kind==='special')return [['物語の品',false],['カード枠の鍵',true]].map(([label,key])=>({label,items:entries.filter(x=>(x.keyId!==undefined)===key).map(x=>({...x,number:catalogNumber(x.id)}))})).filter(x=>x.items.length);
  const byId=new Map(entries.map((entry,i)=>[entry.gear?entry.sprite:entry.cardId??entry.monsterId??(kind==='rumor'?entry.id:i),entry]));
@@ -1864,8 +1870,7 @@ function catalogDisplay(kind,entries=catalogEntries(kind)){
   if(items.length)result.push({label,items});
  };
  if(kind==='rumor'){add('',[...byId.keys()].sort((a,b)=>a-b));return result;}
- (catalogSections[kind]||[]).forEach(([label,ids])=>add(label,kind==='enemy'||kind==='card'?regionalMonsterIds(ids):ids));
- if(kind==='card')add('空間の狭間',[RIFT_CARD_ID]);
+ (kind==='card'?cardCatalogSections():catalogSections[kind]||[]).forEach(([label,ids])=>add(label,kind==='card'?regionalCardIds(ids):kind==='enemy'?regionalMonsterIds(ids):ids));
  add(catalogSections[kind]?'その他':'',[...byId.keys()]);
  return result;
 }
@@ -2285,7 +2290,7 @@ function showRoam(zone=null){
 const dungeonById=Object.fromEntries([...dungeonData.dungeons,frostPass].map(d=>[d.id,d]));
 for(const [id,lv] of Object.entries({forest:4,cave:8,frost:13,underworld:20}))dungeonById[id].level=lv;
 const dungeonRoute=['forest','cave','frost','underworld'].map(id=>dungeonById[id]);
-const dungeonRewards={forest:['b13','a5'],cave:['b14','a17'],frost:['a22']};
+const dungeonRewards={forest:['a5'],cave:['b14','a17'],frost:['a22'],underworld:['a15']};
 function dungeonClearCount(id){return progress.dungeonClears[id]||0}
 function hasEnteredUnderworld(p=progress){
  const area=dungeonById.underworld;
@@ -2575,8 +2580,8 @@ const cardRows=cardSourceRows.map(([material,stat,sourceValue,, ...drops],i)=>{
 });
 for(const i of [2,6])delete trail[i].loot;
 trail[7].loot=undefined;depthProfiles.cave[7].loot=undefined;campaignTrailProfiles.cave[7].loot=undefined;campaignTrailProfilesV3.cave[7].loot=undefined;
-trail[12].loot='b3';trail[12].lootRate=.25;
-for(const profile of [trail[17],depthProfiles.underworld[17],campaignTrailProfiles.underworld[17],campaignTrailProfilesV3.underworld[17]]){profile.loot='a4';profile.lootRate=.5}
+trail[12].loot='b3';trail[12].lootRate=.08;
+for(const profile of [trail[17],depthProfiles.underworld[17],campaignTrailProfiles.underworld[17],campaignTrailProfilesV3.underworld[17]]){profile.loot='a4';profile.lootRate=.08}
 const materialRate=.8;
 const percent=new Intl.NumberFormat('ja-JP',{style:'percent',maximumFractionDigits:2});
 function cardDropRate(f){
@@ -2597,6 +2602,10 @@ Object.entries(addedGear).forEach(([type,rows])=>rows.forEach(([name,power,bonus
  else armors.push({name,mp:1,flat:bonus,charge:extra,block:4,max:power,drop:true,recipe});
  if(recipe)forgeRecipes.push({id,recipe,price:forgePrices[id]??(type==='b'?12+power*9:12+power*6)});
 }));
+const frostBladeRecipe=[[frostCatalogIds[1],2],[frostCatalogIds[0],1]];
+const moonBladeRecipe=[[11,2],[18,2]];
+blades[1].recipe=frostBladeRecipe;blades[2].recipe=moonBladeRecipe;
+forgeRecipes.push({id:'b1',recipe:frostBladeRecipe,price:70},{id:'b2',recipe:moonBladeRecipe,price:55});
 // A guaranteed first-win reward from the fourth duel; append without changing weapon IDs.
 blades.push({name:'絶霜の剣',attack:5,spell:14,cost:3,interrupt:true,interruptFx:'frost',drop:true,tip:'必殺の気力消費は3。敵の大振りを止めよう。'});
 // The rapier's damage is unchanged by a shield on normal attacks only.
@@ -2655,7 +2664,7 @@ armors.push(
 );
 // Give authored equipment one primary path. Keep stable IDs and all existing ownership.
 const dedicatedRewardGear=new Set(Object.values(dungeonRewards).flat());
-const dedicatedDropGear=new Set(['b9','b11','b12','a4','a5','a12','a14']);
+const dedicatedDropGear=new Set(['b7','b9','b11','b12','b13','b15','a4','a5','a12','a14']);
 const dedicatedShopGear=new Set(['a3']);
 for(let j=forgeRecipes.length-1;j>=0;j--){
  const id=forgeRecipes[j].id;
@@ -2678,6 +2687,17 @@ const snowSpearRecipe=[[frostCatalogIds[4],1]];
 blades.push({name:'雪杭の槍',attack:5,spell:12,cost:3,afterHeavyGuard:4,drop:true,recipe:snowSpearRecipe,tip:'敵の強い攻撃をまもり、次の手に踏み返そう。'});
 armors.push({name:'雪踏みの外套',mp:2,flat:1,charge:2,block:4,max:6,guardHeavyHeal:2,drop:true});
 forgeRecipes.push({id:'b23',recipe:snowSpearRecipe,price:48});
+armors.push({name:'蝕陽の闘鎧',mp:1,flat:3,charge:3,block:4,max:6,guardKi:1,drop:true});
+trail[6].lootRate=.66;
+trail[9].loot='b13';trail[9].lootRate=1;
+frostRoster[3][0].loot='b1';frostRoster[3][0].lootRate=.33;
+frostRoster[4][0].loot='b23';frostRoster[4][0].lootRate=.08;
+frostRoster[5][0].loot='b24';frostRoster[5][0].lootRate=.08;
+foes[2].loot='b7';foes[2].lootRate=.08;
+foes[3].loot='a22';foes[3].lootRate=.08;
+foes[4].loot='a23';foes[4].lootRate=.08;
+const boneCrownDragon=allMonsters.find(f=>f.name==='骸冠の竜');
+if(boneCrownDragon){boneCrownDragon.loot='b15';boneCrownDragon.lootRate=.08;}
 // Optional frost-pass sidegrade: trade the spear's follow-up for safer charging.
 const bearCleaverRecipe=[[frostCatalogIds[5],1],[frostCatalogIds[1],2]];
 blades.push({name:'氷殻の山鉈',attack:4,spell:12,cost:3,chargeCover:2,drop:true,recipe:bearCleaverRecipe,tip:'峰で身をかばい、ため中の追加ダメージを2減らす。'});
@@ -2693,6 +2713,7 @@ function breakthroughMark(){return '<span class="break-medal" role="img" aria-la
 function gearImagePath(type,i){
  const suffix=type==='a'&&REDRAWN_ARMOR.has(i)?'?v=31':'';
  if(type==='b'&&i===STARTER_BLADE)return 'assets/weapons/traveler-sword.webp';
+ if(type==='a'&&i===23)return 'assets/forge/a23.svg';
  if(i<5)return spriteData.gear[i+(type==='a'?5:0)]+suffix;
  if(type==='a'&&(i===16||i===17||i===21))return 'assets/forge/a'+i+'-angled.webp';
  return 'assets/forge/'+type+i+'.webp'+suffix;
@@ -2741,7 +2762,7 @@ function monsterDropTable(f,multiplier=1){
  const i=allMonsters.indexOf(f),row=cardRows[i];
  return [
  {kind:'material',key:i,name:row[0],rate:f.frostBoss?1:materialRate},
- ...(f.loot&&!dedicatedShopGear.has(f.loot)?[{kind:'gear',key:f.loot,name:itemFor(f.loot).name,rate:f.lootRate??(isRare(f)?.7:isBoss(f)?.5:.25)}]:[]),
+ ...(f.loot&&!dedicatedShopGear.has(f.loot)?[{kind:'gear',key:f.loot,name:itemFor(f.loot).name,rate:f.lootRate??(isRare(f)?.7:isBoss(f)?.08:.25)}]:[]),
  ...(row[4]&&!dedicatedShopGear.has(row[4])?[{kind:'gear',key:row[4],name:itemFor(row[4]).name,rate:row[5],locked:row[4]==='b12'&&!dungeonClearCount('cave')}]:[]),
  {kind:'card',key:i,name:cardName(i),rate:Math.min(1,cardDropRate(f)*multiplier)}
  ];
@@ -2805,7 +2826,19 @@ function dropResult(state=g){
  }).join('')+'</ul></section>';
 }
 function hasForgeMaterials(entry){return entry.recipe.every(([i,n])=>(progress.materials[i]||0)>=n)}
-const forgeRecipeVisible=entry=>Boolean(entry&&(progress.loot[entry.id]||((!entry.odd||progress.best[ODD_DUEL])&&(!entry.after||dungeonClearCount(entry.after))&&entry.recipe.every(([i])=>progress.materials[i]>0||huntSeen(allMonsters[i])))));
+const forgeRecipeZoneOrder={forest:0,cave:1,frost:2,underworld:3};
+function forgeRecipeZone(entry){
+ return entry?.recipe.map(([i])=>monsterSections.find(([,ids,zone])=>ids.includes(i)&&Object.hasOwn(forgeRecipeZoneOrder,zone))?.[2])
+  .filter(Boolean).sort((a,b)=>forgeRecipeZoneOrder[a]-forgeRecipeZoneOrder[b]).at(-1)||null;
+}
+function forgeUnlockLabel(entry){
+ if(entry?.odd)return 'ラウルに勝利で解放';
+ if(entry?.after)return dungeonById[entry.after].name+'クリアで解放';
+ const zone=forgeRecipeZone(entry);
+ return zone?dungeonById[zone].name+'解放後':'初期解放';
+}
+const forgeRecipeVisible=entry=>Boolean(entry&&(progress.loot[entry.id]||((!entry.odd||progress.best[ODD_DUEL])&&
+  (entry.after?dungeonClearCount(entry.after)>0:!forgeRecipeZone(entry)||dungeonOpen(dungeonById[forgeRecipeZone(entry)])))));
 function canForge(entry){return Boolean(forgeRecipeVisible(entry)&&!progress.loot[entry.id]&&progress.gold>=entry.price&&hasForgeMaterials(entry))}
 function forge(id){
  const entry=forgeRecipes.find(x=>x.id===id);
@@ -2953,12 +2986,14 @@ function exchangeCard(i){
 }
 const exchangeLabel=i=>cardOwned(i)?'✓ 入手済み':'欠片 '+exchangeCost(i)+'個';
 function cardExchangeList(){
- const groups=Object.entries(cardRankNames).map(([rank,label])=>{
-  const ids=allMonsters.flatMap((f,i)=>cardRank(f)===rank&&exchangeCardVisible(i)?[i]:[]);
-  if(!ids.length)return '';
-  return '<h3 class="catalog-section">'+label+' <small>欠片 '+cardShardCosts[rank]+'個</small></h3><div class="forge-list">'+ids.map(i=>
-   '<button type="button" class="forge-tile'+(cardOwned(i)?' is-owned':'')+'" data-card-exchange-preview="'+i+'" aria-haspopup="dialog">'+sealedCardArt(i,'forge-icon')+
-   '<span class="forge-tile-text"><strong>'+cardName(i)+'</strong><small data-exchange-state class="'+(canExchangeCard(i)?'ready':'')+'">'+exchangeLabel(i)+'</small></span></button>').join('')+'</div>';
+ const groups=cardCatalogSections().map(([section,ids])=>{
+  const found=regionalCardIds(ids).filter(exchangeCardVisible);
+  if(!found.length)return '';
+  return '<section class="catalog-group"><h3 class="catalog-section">'+section+'</h3><div class="forge-list">'+found.map(i=>{
+   const rank=cardRank(allMonsters[i]);
+   return '<button type="button" class="forge-tile'+(cardOwned(i)?' is-owned':'')+'" data-card-exchange-preview="'+i+'" aria-haspopup="dialog">'+sealedCardArt(i,'forge-icon')+
+   '<span class="forge-tile-text"><strong>'+cardName(i)+'</strong><small>'+cardRankNames[rank]+' ・ 欠片 '+cardShardCosts[rank]+'個</small><small data-exchange-state class="'+(canExchangeCard(i)?'ready':'')+'">'+exchangeLabel(i)+'</small></span></button>';
+  }).join('')+'</div></section>';
  }).join('');
  return '<p class="muted">重複カード1枚が欠片1個になる。遭遇済みの敵の未所持カードと交換できる。</p><p class="gold" data-shard-stock>カードの欠片 '+progress.cardShards+' 個</p>'+
   (groups||'<p class="muted">まだ遭遇した敵がいない。</p>');
@@ -3072,13 +3107,12 @@ function gearSources(type,i){
  const id=type+i,item=itemFor(id),rows=[];
  if(id==='b'+STARTER_BLADE||id==='a0')rows.push('初期装備');
  else if(id==='b0')rows.push('門前広場の番兵に初勝利');
- else if(id==='b1'||id==='b2')rows.push((id==='b1'?'森':'洞窟')+'のクリアで解放');
  else if(id==='b16')rows.push('霜の峠の見張り小屋でシグルに初勝利');
  else if(item.godReward)rows.push('渡り門の前で初勝利');
  else if(type==='a'&&!item.drop&&item.level)rows.push('Lv.'+item.level+(i===2?' ＋ 森クリア':'')+'で解放');
  for(const [zone,keys] of Object.entries(dungeonRewards))if(keys.includes(id))rows.push(dungeonById[zone].name+'の初クリア');
  const recipe=forgeRecipes.find(r=>r.id===id);
- if(recipe)rows.push('工房で作成（'+(recipe.after?dungeonById[recipe.after].name+'クリアで解放':recipe.odd?'ラウルに勝利で解放':'初期解放')+'）');
+ if(recipe)rows.push('工房で作成（'+forgeUnlockLabel(recipe)+'）');
  const shop=goods.find(q=>q.gear&&q.id===id);
  if(shop){const zone=shop.trailUnlock||(shop.cave?'cave':null);rows.push('道具屋で購入（'+(zone?dungeonById[zone].name+'クリアで解放':'初期解放')+'）');}
  for(const f of allMonsters){
@@ -3181,11 +3215,12 @@ function refreshForge(){
 }
 function materialRecipeTiles(recipe,made){
  return '<section class="gear-trade-materials" aria-label="必要素材"><div class="gear-trade-label"><h4>必要素材</h4><small>素材をタップして入手先を見る</small></div><ul class="gear-recipe-list">'+recipe.map(([i,needed])=>{
-  const have=progress.materials[i]||0,missing=Math.max(0,needed-have),f=allMonsters[i];
-  return '<li><details class="gear-recipe-item'+(!made&&missing?' needs-material':'')+'"><summary>'+
-   '<span class="gear-recipe-art">'+materialRewardArt(i)+'</span><span class="gear-recipe-copy"><strong>'+cardRows[i][0]+'</strong>'+
-   '<small>所持 '+have+' ／ 必要 '+needed+'</small></span><span class="gear-recipe-status">'+(made?'参考':missing?'あと '+missing+'個':'準備済み')+'</span></summary>'+
-   '<p>入手：'+dropLocation(f)+' ／ '+sourceEnemy(f)+'</p>'+(huntSeen(f)&&canHunt(i)?'<small class="gear-recipe-hint">「指名遠征」で狙える。</small>':'')+'</details></li>';
+  const have=progress.materials[i]||0,missing=Math.max(0,needed-have),f=allMonsters[i],known=have>0||Boolean(progress.dropSeen['material:'+i]);
+  const art=known?materialRewardArt(i):'<span class="gear-recipe-unknown" aria-label="未発見素材">？</span>';
+  return '<li><details class="gear-recipe-item'+(!made&&(!known||missing)?' needs-material':'')+'"><summary>'+
+   '<span class="gear-recipe-art">'+art+'</span><span class="gear-recipe-copy"><strong>'+(known?cardRows[i][0]:'？？？')+'</strong>'+
+   '<small>所持 '+have+' ／ 必要 '+needed+'</small></span><span class="gear-recipe-status">'+(made?'参考':!known?'未発見':missing?'あと '+missing+'個':'準備済み')+'</span></summary>'+
+   (known?'<p>入手：'+dropLocation(f)+' ／ '+sourceEnemy(f)+'</p>'+(huntSeen(f)&&canHunt(i)?'<small class="gear-recipe-hint">「指名遠征」で狙える。</small>':''):'<p>素材を入手すると、名前と入手先が表示される。</p>')+'</details></li>';
  }).join('')+'</ul></section>';
 }
 function tradeGearHeader(id,title,section){

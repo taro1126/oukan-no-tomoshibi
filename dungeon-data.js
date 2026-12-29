@@ -320,7 +320,7 @@ const dungeonData={
         ],
         "reactive": true,
         "loot": "b9",
-        "lootRate": 0.28,
+        "lootRate": 0.5,
         "jabBonus": 1,
         "heavyBonus": 2,
         "pressure": 10,

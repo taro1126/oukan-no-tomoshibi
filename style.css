@@ -1306,6 +1306,7 @@ img[src*="/characters/shield-warden.webp"]{
 .gear-recipe-item[open]>summary::after{transform:rotate(90deg)}
 .gear-recipe-art{width:35px;height:35px;display:grid;place-items:center;border:1px solid #ab80595c;border-radius:7px;background:radial-gradient(ellipse,#594334,#32283b)}
 .gear-recipe-art img{width:29px;height:29px;object-fit:contain}
+.gear-recipe-unknown{font-size:1.25rem;font-weight:800;color:#e8d1b4}
 .gear-recipe-copy{display:grid;line-height:1.23;min-width:0}
 .gear-recipe-copy strong{font-size:.81rem;overflow-wrap:anywhere}
 .gear-recipe-status{border-radius:99px;padding:2px 5px;font-size:.66rem;font-weight:700;background:#31413a;color:#bbe4cc;white-space:nowrap}
@@ -1631,7 +1632,7 @@ img.slot-key-icon.is-frost-key.frost-key-26{filter:hue-rotate(258deg) saturate(.
 .goal-phrase{display:inline-block}
 .gear-acquired{display:grid;gap:2px;margin:8px 0;padding:10px 14px;border:1px solid #c29a58;border-radius:10px;background:linear-gradient(125deg,#53412d,#29212a);color:#ffe5ae}
 .gear-acquired span{font-weight:700}
-.gear-acquired-items{display:flex;flex-wrap:wrap;gap:8px}
+.gear-acquired-items{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .gear-acquired-items figure{display:grid;justify-items:center;align-content:start;gap:3px;margin:0;min-width:90px}
 .gear-acquired-items img{width:clamp(72px,22vw,110px);height:clamp(72px,22vw,110px);object-fit:contain}
 .gear-acquired-items figcaption{font-weight:700;text-align:center}
