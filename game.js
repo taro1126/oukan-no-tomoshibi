@@ -1147,21 +1147,39 @@ function forestTalkSeen(){return Boolean(progress.story?.forestTalkSeen||progres
 function forestHutInvitation(state){
  if(state?.end!=='win'||!state.run||forestTalkSeen()||!dungeonClearCount('forest')||pendingRecruits(state).length)return '';
  if(state.storyTrail!=='forest'&&!(run?.def.id==='forest'&&run.round===run.def.rounds-1))return '';
- return '<section class="card campaign-next" aria-label="森の休み小屋"><div><p class="kicker">森からの帰還</p><h2>森の休み小屋</h2><p>灯り番のイネスが待っている。</p></div><button type="button" data-forest-talk>森の休み小屋へ</button></section>';
+ return '<section class="card campaign-next" aria-label="森の小さな小屋"><div><p class="kicker">森からの帰還</p><h2>森の小さな小屋</h2><p>灯り番のイネスが待っている。</p></div><button type="button" data-forest-hut>森の小さな小屋へ</button></section>';
 }
 function forestForgeSeen(){return Boolean(progress.story?.forestForgeSeen||progress.best[1])}
+function showForestHut(){
+ if(!dungeonClearCount('forest')){showDungeons();return}
+ g=null;run=null;
+ const recruited=Boolean(progress.heroUnlocks?.[2]);
+ root.innerHTML='<section class="card venue forest-hut">'+regionNavigationHeader('森の小さな小屋','data-roam-zone="forest"','木漏れ日の森へ')+roomArt('roam','room-banner')+
+  storyPerson('ines','灯り番','イネス・フェルン',recruited?'道標の灯りは整えてあるよ。':'小屋の灯りが、森道の先まで届いている。')+
+  '<p>'+(recruited?'イネスは道標の灯りを整えている。':'小屋では、森道の灯りを預かるイネスが待っている。')+'</p><button type="button" data-forest-talk>'+(recruited?'イネスと話す':'イネスに話しかける')+'</button></section>';
+ root.querySelector('[data-forest-talk]')?.focus({preventScroll:true});
+}
 function showForestTalk(){
  const lines=globalThis.oukanStoryMessages?.forest;
  if(!lines)return;
+ const firstVisit=!forestTalkSeen(),recruited=Boolean(progress.heroUnlocks?.[2]);
  const hasWardenGarment=progress.loot.a5===true&&progress.armor===5;
- const visitLines=[...lines.slice(0,6),['イネス',hasWardenGarment?'その「盾守の苔衣」を着てきたんだね。セラが森道で身につけているのと同じ仕立てだ。……ユアン、よかったら一緒に来てくれるかい？':'森の獣が落とす「盾守の苔衣」は、セラの装備と同じ仕立てだよ。手に入れたら身につけて、もう一度ここへおいで。','森の休み小屋']];
+ const joinLine='その苔色の肩衣、セラが森道で着ているものと同じ仕立てだね。森を越えて先へ進む準備ができたんだ。姉さんの行方を追うなら、私も行くよ。閉門の晩、私は避難する人たちを広場まで案内した。その先で何があったのか、今度は自分の目で確かめたい。小屋の灯り番は交代で守っているから、出発の間は任せられる。私が道標を案内するよ。';
+ const hintLine='そういえば、森の獣が苔色の肩衣を持っているという話を聞いたよ。セラが森道で着ているものと同じ仕立てらしい。この先へ進むなら、役に立つかもしれないね。';
+ const visitLines=firstVisit
+  ?[...lines.slice(0,6),['イネス',hasWardenGarment?joinLine:hintLine,'森の小さな小屋']]
+  :recruited
+   ?[['セラ','森道の灯り、変わりない？','森の小さな小屋'],['イネス','うん。道標は整えてあるよ。次に進むときも、必要なら案内する。','森の小さな小屋']]
+   :hasWardenGarment
+    ?[['セラ','森の獣から、森道の盾守が使う苔色の肩衣を見つけたよ。','森の小さな小屋'],['イネス','よく見つけたね。これを着て森を越えたなら、先へ進むつもりなんだろう。姉さんを探すユアンを、私も手伝わせて。道標の当番には話を通せる。私が森道の先を案内するよ。','森の小さな小屋']]
+    :[['イネス','また来たね。森の先を調べる準備をしてるのかい？ あの苔色の肩衣なら、森道を歩く盾守の装備と同じ仕立てらしいよ。見かけたら、作りを確かめてみるといい。','森の小さな小屋']];
  oukanMessageWindow.open(visitLines,()=>{
-  const prior=progress.story,oldUnlocks=progress.heroUnlocks,firstUnlock=hasWardenGarment&&!progress.heroUnlocks?.[2];
+  const prior=progress.story,oldUnlocks=progress.heroUnlocks,firstUnlock=hasWardenGarment&&!recruited;
   progress.story={...globalThis.kijinStory.normalize(prior),forestTalkSeen:true};
   if(hasWardenGarment)progress.heroUnlocks={...progress.heroUnlocks,2:true};
   if(!save()){progress.story=prior;progress.heroUnlocks=oldUnlocks;return}
   if(firstUnlock){g={end:'win',unlocked:['灯り番']};showRecruitScene();return}
-  home();
+  showForestHut();
  });
 }
 function storyMessagePortrait(speaker){
@@ -1416,7 +1434,7 @@ function duelResultControls(state){
   return globalThis.kijinResultUI.actions([{...resultAction('data-dungeons','冥界への道をたどる',true,'underworld'),icon:'arrow'},resultAction('data-home','拠点で準備する')]);
  }
  if(state.storyTrail==='forest'&&state.end==='win'){
-  return globalThis.kijinResultUI.actions([resultAction('data-forest-talk','森の休み小屋へ',true),resultAction('data-home','拠点へ')]);
+  return globalThis.kijinResultUI.actions([resultAction('data-forest-hut','森の小さな小屋へ',true),resultAction('data-home','拠点へ')]);
  }
  if(state.storyRoad&&state.end==='win'){
   return globalThis.kijinResultUI.actions([{...resultAction('data-start','洞窟の救出へ',true,'cave'),icon:'arrow'},resultAction('data-home','拠点で準備する')]);
@@ -1514,7 +1532,8 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.di
   return
  }
  if(b.dataset.supply!==undefined){useSupply(b.dataset.supply);return}
- if(b.hasAttribute('data-forest-talk')){if(dungeonClearCount('forest')&&!progress.heroUnlocks?.[2])showForestTalk();else home();return}
+ if(b.hasAttribute('data-forest-hut')){showForestHut();return}
+ if(b.hasAttribute('data-forest-talk')){if(dungeonClearCount('forest'))showForestTalk();else showDungeons();return}
  if(b.hasAttribute('data-forest-card-meet')){if(forestCardPending())showForestCard();return}
  if(b.hasAttribute('data-forest-card')){
   if(claimForestCard()){playGameSound('item');forgeTab='slots';showForge();transactionNotice('カードを受け取った。150 Gで第1枠を開けると装備できる。')}
@@ -1959,9 +1978,9 @@ function duelOpen(i){
 }
 function campaignNext(){
  if(!progress.best[0])return {key:'duel1',title:'ヴェルナの閉ざされた門',attr:'data-arena="0"',desc:'門を開けてもらい、向こうの世界へ姉を迎えに行く。'};
- if(!dungeonClearCount('forest'))return {key:'forest',title:'森',attr:'data-dungeons="forest"',desc:'閉門の晩に何があったのか、森の休み小屋にいる灯り番に聞きに行く。'};
- if(!forestTalkSeen())return {key:'forest-talk',title:'森の小さな小屋へ',attr:'data-forest-talk',desc:'森の小屋にいるイネスを訪ねよう。'};
- if(!progress.heroUnlocks?.[2]&&!progress.best[1])return {key:'forest-gear',title:'盾守の苔衣を着て、小屋へ',attr:'data-forest-talk',desc:'森のボスから手に入れた「盾守の苔衣」を装備して、イネスのいる小屋をもう一度訪ねよう。'};
+ if(!dungeonClearCount('forest'))return {key:'forest',title:'森',attr:'data-dungeons="forest"',desc:'閉門の晩に何があったのか、森の小さな小屋にいる灯り番に聞きに行く。'};
+ if(!forestTalkSeen())return {key:'forest-talk',title:'森の小さな小屋へ',attr:'data-forest-hut',desc:'森の道標を預かるイネスを訪ねよう。'};
+ if(!progress.heroUnlocks?.[2])return {key:'forest-gear',title:'森道の装備を確かめる',attr:'data-forest-hut',desc:'イネスは、森の獣が持つ苔色の肩衣について話していた。'};
  if(!forestForgeSeen())return {key:'forest-forge',title:'街の工房へ',attr:'data-forge',desc:'イネスに聞いた行商人のことを、オルドに尋ねよう。'};
  if(!progress.best[1])return {key:'duel2',title:'門前広場に戻る',attr:'data-arena',desc:'イネスから聞いたことをロデンに伝え、渡り門を預かる番兵の長に会う。'};
  if(!dungeonClearCount('cave'))return {key:'cave',title:'旧採掘場の洞窟へ',attr:'data-dungeons="cave"',desc:'オルドに頼まれた弟子のトビンを迎えに行く。救助に入った腕利きも、まだ戻っていない。'};
@@ -2174,7 +2193,7 @@ function showArena(goal){
  g=null;run=null;
  if(String(goal??'')==='2'&&dungeonClearCount('cave')&&!progress.story?.cedricLeadSeen){showCedricLead();return}
  if(dungeonClearCount('forest')&&(!forestTalkSeen()||!forestForgeSeen())){
-  root.innerHTML='<section class="card campaign-next"><h2>門前広場へ向かう前に</h2><p>'+(forestTalkSeen()?'まず工房のオルドに、行商人のことを尋ねよう。':'まず森の休み小屋でイネスの話を聞こう。')+'</p><button '+(forestTalkSeen()?'data-forge':'data-forest-talk')+'>'+(forestTalkSeen()?'工房へ':'イネスに会う')+'</button><button data-home>拠点へ戻る</button></section>';
+  root.innerHTML='<section class="card campaign-next"><h2>門前広場へ向かう前に</h2><p>'+(forestTalkSeen()?'まず工房のオルドに、行商人のことを尋ねよう。':'森の小さな小屋でイネスに会おう。')+'</p><button '+(forestTalkSeen()?'data-forge':'data-forest-hut')+'>'+(forestTalkSeen()?'工房へ':'森の小さな小屋へ')+'</button><button data-home>拠点へ戻る</button></section>';
   return;
  }
  const gate=!duelKnown(0)&&globalThis.kijinStory?.atTheGate;
@@ -2367,7 +2386,7 @@ function showDungeons(goal){
   const opened=dungeonOpen(d),clear=dungeonClearCount(d.id);
   const key={forest:'門前広場の入口の番兵に勝つと解放',cave:dungeonClearCount('forest')?'旧採掘場への坂道を通れるようになると解放':'森をクリアすると解放',frost:dungeonClearCount('cave')?'街で峠への道を聞く':'晶石の洞窟をクリアすると解放',underworld:dungeonClearCount('frost')?'見張り小屋でシグルに勝つと解放':frostRouteKnown()?'霜の峠を越え、見張り小屋を訪ねると道が分かる':'未解放'}[d.id];
   const action=clear?'data-roam-zone="'+d.id+'"':'data-start="'+d.id+'"';
-  const side=d.id==='cave'&&duelOpen(1)?regionWayButton('data-arena="1"','旧採掘場への坂道へ','坂道の現地へ移動','assets/stages/forest.webp'):d.id==='frost'&&duelOpen(3)?regionWayButton('data-arena="3"','見張り小屋へ','峠の小屋を訪ねる','assets/stages/frost-pass.webp'):'';
+  const side=d.id==='forest'&&clear?regionWayButton('data-forest-hut','森の小さな小屋へ','道標の灯りを預かるイネスを訪ねる','assets/stages/forest.webp'):d.id==='cave'&&duelOpen(1)?regionWayButton('data-arena="1"','旧採掘場への坂道へ','坂道の現地へ移動','assets/stages/forest.webp'):d.id==='frost'&&duelOpen(3)?regionWayButton('data-arena="3"','見張り小屋へ','峠の小屋を訪ねる','assets/stages/frost-pass.webp'):'';
   return '<article class="region-route-card"><button type="button" class="region-landscape" '+action+' '+(opened?'':'disabled')+'>'+stageArt(d.id,!opened)+'<span><strong>'+d.title+'</strong><small>'+(opened?(clear?(bossHuntsUnlocked()?'探索・討伐へ':'探索へ'):'道を進む'):key)+'</small></span><b aria-hidden="true">›</b></button>'+
    '<p>'+descriptions[d.id]+'</p>'+(!clear&&opened&&progress.supplies.incense?'<button type="button" class="region-text-action" data-incense-start="'+d.id+'">誘い香を使って出発（'+progress.supplies.incense+'個）</button>':'')+side+'</article>';
  }).join('');
