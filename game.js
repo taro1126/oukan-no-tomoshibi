@@ -86,7 +86,11 @@ function roamEncounter(rand=Math.random){
 }
 function foeOf(g){return g.trueBoss&&globalThis.oukanTrueBattle?globalThis.oukanTrueBattle.foeFor(g):g.flickFoe||(g.endless?g.endless.foe:g.targeted?allMonsters[g.huntIndex]:(g.run?trail:g.wild?wild:foes)[g.e])}
 const vanillaCombatFoeBeforeCave=g=>g.run&&(g.forestRules||g.depthZone||g.balanceVersion===2)?trailCombatFoe(g.e,g.forestRules,g.depthZone,g.balanceVersion):g.balanceVersion===2&&!g.wild&&!g.targeted&&!g.endless&&!g.trueBoss&&!g.flickFoe?duelBalance[g.e]||foeOf(g):foeOf(g);
-const combatFoe=g=>{const base=vanillaCombatFoeBeforeCave(g),i=trail.indexOf(foeOf(g));const f=g.zone&&i>=0?trailCombatFoe(i,g.zone==='forest',g.zone,2):base;const tactics=g.targeted?caveTactics[i]:null;return tactics?{...f,...tactics}:f};
+const goldShadowForLevel=(f,lv)=>{
+ const steps=Math.min(5,Math.max(0,Math.floor((lv-3)/5)));
+ return steps?{...f,hp:f.hp+steps*7,jabBonus:(f.jabBonus||0)+steps,heavyBonus:(f.heavyBonus||0)+steps}:f;
+};
+const combatFoe=g=>{const base=vanillaCombatFoeBeforeCave(g),i=trail.indexOf(foeOf(g));const f=g.zone&&i>=0?trailCombatFoe(i,g.zone==='forest',g.zone,2):base;const tactics=g.targeted?caveTactics[i]:null;const resolved=tactics?{...f,...tactics}:f;return g.wild&&resolved.name==='金色の影'?goldShadowForLevel(resolved,g.lv):resolved};
 function rollDamage(base,rand){return base>0?Math.max(1,base+Math.floor(rand()*3)-1):0}
 function fresh(e,b=0,a=0,lv=1,isWild=false,c=0,cards=[]){
  const armor=armors[a], foe=(isWild?wild:foes)[e];const perks=cardBoost(cards),baseHp=23+hpGrowth(lv)+armor.max,max=baseHp+Math.round(baseHp*(HERO_HP_RATES[c]||0))+(perks.hp||0);
@@ -1444,7 +1448,7 @@ function duelResultControls(state){
  rows.push(resultAction('data-home',progress.story?.ending==='pending'&&state.e===FINAL_DUEL&&!state.rift?'門を見届ける':'拠点へ',true));
  return globalThis.kijinResultUI.actions(rows);
 }
-function begin(i,roam=false,rift=false,trueRaul=false){if(!roam&&i===ODD_DUEL&&(!rift||!riftOpen()))return;run=null;g=fresh(i,progress.weapon,progress.armor,level(progress.xp),roam,progress.hero,loadoutCards());if(rift)g.rift=true;if(trueRaul)g.trueRaul=true;if(!roam){g.balanceVersion=2;g.foe=combatFoe(g).hp;}const launch=()=>{startIntent(g);if(roam)progress.seen[i]=true;else progress.duelSeen[i]=true;save();fight('attack')};if(!roam&&i===1&&!progress.best[1]&&globalThis.oukanMessageWindow){root.innerHTML='<section class="card campaign-story story-night message-only-scene"><div class="story-gate"><img src="assets/stages/forest.webp" alt=""></div></section>';globalThis.oukanMessageWindow.open([['','旧採掘場へ続く坂道は、崩れた岩と倒れた荷車で塞がれていた。','旧採掘場への坂道'],['','白い角がこちらを向いた。','旧採掘場への坂道']],launch);return}launch();
+function begin(i,roam=false,rift=false,trueRaul=false){if(!roam&&i===ODD_DUEL&&(!rift||!riftOpen()))return;run=null;g=fresh(i,progress.weapon,progress.armor,level(progress.xp),roam,progress.hero,loadoutCards());if(rift)g.rift=true;if(trueRaul)g.trueRaul=true;if(!roam){g.balanceVersion=2;g.foe=combatFoe(g).hp;}else if(wild[i]?.name==='金色の影')g.foe=combatFoe(g).hp;const launch=()=>{startIntent(g);if(roam)progress.seen[i]=true;else progress.duelSeen[i]=true;save();fight('attack')};if(!roam&&i===1&&!progress.best[1]&&globalThis.oukanMessageWindow){root.innerHTML='<section class="card campaign-story story-night message-only-scene"><div class="story-gate"><img src="assets/stages/forest.webp" alt=""></div></section>';globalThis.oukanMessageWindow.open([['','旧採掘場へ続く坂道は、崩れた岩と倒れた荷車で塞がれていた。','旧採掘場への坂道'],['','白い角がこちらを向いた。','旧採掘場への坂道']],launch);return}launch();
  if(firstDuel(g)&&!progress.best[0]&&!progress.tutorialRead&&showBattlePanel('tutorial')){progress.tutorialRead=true;save()}
 }
 root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
