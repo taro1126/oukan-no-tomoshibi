@@ -1614,6 +1614,9 @@ img.slot-key-icon.is-frost-key.frost-key-26{filter:hue-rotate(258deg) saturate(.
 }
 @media(prefers-reduced-motion:reduce) { .message-indicator { animation:none; } }
 .story-read-button { margin:8px 0; }
+.story-read-subtle{min-height:34px;width:auto;margin:8px 0;padding:4px 9px;border-color:#74634e;background:transparent;color:#c8b99f;font-size:.78rem;box-shadow:none}
+.message-only-scene{min-height:54vh;display:grid;align-content:start}
+.story-intro-reading .story-gate{border-bottom:0}
 
 /* Keep portraits and their scenery visible at the edges of the scene. */
 .story-night .story-gate .ending-illustration .ending-illustration-plate{filter:brightness(1.12) saturate(.95)}
