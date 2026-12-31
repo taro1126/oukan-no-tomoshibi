@@ -1158,7 +1158,7 @@ function showForestHut(){
  if(!dungeonClearCount('forest')){showDungeons();return}
  g=null;run=null;
  const recruited=Boolean(progress.heroUnlocks?.[2]);
- root.innerHTML='<section class="card venue forest-hut">'+regionNavigationHeader('森の小さな小屋','data-roam-zone="forest"','木漏れ日の森へ')+roomArt('roam','room-banner')+
+ root.innerHTML='<section class="card venue forest-hut">'+regionNavigationHeader('森の小さな小屋','data-roam-zone="forest"','木漏れ日の森へ')+roomArt('forest-hut','room-banner')+
   storyPerson('ines','灯り番','イネス・フェルン',recruited?'道標の灯りは整えてあるよ。':'小屋の灯りが、森道の先まで届いている。')+
   '<p>'+(recruited?'イネスは道標の灯りを整えている。':'小屋では、森道の灯りを預かるイネスが待っている。')+'</p><button type="button" data-forest-talk>'+(recruited?'イネスと話す':'イネスに話しかける')+'</button></section>';
  root.querySelector('[data-forest-talk]')?.focus({preventScroll:true});
@@ -2927,7 +2927,7 @@ function slotsForge(){
  '</p><small>鍵だけを使用。お金・カード・素材は減らない。</small>'+end;
 }
 function roomArt(id,cls){
- return '<img class="'+cls+'" src="'+(id==='corridor'?'assets/story/finale/scar.webp':id==='arena'?'assets/locations/gate-square.webp':'assets/locations/'+id+'.webp')+'" alt="" width="720" height="230">';
+ return '<img class="'+cls+'" src="'+(id==='corridor'?'assets/story/finale/scar.webp':id==='arena'?'assets/locations/gate-square.webp':id==='forest-hut'?'assets/locations/forest-hut.jpg':'assets/locations/'+id+'.webp')+'" alt="" width="720" height="230">';
 }
 function lockGlyph(){
  return '<svg class="lock-glyph" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><rect x="5" y="10" width="14" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor"/></svg>';
