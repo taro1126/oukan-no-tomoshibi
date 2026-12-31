@@ -2717,7 +2717,7 @@ function breakthroughMark(){return '<span class="break-medal" role="img" aria-la
 function gearImagePath(type,i){
  const suffix=type==='a'&&REDRAWN_ARMOR.has(i)?'?v=31':'';
  if(type==='b'&&i===STARTER_BLADE)return 'assets/weapons/traveler-sword.webp';
- if(type==='a'&&i===23)return 'assets/forge/a23.svg';
+ if(type==='a'&&i===23)return 'assets/forge/a23.png';
  if(i<5)return spriteData.gear[i+(type==='a'?5:0)]+suffix;
  if(type==='a'&&(i===16||i===17||i===21))return 'assets/forge/a'+i+'-angled.webp';
  return 'assets/forge/'+type+i+'.webp'+suffix;
