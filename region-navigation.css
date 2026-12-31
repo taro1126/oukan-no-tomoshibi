@@ -37,6 +37,28 @@
   min-width: 0;
 }
 .region-page > .dungeon-tile.theme-endless { margin-top: .65rem; }
+.region-utility-actions { display: grid; gap: .5rem; margin: .7rem 0 .2rem; }
+button.region-utility-action {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .6rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 58px;
+  padding: .4rem .65rem;
+  border: 1px solid #927557;
+  border-radius: 9px;
+  background: #302733;
+  color: #f4dfbf;
+  text-align: left;
+  box-shadow: none;
+}
+.region-utility-action .supply-icon { width: 40px; height: 40px; object-fit: contain; padding: 2px; }
+.region-utility-action span { display: grid; min-width: 0; line-height: 1.35; }
+.region-utility-action strong { font-size: .9rem; }
+.region-utility-action small { color: #d4bda2; font-size: .72rem; overflow-wrap: anywhere; }
+.region-utility-action > b { color: #f3cd90; }
 .region-route-card {
   display: flex;
   flex-direction: column;

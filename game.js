@@ -2284,11 +2284,13 @@ function showRoam(zone=null){
   const f=allMonsters[i];
   return '<button type="button" class="region-target" data-region-target="'+i+'" data-zone="'+zone+'" data-boss="'+(boss?'1':'0')+'" '+(boss&&!progress.bossTickets?'disabled':'')+'><span class="region-target-art">'+art('figures',enemySprites[f.name],'region-foe-art')+'</span><strong>'+f.name+'</strong></button>';
  }).join('');
- const bossSection=bossHuntsUnlocked()?'<section class="region-section"><div class="region-section-head"><h3>討伐</h3><small>討伐券 '+progress.bossTickets+'枚</small></div><div class="region-target-grid">'+(targets(true)||'<p class="muted">まだ討伐できる相手がいない。</p>')+'</div><button type="button" class="region-text-action" data-region-buy-tickets="'+zone+'" '+(canBuyBossTickets()?'':'disabled')+'>'+BOSS_TICKET_PRICE+' Gで討伐券を'+BOSS_TICKET_PACK+'枚買う</button></section>':'';
+ const ticketAction=bossHuntsUnlocked()&&expeditionsUnlocked()?'<button type="button" class="region-utility-action" data-region-buy-tickets="'+zone+'" '+(canBuyBossTickets()?'':'disabled')+'>'+supplyArt('boss-ticket')+'<span><strong>討伐券を購入</strong><small>'+BOSS_TICKET_PRICE+' Gで'+BOSS_TICKET_PACK+'枚 ・ 所持 '+progress.bossTickets+'枚</small></span><b aria-hidden="true">›</b></button>':'';
+ const incenseAction=progress.supplies.incense?'<button type="button" class="region-utility-action" data-incense-start="'+zone+'">'+supplyArt('incense')+'<span><strong>誘い香を使って出発</strong><small>レア遭遇率＋15ポイント ・ 所持 '+progress.supplies.incense+'個</small></span><b aria-hidden="true">›</b></button>':'';
+ const bossSection=bossHuntsUnlocked()?'<section class="region-section"><div class="region-section-head"><h3>討伐</h3><small>討伐券 '+progress.bossTickets+'枚</small></div><div class="region-target-grid">'+(targets(true)||'<p class="muted">まだ討伐できる相手がいない。</p>')+'</div></section>':'';
  root.innerHTML='<section class="region-page card venue">'+regionNavigationHeader(def.name,'data-dungeons','各地への道')+
   '<button type="button" class="region-landscape" data-region-explore="'+zone+'">'+stageArt(zone)+'<span><strong>探索</strong><small>道を進む</small></span><b aria-hidden="true">›</b></button>'+
-  '<section class="region-section"><h3>気配を追う</h3><div class="region-target-grid">'+(targets(false)||'<p class="muted">まだ遭遇した相手がいない。</p>')+'</div></section>'+bossSection+
-  (progress.supplies.incense?'<button type="button" class="region-text-action" data-incense-start="'+zone+'">誘い香を使って道を進む（'+progress.supplies.incense+'個）</button>':'')+'</section>';
+  (ticketAction||incenseAction?'<div class="region-utility-actions">'+ticketAction+incenseAction+'</div>':'')+
+  '<section class="region-section"><h3>気配を追う</h3><div class="region-target-grid">'+(targets(false)||'<p class="muted">まだ遭遇した相手がいない。</p>')+'</div></section>'+bossSection+'</section>';
  root.querySelector('.region-back')?.focus({preventScroll:true});
 }
 const dungeonById=Object.fromEntries([...dungeonData.dungeons,frostPass].map(d=>[d.id,d]));
